@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RoleCheck;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +13,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'role' => RoleCheck::class,
+        ]);
+
+        $middleware->redirectUsersTo(function (Request $request) {
+            return match ($request->user()?->role) {
+                'admin' => route('admin.dashboard'),
+                'school' => url('/school'),
+                'parent' => url('/parent'),
+                default => route('homepage'),
+            };
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

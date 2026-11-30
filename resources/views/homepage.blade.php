@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Edu Pay — Smart School Fee & Accounts Management Platform</title>
-  <link rel="icon" href="{{ asset('assets/images/favicon.jfif') }}" />
+  <title>{{ $generalSetting?->meta_title ?: ($generalSetting?->site_title ?: 'Digital Edu Pay — Smart School Fee & Accounts Management Platform') }}</title>
+  @if (!empty($generalSetting?->meta_description))
+    <meta name="description" content="{{ $generalSetting->meta_description }}" />
+  @endif
+  @if (!empty($generalSetting?->meta_keywords))
+    <meta name="keywords" content="{{ $generalSetting->meta_keywords }}" />
+  @endif
+  <link rel="icon" href="{{ asset($generalSetting?->favicon ?: 'assets/images/favicon.jfif') }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -54,7 +60,7 @@
       <div class="flex items-center justify-between h-20">
         <!-- Brand -->
         <a href="#top" class="flex items-center group shrink-0">
-          <img src="{{ asset('assets/images/logo.png') }}" alt="Digital Edu Pay" class="h-11 w-auto object-contain" />
+          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-11 w-auto object-contain" />
         </a>
 
         <!-- Desktop Nav -->
@@ -83,10 +89,10 @@
 
         <!-- Actions -->
         <div class="hidden lg:flex items-center gap-3 shrink-0">
-          <button type="button" onclick="openModal('loginModal', 'parent')" class="px-4 py-2 text-sm font-semibold text-slate-800 border border-purple-300 hover:border-purple-500 hover:bg-purple-50/60 rounded-full transition inline-flex items-center gap-1.5">
+          <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-semibold text-slate-800 border border-purple-300 hover:border-purple-500 hover:bg-purple-50/60 rounded-full transition inline-flex items-center gap-1.5">
             Login
             <i data-lucide="arrow-right" class="w-4 h-4 text-slate-700"></i>
-          </button>
+          </a>
           <a href="#packages" class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-sm transition inline-flex items-center gap-1.5">
             Get Started Free
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -109,9 +115,9 @@
       <a href="#how-it-works" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">About</a>
       <a href="#contact" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">Contact</a>
       <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
-        <button type="button" onclick="openModal('loginModal', 'parent')" class="w-full py-2.5 text-sm font-semibold text-slate-800 border border-purple-300 rounded-full inline-flex items-center justify-center gap-1.5">
+        <a href="{{ route('login') }}" class="w-full py-2.5 text-sm font-semibold text-slate-800 border border-purple-300 rounded-full inline-flex items-center justify-center gap-1.5">
           Login <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
+        </a>
         <a href="#packages" class="w-full py-2.5 text-sm font-semibold text-center text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full inline-flex items-center justify-center gap-1.5">
           Get Started Free <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
@@ -662,7 +668,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
       <div class="space-y-3">
         <a href="#top" class="inline-block bg-white px-3 py-1.5 rounded-xl">
-          <img src="{{ asset('assets/images/logo.png') }}" alt="Digital Edu Pay" class="h-9 w-auto object-contain" />
+          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-9 w-auto object-contain" />
         </a>
         <p class="text-xs leading-relaxed">Transforming school fee management with secure, efficient, and user-friendly digital payment and accounts solutions.</p>
       </div>
