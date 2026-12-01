@@ -33,8 +33,12 @@
 
     <!-- SMS Gateway Configuration Card -->
     <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
-      <div class="px-6 py-4 border-b border-[#ededed]">
+      <div class="px-6 py-4 border-b border-[#ededed] flex items-center justify-between">
         <h2 class="text-sm font-medium text-[#171717]">GenNet Push SMS API v3.0.0</h2>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md bg-[#3ecf8e]/15 text-[#171717]">
+          <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#24b47e]"></i>
+          Balance: <span id="smsBalanceText">Loading...</span>
+        </span>
       </div>
 
       <form method="POST" action="{{ route('admin.settings.sms.update') }}" class="p-6 space-y-5">
@@ -140,4 +144,22 @@
       </form>
     </div>
   </div>
+
+  <script>
+    (async function () {
+      const el = document.getElementById('smsBalanceText');
+      if (!el) return;
+      try {
+        const res = await fetch(@json(route('admin.settings.sms.balance')), {
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+        el.textContent = data.balance !== null && data.balance !== undefined
+          ? `${Number(data.balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SMS`
+          : 'N/A';
+      } catch (e) {
+        el.textContent = 'N/A';
+      }
+    })();
+  </script>
 @endsection

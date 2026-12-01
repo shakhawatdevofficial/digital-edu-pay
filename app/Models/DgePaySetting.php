@@ -10,14 +10,9 @@ class DgePaySetting extends Model
 
     protected $fillable = [
         'id',
-        'environment',
-        'merchant_name',
-        'onboarded_number',
-        'pin',
-        'merchant_panel_url',
+        'base_url',
         'client_id',
         'client_secret_key',
         'client_api_key',
-        'base_url',
     ];
 }

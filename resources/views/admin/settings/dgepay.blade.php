@@ -7,7 +7,7 @@
   <div class="max-w-3xl space-y-6">
     <div>
       <h1 class="text-2xl font-medium tracking-tight text-[#171717]">DGEPay Settings</h1>
-      <p class="text-sm text-[#707070] mt-0.5">Configure DGEPay merchant and API credentials in the database.</p>
+      <p class="text-sm text-[#707070] mt-0.5">Configure DGEPay API credentials in the database.</p>
     </div>
 
     @if (session('success'))
@@ -26,47 +26,16 @@
 
     <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-[#ededed] flex items-center justify-between">
-        <h2 class="text-sm font-medium text-[#171717]">DGEPay API &amp; Merchant Credentials</h2>
+        <h2 class="text-sm font-medium text-[#171717]">DGEPay API Credentials</h2>
         <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded bg-[#fafafa] border border-[#ededed] text-[#707070]">
-          {{ ucfirst($dgepay['environment']) }}
+          <span class="w-1.5 h-1.5 rounded-full bg-[#3ecf8e]"></span>
+          Live
         </span>
       </div>
 
       <form method="POST" action="{{ route('admin.settings.dgepay.update') }}" class="p-6 space-y-5">
         @csrf
         @method('PUT')
-
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label for="environment" class="block text-xs font-medium text-[#171717] mb-1.5">Environment</label>
-            <select id="environment" name="environment" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]">
-              <option value="sandbox" {{ old('environment', $dgepay['environment']) === 'sandbox' ? 'selected' : '' }}>Sandbox (UAT)</option>
-              <option value="live" {{ old('environment', $dgepay['environment']) === 'live' ? 'selected' : '' }}>Live (Production)</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="merchant_name" class="block text-xs font-medium text-[#171717] mb-1.5">Merchant Name</label>
-            <input type="text" id="merchant_name" name="merchant_name" value="{{ old('merchant_name', $dgepay['merchant_name']) }}" required placeholder="MyBDwebsite Team" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
-          </div>
-        </div>
-
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label for="onboarded_number" class="block text-xs font-medium text-[#171717] mb-1.5">Onboarded Number</label>
-            <input type="tel" id="onboarded_number" name="onboarded_number" value="{{ old('onboarded_number', $dgepay['onboarded_number']) }}" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" required placeholder="01618121655" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
-          </div>
-
-          <div>
-            <label for="pin" class="block text-xs font-medium text-[#171717] mb-1.5">PIN</label>
-            <input type="password" id="pin" name="pin" value="{{ old('pin', $dgepay['pin']) }}" required placeholder="1919" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
-          </div>
-        </div>
-
-        <div>
-          <label for="merchant_panel_url" class="block text-xs font-medium text-[#171717] mb-1.5">Merchant Panel URL</label>
-          <input type="url" id="merchant_panel_url" name="merchant_panel_url" value="{{ old('merchant_panel_url', $dgepay['merchant_panel_url']) }}" placeholder="https://merchant-uat.dgepay.net/" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] font-mono-code focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
-        </div>
 
         <div>
           <label for="base_url" class="block text-xs font-medium text-[#171717] mb-1.5">API Base URL</label>

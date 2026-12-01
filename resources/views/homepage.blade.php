@@ -65,26 +65,15 @@
 
         <!-- Desktop Nav -->
         <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
-          <a href="#top" class="px-4 py-2 text-sm rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm transition">
-            Home
-          </a>
-          <div class="relative group">
-            <a href="#features" class="inline-flex items-center gap-1 py-2 hover:text-purple-600 transition">
-              Features
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 group-hover:text-purple-600 transition"></i>
-            </a>
-            <div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-50">
-              <div class="bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 text-xs font-medium text-slate-700">
-                <a href="#features" class="block px-4 py-2 hover:bg-purple-50 hover:text-purple-700">Core Features</a>
-                <a href="#portals" class="block px-4 py-2 hover:bg-purple-50 hover:text-purple-700">Live Portal Preview</a>
-                <a href="#how-it-works" class="block px-4 py-2 hover:bg-purple-50 hover:text-purple-700">How It Works</a>
-              </div>
-            </div>
-          </div>
-          <a href="#packages" class="py-2 hover:text-purple-600 transition">Pricing</a>
-          <a href="#faq" class="py-2 hover:text-purple-600 transition">FAQ</a>
-          <a href="#how-it-works" class="py-2 hover:text-purple-600 transition">About</a>
-          <a href="#contact" class="py-2 hover:text-purple-600 transition">Contact</a>
+          @foreach ($navbarItems as $nav)
+            @if ($nav->is_active_pill)
+              <a href="{{ $nav->url }}" class="px-4 py-2 text-sm rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm transition">
+                {{ $nav->label }}
+              </a>
+            @else
+              <a href="{{ $nav->url }}" class="py-2 hover:text-purple-600 transition">{{ $nav->label }}</a>
+            @endif
+          @endforeach
         </nav>
 
         <!-- Actions -->
@@ -93,8 +82,8 @@
             Login
             <i data-lucide="arrow-right" class="w-4 h-4 text-slate-700"></i>
           </a>
-          <a href="#packages" class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-sm transition inline-flex items-center gap-1.5">
-            Get Started Free
+          <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-sm transition inline-flex items-center gap-1.5">
+            Register Now
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
         </div>
@@ -118,8 +107,8 @@
         <a href="{{ route('login') }}" class="w-full py-2.5 text-sm font-semibold text-slate-800 border border-purple-300 rounded-full inline-flex items-center justify-center gap-1.5">
           Login <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
-        <a href="#packages" class="w-full py-2.5 text-sm font-semibold text-center text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full inline-flex items-center justify-center gap-1.5">
-          Get Started Free <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <a href="{{ route('register') }}" class="w-full py-2.5 text-sm font-semibold text-center text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full inline-flex items-center justify-center gap-1.5">
+          Register Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
       </div>
     </div>
@@ -127,64 +116,61 @@
 
   <!-- Hero Section -->
   <section id="top" class="relative overflow-hidden bg-slate-950 text-white">
-    <img src="{{ asset('assets/images/banner.png') }}" alt="Digital Edu Pay Banner" class="absolute inset-0 w-full h-full object-cover object-center" />
-    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/20"></div>
+    <img src="{{ asset($banner?->banner_image ?: 'assets/images/banner.png') }}" alt="{{ $banner?->title_prefix ?? 'Digital Edu' }} Banner" class="absolute inset-0 w-full h-full object-cover object-center" />
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/45 to-transparent"></div>
 
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
       <div class="max-w-2xl space-y-5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-xs text-slate-100 text-xs font-medium">
-          <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400"></i>
-          Bangladesh's Trusted School Payment Solution
-        </div>
+        @if (!empty($banner?->badge_text))
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-xs text-slate-100 text-xs font-medium">
+            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400"></i>
+            {{ $banner->badge_text }}
+          </div>
+        @endif
 
         <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
-          Digital Edu <span class="text-purple-400">Pay</span>
+          {{ $banner?->title_prefix ?? 'Digital Edu' }}
+          @if (!empty($banner?->title_highlight))
+            <span class="text-purple-400">{{ $banner->title_highlight }}</span>
+          @endif
         </h1>
 
-        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-100 leading-snug">
-          Simplify School Fee Collection &amp; Accounts Management
-        </h2>
+        @if (!empty($banner?->subtitle))
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-100 leading-snug">
+            {{ $banner->subtitle }}
+          </h2>
+        @endif
 
-        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-          A modern Laravel-based Multi-Tenant SaaS platform for schools, colleges and educational institutions in Bangladesh.
-        </p>
+        @if (!empty($banner?->description))
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+            {{ $banner->description }}
+          </p>
+        @endif
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1 text-sm text-slate-200">
-          <div class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 flex items-center justify-center shrink-0">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-            </span>
-            <span>Online Fee Payment</span>
+        @if (!empty($banner?->highlights))
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1 text-sm text-slate-200">
+            @foreach ($banner->highlights as $hl)
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </span>
+                <span>{{ $hl }}</span>
+              </div>
+            @endforeach
           </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 flex items-center justify-center shrink-0">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-            </span>
-            <span>Payment Gateway Integration</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 flex items-center justify-center shrink-0">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-            </span>
-            <span>Income-Expense Management</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 flex items-center justify-center shrink-0">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-            </span>
-            <span>Instant SMS Notification</span>
-          </div>
-        </div>
+        @endif
 
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="#packages" class="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-md transition inline-flex items-center gap-2">
-            Get Started Free
+          <a href="{{ $banner?->primary_btn_url ?? '#packages' }}" class="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-md transition inline-flex items-center gap-2">
+            {{ $banner?->primary_btn_text ?? 'Get Started Free' }}
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
-          <a href="#portals" class="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full backdrop-blur-xs transition inline-flex items-center gap-2">
-            <i data-lucide="play-circle" class="w-4 h-4"></i>
-            Watch Demo
-          </a>
+          @if (!empty($banner?->secondary_btn_text))
+            <a href="{{ $banner->secondary_btn_url ?: '#how-it-works' }}" class="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full backdrop-blur-xs transition inline-flex items-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              {{ $banner->secondary_btn_text }}
+            </a>
+          @endif
         </div>
       </div>
     </div>
@@ -194,19 +180,19 @@
   <section class="border-y border-slate-200 bg-slate-50/70 py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Supported Gateways -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-6 py-4">
-        <div class="flex flex-wrap items-center justify-around gap-6 md:gap-4">
-          <img src="{{ asset('assets/images/mfs/images-removebg-preview.png') }}" alt="Bangla QR" class="h-9 w-auto object-contain" />
-          <span class="hidden md:block h-7 w-px bg-slate-200"></span>
-          <img src="{{ asset('assets/images/mfs/bkash.svg') }}" alt="bKash" class="h-9 w-auto object-contain" />
-          <span class="hidden md:block h-7 w-px bg-slate-200"></span>
-          <img src="{{ asset('assets/images/mfs/nagad-1.svg') }}" alt="Nagad" class="h-9 w-auto object-contain" />
-          <span class="hidden md:block h-7 w-px bg-slate-200"></span>
-          <img src="{{ asset('assets/images/mfs/rocket-color-logo-mobile-banking-icon-free-png.webp') }}" alt="Rocket" class="h-9 w-auto object-contain" />
-          <span class="hidden md:block h-7 w-px bg-slate-200"></span>
-          <img src="{{ asset('assets/images/mfs/visa-10.svg') }}" alt="VISA" class="h-7 w-auto object-contain" />
-          <span class="hidden md:block h-7 w-px bg-slate-200"></span>
-          <img src="{{ asset('assets/images/mfs/mastercard-modern-design-.svg') }}" alt="Mastercard" class="h-9 w-auto object-contain" />
+      <div class="py-2">
+        <div class="flex flex-wrap items-center justify-around gap-8 md:gap-6">
+          <img src="{{ asset('assets/images/mfs/images-removebg-preview.png') }}" alt="Bangla QR" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
+          <img src="{{ asset('assets/images/mfs/bkash.svg') }}" alt="bKash" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
+          <img src="{{ asset('assets/images/mfs/nagad-1.svg') }}" alt="Nagad" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
+          <img src="{{ asset('assets/images/mfs/rocket-color-logo-mobile-banking-icon-free-png.webp') }}" alt="Rocket" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
+          <img src="{{ asset('assets/images/mfs/visa-10.svg') }}" alt="VISA" class="h-9 w-auto object-contain mix-blend-multiply" />
+          <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
+          <img src="{{ asset('assets/images/mfs/mastercard-modern-design-.svg') }}" alt="Mastercard" class="h-11 w-auto object-contain mix-blend-multiply" />
         </div>
       </div>
     </div>
@@ -222,26 +208,13 @@
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="relative p-6 rounded-2xl border border-slate-200 bg-white hover:border-purple-300 transition">
-          <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-display font-bold flex items-center justify-center mb-4">1</div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Pick Your Package</h3>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Select a monthly plan based on your student count. Pay securely via DigiPay.</p>
-        </div>
-        <div class="relative p-6 rounded-2xl border border-slate-200 bg-white hover:border-purple-300 transition">
-          <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-display font-bold flex items-center justify-center mb-4">2</div>
-          <h3 class="font-display font-bold text-lg text-slate-900">API &amp; Fee Setup</h3>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Your dedicated DigiPay &amp; MyBD SMS APIs are linked. Configure classes, sections, and monthly fees.</p>
-        </div>
-        <div class="relative p-6 rounded-2xl border border-slate-200 bg-white hover:border-purple-300 transition">
-          <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-display font-bold flex items-center justify-center mb-4">3</div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Share Payment Link</h3>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Share your school's unique payment link or invite parents to register on the Parent Portal.</p>
-        </div>
-        <div class="relative p-6 rounded-2xl border border-slate-200 bg-white hover:border-purple-300 transition">
-          <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-display font-bold flex items-center justify-center mb-4">4</div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Collect &amp; Track</h3>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Track Paid/Unpaid status, record offline cash, manage expenses, and export monthly reports.</p>
-        </div>
+        @foreach ($howItWorks as $step)
+          <div class="relative p-6 rounded-2xl border border-slate-200 bg-white hover:border-purple-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-display font-bold flex items-center justify-center mb-4">{{ $step->step_number }}</div>
+            <h3 class="font-display font-bold text-lg text-slate-900">{{ $step->title }}</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">{{ $step->description }}</p>
+          </div>
+        @endforeach
       </div>
     </div>
   </section>
@@ -261,54 +234,26 @@
         </p>
       </div>
 
+      @php
+        $featureColors = [
+          'blue' => 'bg-blue-50 text-blue-600',
+          'emerald' => 'bg-emerald-50 text-emerald-600',
+          'orange' => 'bg-orange-50 text-orange-500',
+          'indigo' => 'bg-indigo-50 text-indigo-600',
+          'purple' => 'bg-purple-50 text-purple-600',
+        ];
+      @endphp
+
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="zap" class="w-6 h-6"></i>
+        @foreach ($features as $feature)
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-full {{ $featureColors[$feature->color] ?? $featureColors['blue'] }} flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="{{ $feature->icon }}" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">{{ $feature->title }}</h3>
+            <p class="text-sm text-slate-600 mt-1.5">{{ $feature->description }}</p>
           </div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Online Fee Collection</h3>
-          <p class="text-sm text-slate-600 mt-1.5">Accept payments via multiple methods</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Secure &amp; Reliable</h3>
-          <p class="text-sm text-slate-600 mt-1.5">Bank-grade security &amp; data protection</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="bell" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Instant SMS Notification</h3>
-          <p class="text-sm text-slate-600 mt-1.5">Auto confirm &amp; remind parents</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Detailed Reports</h3>
-          <p class="text-sm text-slate-600 mt-1.5">Income, expense &amp; payment reports</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="link-2" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Unique Payment Link</h3>
-          <p class="text-sm text-slate-600 mt-1.5">Share link for direct fee payment</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="wallet" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-lg text-slate-900">Expense Management</h3>
-          <p class="text-sm text-slate-600 mt-1.5">Track all school expenses</p>
-        </div>
+        @endforeach
       </div>
     </div>
   </section>
@@ -325,38 +270,26 @@
         </h2>
       </div>
 
+      @php
+        $statColors = [
+          'indigo' => 'bg-indigo-50 text-indigo-600',
+          'blue' => 'bg-blue-50 text-blue-600',
+          'purple' => 'bg-purple-50 text-purple-600',
+          'emerald' => 'bg-emerald-50 text-emerald-600',
+          'orange' => 'bg-orange-50 text-orange-500',
+        ];
+      @endphp
+
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="school" class="w-6 h-6"></i>
+        @foreach ($impactStats as $stat)
+          <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-full {{ $statColors[$stat->color] ?? $statColors['indigo'] }} flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="{{ $stat->icon }}" class="w-6 h-6"></i>
+            </div>
+            <p class="font-display text-2xl sm:text-3xl font-extrabold {{ $stat->color === 'purple' ? 'text-purple-600' : 'text-slate-900' }}">{{ $stat->value }}</p>
+            <p class="text-sm font-medium text-slate-600 mt-1">{{ $stat->label }}</p>
           </div>
-          <p class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">100+</p>
-          <p class="text-sm font-medium text-slate-600 mt-1">Happy Schools</p>
-        </div>
-
-        <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="users" class="w-6 h-6"></i>
-          </div>
-          <p class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">50,000+</p>
-          <p class="text-sm font-medium text-slate-600 mt-1">Students &amp; Parents</p>
-        </div>
-
-        <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <p class="font-display text-2xl sm:text-3xl font-extrabold text-purple-600">99.9%</p>
-          <p class="text-sm font-medium text-slate-600 mt-1">Secure &amp; Reliable</p>
-        </div>
-
-        <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="badge-check" class="w-6 h-6"></i>
-          </div>
-          <p class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">1M+</p>
-          <p class="text-sm font-medium text-slate-600 mt-1">Transactions Processed</p>
-        </div>
+        @endforeach
       </div>
     </div>
   </section>
@@ -376,38 +309,26 @@
         </p>
       </div>
 
+      @php
+        $instColors = [
+          'indigo' => 'bg-indigo-50 text-indigo-600',
+          'purple' => 'bg-purple-50 text-purple-600',
+          'blue' => 'bg-blue-50 text-blue-600',
+          'emerald' => 'bg-emerald-50 text-emerald-600',
+          'orange' => 'bg-orange-50 text-orange-500',
+        ];
+      @endphp
+
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="building-2" class="w-6 h-6"></i>
+        @foreach ($institutionTypes as $inst)
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-full {{ $instColors[$inst->color] ?? $instColors['indigo'] }} flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="{{ $inst->icon }}" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900">{{ $inst->title }}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">{{ $inst->description }}</p>
           </div>
-          <h3 class="font-display font-bold text-base text-slate-900">Schools</h3>
-          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Class &amp; section-wise monthly tuition, exam fees, and instant parent SMS receipts.</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="book-open" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-base text-slate-900">Colleges</h3>
-          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Streamlined admission fees, department-wise ledgers, and automated due reminders.</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="sparkles" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-base text-slate-900">Kindergartens</h3>
-          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Simple Bangla QR &amp; MFS fee collection for busy parents with zero paperwork.</p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-          <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="landmark" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-display font-bold text-base text-slate-900">Madrasas</h3>
-          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Transparent income-expense tracking, offline cash entry, and monthly audit reports.</p>
-        </div>
+        @endforeach
       </div>
     </div>
   </section>
@@ -428,7 +349,7 @@
       <!-- Mandatory VAT & Add-on Notes -->
       <div class="mt-8 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
         <div class="space-y-1">
-          <p class="font-semibold text-slate-800">* 5% VAT will be applicable on all fees and charges</p>
+          <p class="font-semibold text-slate-800">* {{ (float) ($generalSetting?->vat_percentage ?? 5) }}% VAT will be applicable on all fees and charges</p>
           <p>* Each Add-on has a charge</p>
         </div>
         <span class="text-xs font-medium text-purple-700 bg-purple-50 px-3 py-1.5 rounded-lg self-start sm:self-center">
@@ -458,81 +379,29 @@
 
       <div class="overflow-hidden cursor-grab active:cursor-grabbing select-none" id="testimonialCarousel">
         <div id="testimonialTrack" class="flex gap-6 transition-transform duration-500 ease-out">
-          <!-- Card 1 -->
-          <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
-            <div class="flex text-amber-400 gap-0.5">
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-            </div>
-            <p class="text-sm text-slate-700 leading-relaxed">"Digital Edu Pay streamlined our entire fee collection. Recording offline cash alongside bKash payments saves hours every week."</p>
-            <div class="flex items-center gap-3 pt-1">
-              <img src="https://i.pravatar.cc/100?img=47" alt="Fatima Begum" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200" />
-              <div>
-                <p class="font-semibold text-sm text-slate-900">Fatima Begum</p>
-                <p class="text-xs text-slate-500">School Admin, Dhaka</p>
+          @foreach ($testimonials as $item)
+            <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
+              <div class="flex text-amber-400 gap-0.5">
+                @for ($i = 1; $i <= 5; $i++)
+                  <i data-lucide="star" class="w-4 h-4 {{ $i <= $item->rating ? 'fill-current' : 'text-slate-300' }}"></i>
+                @endfor
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">"{{ $item->message }}"</p>
+              <div class="flex items-center gap-3 pt-1">
+                @if ($item->photo)
+                  <img src="{{ str_starts_with($item->photo, 'http') ? $item->photo : asset($item->photo) }}" alt="{{ $item->name }}" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200" />
+                @else
+                  <div class="w-11 h-11 rounded-full bg-purple-600 text-white flex items-center justify-center text-sm font-bold border-2 border-purple-200">
+                    {{ strtoupper(substr($item->name, 0, 1)) }}
+                  </div>
+                @endif
+                <div>
+                  <p class="font-semibold text-sm text-slate-900">{{ $item->name }}</p>
+                  <p class="text-xs text-slate-500">{{ $item->designation }}</p>
+                </div>
               </div>
             </div>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
-            <div class="flex text-amber-400 gap-0.5">
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-            </div>
-            <p class="text-sm text-slate-700 leading-relaxed">"Paying my child's tuition from home takes less than a minute, and I immediately receive an SMS confirmation receipt."</p>
-            <div class="flex items-center gap-3 pt-1">
-              <img src="https://i.pravatar.cc/100?img=12" alt="Rahim Uddin" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200" />
-              <div>
-                <p class="font-semibold text-sm text-slate-900">Rahim Uddin</p>
-                <p class="text-xs text-slate-500">Parent, Chattogram</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
-            <div class="flex text-amber-400 gap-0.5">
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-            </div>
-            <p class="text-sm text-slate-700 leading-relaxed">"Having both income reports and expenditure categories in one place keeps our monthly accounts crystal clear."</p>
-            <div class="flex items-center gap-3 pt-1">
-              <img src="https://i.pravatar.cc/100?img=33" alt="Karim Ahmed" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200" />
-              <div>
-                <p class="font-semibold text-sm text-slate-900">Karim Ahmed</p>
-                <p class="text-xs text-slate-500">Principal, Rajshahi</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card 4 -->
-          <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
-            <div class="flex text-amber-400 gap-0.5">
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-            </div>
-            <p class="text-sm text-slate-700 leading-relaxed">"The unique payment link makes it effortless for parents to pay fees via Bangla QR or Nagad without any login hassle."</p>
-            <div class="flex items-center gap-3 pt-1">
-              <img src="https://i.pravatar.cc/100?img=25" alt="Nusrat Sultana" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200" />
-              <div>
-                <p class="font-semibold text-sm text-slate-900">Nusrat Sultana</p>
-                <p class="text-xs text-slate-500">Accountant, Sylhet</p>
-              </div>
-            </div>
-          </div>
+          @endforeach
         </div>
       </div>
     </div>
@@ -543,34 +412,56 @@
         const prevBtn = document.getElementById('prevTestimonial');
         const nextBtn = document.getElementById('nextTestimonial');
         const carousel = document.getElementById('testimonialCarousel');
-        if (!track || !prevBtn || !nextBtn) return;
+        if (!track || !prevBtn || !nextBtn || track.children.length < 2) return;
 
-        let index = 0;
-        function getVisibleCount() {
-          if (window.innerWidth >= 1024) return 3;
-          if (window.innerWidth >= 768) return 2;
-          return 1;
-        }
-        function updateCarousel() {
-          const cards = track.children;
-          if (!cards.length) return;
-          const maxIndex = Math.max(0, cards.length - getVisibleCount());
-          if (index > maxIndex) index = 0;
-          if (index < 0) index = maxIndex;
-          const cardWidth = cards[0].getBoundingClientRect().width + 24;
-          track.style.transform = `translateX(-${index * cardWidth}px)`;
-        }
-        nextBtn.addEventListener('click', () => { index++; updateCarousel(); });
-        prevBtn.addEventListener('click', () => { index--; updateCarousel(); });
-        window.addEventListener('resize', updateCarousel);
+        let isAnimating = false;
 
-        let autoTimer = setInterval(() => { index++; updateCarousel(); }, 4000);
+        function getStepWidth() {
+          return track.children[0].getBoundingClientRect().width + 24;
+        }
+
+        function slideNext() {
+          if (isAnimating) return;
+          isAnimating = true;
+          const step = getStepWidth();
+          track.style.transition = 'transform 450ms ease-out';
+          track.style.transform = `translateX(-${step}px)`;
+          track.addEventListener('transitionend', function handler() {
+            track.removeEventListener('transitionend', handler);
+            track.style.transition = 'none';
+            track.appendChild(track.firstElementChild);
+            track.style.transform = 'translateX(0)';
+            void track.offsetWidth;
+            isAnimating = false;
+          });
+        }
+
+        function slidePrev() {
+          if (isAnimating) return;
+          isAnimating = true;
+          const step = getStepWidth();
+          track.style.transition = 'none';
+          track.prepend(track.lastElementChild);
+          track.style.transform = `translateX(-${step}px)`;
+          void track.offsetWidth;
+          track.style.transition = 'transform 450ms ease-out';
+          track.style.transform = 'translateX(0)';
+          track.addEventListener('transitionend', function handler() {
+            track.removeEventListener('transitionend', handler);
+            isAnimating = false;
+          });
+        }
+
+        nextBtn.addEventListener('click', slideNext);
+        prevBtn.addEventListener('click', slidePrev);
+
+        let autoTimer = setInterval(slideNext, 4000);
         carousel.addEventListener('mouseenter', () => clearInterval(autoTimer));
         carousel.addEventListener('mouseleave', () => {
-          autoTimer = setInterval(() => { index++; updateCarousel(); }, 4000);
+          clearInterval(autoTimer);
+          autoTimer = setInterval(slideNext, 4000);
         });
 
-        // Touch & Mouse Drag Support
         let startX = 0;
         let isDragging = false;
 
@@ -584,8 +475,7 @@
           if (!isDragging) return;
           const diff = startX - e.changedTouches[0].clientX;
           if (Math.abs(diff) > 40) {
-            index += diff > 0 ? 1 : -1;
-            updateCarousel();
+            diff > 0 ? slideNext() : slidePrev();
           }
           isDragging = false;
         });
@@ -600,8 +490,7 @@
           if (!isDragging) return;
           const diff = startX - e.clientX;
           if (Math.abs(diff) > 40) {
-            index += diff > 0 ? 1 : -1;
-            updateCarousel();
+            diff > 0 ? slideNext() : slidePrev();
           }
           isDragging = false;
         });
@@ -618,37 +507,127 @@
       </div>
 
       <div class="space-y-3" id="faqList">
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base text-slate-900">
-            <span>Do we need our own payment gateway or SMS API?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
-          </button>
-          <div class="faq-body hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
-            No. Once your school registers, our Super Admin team configures dedicated DigiPay Live API credentials and MyBD SMS gateway access directly for your school panel.
+        @foreach ($faqs as $faq)
+          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base text-slate-900">
+              <span>{{ $faq->question }}</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+              {{ $faq->answer }}
+            </div>
           </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base text-slate-900">
-            <span>What if a parent pays in cash at the school office?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
-          </button>
-          <div class="faq-body hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
-            Your School Admin can mark any student's fee as "Paid (Offline)" from the dashboard so your monthly collection reports and Paid/Unpaid lists stay 100% accurate.
-          </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base text-slate-900">
-            <span>Can students pay without logging into a dashboard?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
-          </button>
-          <div class="faq-body hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
-            Yes. Each school receives a unique payment link that can be shared via SMS. Students or parents simply select Class, Section, Month, and Student ID to complete payment.
-          </div>
-        </div>
+        @endforeach
       </div>
     </div>
+  </section>
+
+    <!-- Contact Us Section -->
+  <section id="contact-us" class="py-16 lg:py-20 bg-white border-t border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10 space-y-2">
+        <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold tracking-wide">
+          Get In Touch
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Contact Us</h2>
+        <p class="text-sm sm:text-base text-slate-600">Have questions about Digital Edu Pay? Send us a message and our team will respond shortly.</p>
+      </div>
+
+      <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs">
+        <div id="contactAlert" class="hidden mb-5 px-4 py-3 rounded-xl text-xs font-medium"></div>
+
+        <form id="contactForm" class="space-y-4">
+          @csrf
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="contactName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label>
+              <input type="text" id="contactName" name="name" required placeholder="Enter your name" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <div>
+              <label for="contactEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+              <input type="email" id="contactEmail" name="email" required placeholder="you@school.edu.bd" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="contactPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number (11 Digits)</label>
+              <input type="tel" id="contactPhone" name="phone" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <div>
+              <label for="contactSubject" class="block text-xs font-semibold text-slate-700 mb-1.5">Subject</label>
+              <input type="text" id="contactSubject" name="subject" required placeholder="e.g. Package Inquiry" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="contactMessage" class="block text-xs font-semibold text-slate-700 mb-1.5">Message</label>
+            <textarea id="contactMessage" name="message" rows="4" required placeholder="Write your message..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" id="contactSubmitBtn" class="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-sm transition inline-flex items-center gap-2">
+              <span>Send Message</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const form = document.getElementById('contactForm');
+        const phoneInput = document.getElementById('contactPhone');
+        const alertBox = document.getElementById('contactAlert');
+        const submitBtn = document.getElementById('contactSubmitBtn');
+        if (!form) return;
+
+        phoneInput?.addEventListener('input', () => {
+          phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 11);
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-60');
+          alertBox.classList.add('hidden');
+
+          try {
+            const res = await fetch(@json(route('contact.store')), {
+              method: 'POST',
+              headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value
+              },
+              body: new FormData(form)
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+              alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
+              alertBox.textContent = data.message || 'Message sent successfully!';
+              alertBox.classList.remove('hidden');
+              form.reset();
+              if (typeof showToast === 'function') showToast(data.message);
+            } else {
+              const firstErr = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Something went wrong.');
+              alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+              alertBox.textContent = firstErr;
+              alertBox.classList.remove('hidden');
+            }
+          } catch (err) {
+            alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+            alertBox.textContent = 'Network error. Please try again.';
+            alertBox.classList.remove('hidden');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-60');
+          }
+        });
+      })();
+    </script>
   </section>
 
   <!-- Final CTA Banner -->
@@ -854,67 +833,65 @@
       }
     }
 
-    // Dynamic Pricing Data (Edufy-style student ranges)
-    const plans = [
-      {
-        key: 'basic',
-        name: 'Basic Plan',
-        setup: '2,000 BDT',
-        popular: false,
-        selectedIdx: 0,
-        ranges: [
-          { label: '0–300 Students', price: 2000 },
-          { label: '301–500 Students', price: 3000 },
-          { label: '501–1000 Students', price: 4500 },
-          { label: '1001–1500 Students', price: 6000 },
-          { label: '1501–2000 Students', price: 7000 }
-        ],
-        features: ['DigiPay Gateway', 'MyBD SMS Integration', 'Unique Payment Link', 'Notice Board']
-      },
-      {
-        key: 'standard',
-        name: 'Standard Plan',
-        setup: '3,000 BDT',
-        popular: true,
-        selectedIdx: 0,
-        ranges: [
-          { label: '0–300 Students', price: 2500 },
-          { label: '301–500 Students', price: 3500 },
-          { label: '501–1000 Students', price: 5000 },
-          { label: '1001–1500 Students', price: 6500 },
-          { label: '1501–2000 Students', price: 8000 }
-        ],
-        features: ['Everything in Basic', 'Expenditure & Ledger', 'Parent & Student Portal', 'Email Reminders']
-      },
-      {
-        key: 'pro',
-        name: 'Pro Plan',
-        setup: '5,000 BDT',
-        popular: false,
-        selectedIdx: 0,
-        ranges: [
-          { label: '0–300 Students', price: 4000 },
-          { label: '301–500 Students', price: 5000 },
-          { label: '501–1000 Students', price: 7000 },
-          { label: '1001–1500 Students', price: 9000 },
-          { label: '1501–2000 Students', price: 11000 }
-        ],
-        features: ['Everything in Standard', 'Advanced Analytics', 'Custom School Mini-Site', 'Priority Support']
+    // Dynamic Pricing Data from Database
+    const dbPlans = @json($plans ?? []);
+    const plans = dbPlans.filter(p => !p.is_custom).map(p => ({
+      key: 'plan-' + p.id,
+      name: p.name,
+      setup: p.setup_charge,
+      popular: !!p.is_popular,
+      selectedIdx: 0,
+      ranges: p.ranges || [],
+      features: p.features || []
+    }));
+    const customPlans = dbPlans.filter(p => p.is_custom);
+
+    let homeBillingCycle = 'monthly';
+
+    function setHomeBillingCycle(cycle) {
+      homeBillingCycle = cycle;
+      const mBtn = document.getElementById('homeTabMonthly');
+      const yBtn = document.getElementById('homeTabYearly');
+      if (mBtn && yBtn) {
+        if (cycle === 'monthly') {
+          mBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-xs transition cursor-pointer';
+          yBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        } else {
+          yBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-xs transition cursor-pointer';
+          mBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
       }
-    ];
+      renderPricing();
+    }
+
+    function getHomeRangePrice(r) {
+      return homeBillingCycle === 'yearly' ? Number(r.yearly_price ?? (r.price * 12)) : Number(r.price ?? 0);
+    }
 
     function renderPricing() {
       const grid = document.getElementById('pricingGrid');
+      if (grid && !document.getElementById('homeBillingTabs')) {
+        const tabs = document.createElement('div');
+        tabs.id = 'homeBillingTabs';
+        tabs.className = 'flex justify-center mb-8';
+        tabs.innerHTML = `
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" id="homeTabMonthly" onclick="setHomeBillingCycle('monthly')" class="px-5 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-xs transition cursor-pointer">Monthly</button>
+            <button type="button" id="homeTabYearly" onclick="setHomeBillingCycle('yearly')" class="px-5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Yearly</button>
+          </div>
+        `;
+        grid.parentNode.insertBefore(tabs, grid);
+      }
       const cardsHtml = plans.map((plan, pIdx) => {
-        const current = plan.ranges[plan.selectedIdx];
+        const current = plan.ranges[plan.selectedIdx] || { label: '', price: 0 };
         return `
           <div class="flex flex-col bg-white rounded-2xl border ${plan.popular ? 'border-purple-500 ring-2 ring-purple-500/20' : 'border-slate-200'} p-6 shadow-xs relative">
             ${plan.popular ? '<span class="absolute -top-3 right-5 px-3 py-0.5 bg-purple-600 text-white text-[11px] font-bold uppercase tracking-wider rounded-full">Popular</span>' : ''}
             <div>
               <h3 class="font-display font-bold text-lg text-slate-900">${plan.name}</h3>
               <div class="mt-3 flex items-baseline gap-1">
-                <span class="font-display font-extrabold text-3xl text-slate-900" id="price-${plan.key}">${current.price.toLocaleString()} BDT</span>
-                <span class="text-xs font-semibold text-slate-500">/MONTH</span>
+                <span class="font-display font-extrabold text-3xl text-slate-900" id="price-${plan.key}">${getHomeRangePrice(current).toLocaleString()} BDT</span>
+                <span class="text-xs font-semibold text-slate-500">/${homeBillingCycle === 'yearly' ? 'YEAR' : 'MONTH'}</span>
               </div>
               <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">
                 One Time Charge: ${plan.setup}
@@ -929,12 +906,12 @@
                     <input type="radio" name="range-${plan.key}" ${rIdx === plan.selectedIdx ? 'checked' : ''} onchange="selectRange(${pIdx}, ${rIdx})" class="accent-purple-600" />
                     ${r.label}
                   </span>
-                  <span>৳${r.price.toLocaleString()}</span>
+                  <span>&#2547;${getHomeRangePrice(r).toLocaleString()}</span>
                 </label>
               `).join('')}
 
               <ul class="pt-3 space-y-1.5 text-xs text-slate-600">
-                ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-purple-600 font-bold">✓</span> ${f}</li>`).join('')}
+                ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-purple-600 font-bold">&#10003;</span> ${f}</li>`).join('')}
               </ul>
             </div>
 
@@ -945,30 +922,26 @@
         `;
       }).join('');
 
-      const customCard = `
+      const customCardsHtml = customPlans.map(cp => `
         <div class="flex flex-col bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 shadow-xs justify-between">
           <div>
             <span class="text-xs font-semibold text-purple-400 uppercase tracking-wider">Enterprise</span>
-            <h3 class="font-display font-bold text-2xl mt-1">Custom Plan</h3>
-            <p class="text-xs text-slate-400 mt-1">Unlimited Students &amp; Branches</p>
+            <h3 class="font-display font-bold text-2xl mt-1">${cp.name}</h3>
+            ${cp.subtitle ? `<p class="text-xs text-slate-400 mt-1">${cp.subtitle}</p>` : ''}
             <p class="mt-3 inline-block text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-1 rounded-md">
-              One Time Charge: Custom
+              One Time Charge: ${cp.setup_charge}
             </p>
             <ul class="mt-6 space-y-2.5 text-xs text-slate-300">
-              <li class="flex items-center gap-2"><span class="text-purple-400 font-bold">✓</span> Everything from Pro Plan</li>
-              <li class="flex items-center gap-2"><span class="text-purple-400 font-bold">✓</span> Multi-Campus Consolidation</li>
-              <li class="flex items-center gap-2"><span class="text-purple-400 font-bold">✓</span> Custom Domain School Portal</li>
-              <li class="flex items-center gap-2"><span class="text-purple-400 font-bold">✓</span> Dedicated Account Manager</li>
-              <li class="flex items-center gap-2"><span class="text-purple-400 font-bold">✓</span> 1 Copy White-Label Option</li>
+              ${(cp.features || []).map(f => `<li class="flex items-center gap-2"><span class="text-purple-400 font-bold">&#10003;</span> ${f}</li>`).join('')}
             </ul>
           </div>
           <button type="button" onclick="openCustomQuote()" class="mt-6 w-full py-2.5 text-sm font-semibold rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition">
             Request a Quote
           </button>
         </div>
-      `;
+      `).join('');
 
-      grid.innerHTML = cardsHtml + customCard;
+      grid.innerHTML = cardsHtml + customCardsHtml;
     }
 
     function selectRange(pIdx, rIdx) {
@@ -979,7 +952,7 @@
     function openOrderModal(pIdx) {
       const plan = plans[pIdx];
       const range = plan.ranges[plan.selectedIdx];
-      document.getElementById('orderSummaryText').textContent = `${plan.name} • ${range.label} • ${range.price.toLocaleString()} BDT/mo (+5% VAT)`;
+      document.getElementById('orderSummaryText').textContent = `${plan.name} • ${range.label} • ${range.price.toLocaleString()} BDT/mo (+{{ (float) ($generalSetting?->vat_percentage ?? 5) }}% VAT)`;
       openModal('orderModal');
     }
 

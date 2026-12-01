@@ -9,6 +9,7 @@ class GeneralSetting extends Model
     protected $fillable = [
         'id',
         'site_title',
+        'vat_percentage',
         'logo',
         'favicon',
         'meta_title',

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AdminNotification;
 use App\Models\EmailSetting;
 use App\Models\GeneralSetting;
 use Illuminate\Support\Facades\Schema;
@@ -48,5 +49,20 @@ class AppServiceProvider extends ServiceProvider
         } catch (Throwable) {
             // Ignore during early boot / before migrations
         }
+
+        View::composer('admin.*', function ($view) {
+            try {
+                if (Schema::hasTable('admin_notifications')) {
+                    $view->with('adminNotifications', AdminNotification::latest()->take(3)->get());
+                    $view->with('adminUnreadCount', AdminNotification::where('is_read', false)->count());
+                } else {
+                    $view->with('adminNotifications', collect());
+                    $view->with('adminUnreadCount', 0);
+                }
+            } catch (Throwable) {
+                $view->with('adminNotifications', collect());
+                $view->with('adminUnreadCount', 0);
+            }
+        });
     }
 }

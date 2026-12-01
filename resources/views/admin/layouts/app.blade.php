@@ -29,6 +29,23 @@
     .font-mono-code {
       font-family: ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     }
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: #dfdfdf;
+      border-radius: 9999px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+      background: #3ecf8e;
+    }
+    .sidebar-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #dfdfdf transparent;
+    }
   </style>
 </head>
 <body class="antialiased">
@@ -38,7 +55,7 @@
     <div id="sidebarBackdrop" class="hidden fixed inset-0 z-40 bg-black/30 lg:hidden"></div>
 
     <!-- Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#ededed] flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#ededed] flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0 transition-transform duration-200">
       <!-- Brand -->
       <div class="h-14 px-4 border-b border-[#ededed] flex items-center justify-between">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
@@ -50,7 +67,7 @@
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-sm">
+      <nav class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-6 text-sm">
         <!-- Group 1 -->
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Overview</p>
@@ -86,6 +103,29 @@
               <i data-lucide="link-2" class="w-4 h-4"></i>
               <span>Payment Links</span>
             </a>
+            <a href="{{ route('admin.coupons.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.coupons.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="ticket" class="w-4 h-4 {{ request()->routeIs('admin.coupons.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Coupons</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Institution Group -->
+        <div>
+          <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Institution</p>
+          <div class="space-y-0.5">
+            <a href="{{ route('admin.institution-categories.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.institution-categories.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="folder-tree" class="w-4 h-4 {{ request()->routeIs('admin.institution-categories.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Category</span>
+            </a>
+            <a href="{{ route('admin.institutions.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.institutions.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="building-2" class="w-4 h-4 {{ request()->routeIs('admin.institutions.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Institutions</span>
+            </a>
+            <a href="{{ route('admin.subscriptions.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.subscriptions.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="badge-check" class="w-4 h-4 {{ request()->routeIs('admin.subscriptions.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Subscriptions</span>
+            </a>
           </div>
         </div>
 
@@ -100,6 +140,19 @@
             <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
               <i data-lucide="megaphone" class="w-4 h-4"></i>
               <span>Notice Board</span>
+            </a>
+            <a href="{{ route('admin.contacts.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.contacts.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="inbox" class="w-4 h-4 {{ request()->routeIs('admin.contacts.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Contacts</span>
+            </a>
+            <a href="{{ route('admin.notifications.index') }}" class="flex items-center justify-between px-2.5 py-2 rounded-md {{ request()->routeIs('admin.notifications.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="bell" class="w-4 h-4 {{ request()->routeIs('admin.notifications.*') ? 'text-[#24b47e]' : '' }}"></i>
+                <span>Notifications</span>
+              </span>
+              @if (($adminUnreadCount ?? 0) > 0)
+                <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[#3ecf8e] text-[#171717]">{{ $adminUnreadCount }}</span>
+              @endif
             </a>
           </div>
         </div>
@@ -128,6 +181,49 @@
         </div>
 
         <!-- Group 5 -->
+        <div>
+          <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Website Customization</p>
+          <div class="space-y-0.5">
+            <a href="{{ route('admin.navbar.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.navbar.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="menu" class="w-4 h-4 {{ request()->routeIs('admin.navbar.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Navbar</span>
+            </a>
+            <a href="{{ route('admin.banner.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.banner.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="image" class="w-4 h-4 {{ request()->routeIs('admin.banner.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Banner</span>
+            </a>
+            <a href="{{ route('admin.how-it-works.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.how-it-works.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="list-ordered" class="w-4 h-4 {{ request()->routeIs('admin.how-it-works.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>How It Works</span>
+            </a>
+            <a href="{{ route('admin.features.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.features.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="sparkles" class="w-4 h-4 {{ request()->routeIs('admin.features.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Features</span>
+            </a>
+            <a href="{{ route('admin.impact-stats.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.impact-stats.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="trending-up" class="w-4 h-4 {{ request()->routeIs('admin.impact-stats.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Our Impact</span>
+            </a>
+            <a href="{{ route('admin.institution-types.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.institution-types.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="building-2" class="w-4 h-4 {{ request()->routeIs('admin.institution-types.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Institution Types</span>
+            </a>
+            <a href="{{ route('admin.plans.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.plans.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="layers" class="w-4 h-4 {{ request()->routeIs('admin.plans.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Pricing Plan</span>
+            </a>
+            <a href="{{ route('admin.testimonials.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.testimonials.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="message-square-quote" class="w-4 h-4 {{ request()->routeIs('admin.testimonials.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Customer Reviews</span>
+            </a>
+            <a href="{{ route('admin.faqs.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.faqs.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="help-circle" class="w-4 h-4 {{ request()->routeIs('admin.faqs.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>FAQ</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Group 6 -->
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Account</p>
           <div class="space-y-0.5">
@@ -179,39 +275,39 @@
           <div class="relative">
             <button type="button" id="notifBtn" class="relative p-2 rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#707070] hover:text-[#171717] transition" aria-label="Notifications">
               <i data-lucide="bell" class="w-4 h-4"></i>
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#3ecf8e]"></span>
+              @if (($adminUnreadCount ?? 0) > 0)
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#3ecf8e]"></span>
+              @endif
             </button>
 
             <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-[#dfdfdf] rounded-lg shadow-lg z-50 overflow-hidden">
               <div class="px-4 py-3 border-b border-[#ededed] flex items-center justify-between">
                 <span class="text-xs font-medium text-[#171717]">Notifications</span>
-                <button type="button" class="text-[11px] font-medium text-[#24b47e] hover:underline">Mark all read</button>
+                @if (($adminUnreadCount ?? 0) > 0)
+                  <form method="POST" action="{{ route('admin.notifications.read-all') }}">
+                    @csrf
+                    <button type="submit" class="text-[11px] font-medium text-[#24b47e] hover:underline">Mark all read</button>
+                  </form>
+                @endif
               </div>
               <div class="divide-y divide-[#ededed] max-h-64 overflow-y-auto text-xs">
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-[#3ecf8e] mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">New Fee Payment Received</p>
-                    <p class="text-[#707070] mt-0.5">Nusrat Jahan paid ৳1,500 via bKash.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">2 mins ago</p>
-                  </div>
-                </div>
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-[#3ecf8e] mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">SMS Batch Delivered</p>
-                    <p class="text-[#707070] mt-0.5">37 fee reminder SMS sent via MyBD SMS.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">1 hour ago</p>
-                  </div>
-                </div>
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-[#dfdfdf] mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">DigiPay API Synced</p>
-                    <p class="text-[#707070] mt-0.5">Daily settlement report is ready.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">Yesterday</p>
-                  </div>
-                </div>
+                @forelse ($adminNotifications ?? [] as $notif)
+                  <a href="{{ $notif->url ?: route('admin.notifications.index') }}" class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5 block">
+                    <span class="w-2 h-2 rounded-full {{ $notif->is_read ? 'bg-[#dfdfdf]' : 'bg-[#3ecf8e]' }} mt-1.5 shrink-0"></span>
+                    <div>
+                      <p class="font-medium text-[#171717]">{{ $notif->title }}</p>
+                      <p class="text-[#707070] mt-0.5">{{ $notif->message }}</p>
+                      <p class="text-[10px] text-[#9a9a9a] mt-1">{{ $notif->created_at->diffForHumans() }}</p>
+                    </div>
+                  </a>
+                @empty
+                  <div class="px-4 py-6 text-center text-[#707070]">No notifications yet.</div>
+                @endforelse
+              </div>
+              <div class="px-4 py-2.5 bg-[#fafafa] border-t border-[#ededed] text-center">
+                <a href="{{ route('admin.notifications.index') }}" class="text-xs font-medium text-[#24b47e] hover:underline">
+                  View all notifications
+                </a>
               </div>
             </div>
           </div>
@@ -266,6 +362,29 @@
     </div>
   </div>
 
+  <!-- Global Custom Confirmation Modal -->
+  <div id="globalConfirmModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg max-w-sm w-full shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#ededed] flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-[#ff2201]/10 text-[#ff2201] flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <h3 class="text-sm font-medium text-[#171717]">Confirm Action</h3>
+      </div>
+      <div class="px-5 py-4">
+        <p id="globalConfirmMessage" class="text-xs text-[#707070] leading-relaxed">Are you sure you want to proceed?</p>
+      </div>
+      <div class="px-5 py-3 bg-[#fafafa] border-t border-[#ededed] flex items-center justify-end gap-2">
+        <button type="button" id="globalConfirmCancel" class="px-3.5 py-1.5 text-xs font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#ededed] text-[#171717] transition">
+          Cancel
+        </button>
+        <button type="button" id="globalConfirmOk" class="px-3.5 py-1.5 text-xs font-medium rounded-md bg-[#ff2201] hover:bg-[#d91d00] text-white transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     lucide.createIcons();
     const sidebar = document.getElementById('sidebar');
@@ -279,6 +398,18 @@
 
     toggle?.addEventListener('click', toggleSidebar);
     backdrop?.addEventListener('click', toggleSidebar);
+
+    // Preserve and restore sidebar scroll position across page navigations
+    const sidebarNav = document.querySelector('#sidebar nav');
+    if (sidebarNav) {
+      const savedScroll = sessionStorage.getItem('adminSidebarScroll');
+      if (savedScroll !== null) {
+        sidebarNav.scrollTop = parseInt(savedScroll, 10);
+      }
+      sidebarNav.addEventListener('scroll', () => {
+        sessionStorage.setItem('adminSidebarScroll', sidebarNav.scrollTop);
+      }, { passive: true });
+    }
 
     const notifBtn = document.getElementById('notifBtn');
     const notifDropdown = document.getElementById('notifDropdown');
@@ -330,6 +461,36 @@
       const input = e.target;
       if (!input.matches('input[type="tel"], input[name="phone"]')) return;
       input.value = input.value.replace(/\D/g, '').slice(0, 11);
+    });
+
+    // Global Custom Confirmation Modal for any <form data-confirm="...">
+    let pendingConfirmForm = null;
+    const confirmModal = document.getElementById('globalConfirmModal');
+    const confirmMsg = document.getElementById('globalConfirmMessage');
+    const confirmCancel = document.getElementById('globalConfirmCancel');
+    const confirmOk = document.getElementById('globalConfirmOk');
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form.matches('form[data-confirm]') || form.dataset.confirmed === 'true') return;
+
+      e.preventDefault();
+      pendingConfirmForm = form;
+      confirmMsg.textContent = form.getAttribute('data-confirm') || 'Are you sure you want to proceed?';
+      confirmModal.classList.remove('hidden');
+    });
+
+    confirmCancel?.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      pendingConfirmForm = null;
+    });
+
+    confirmOk?.addEventListener('click', () => {
+      if (pendingConfirmForm) {
+        pendingConfirmForm.dataset.confirmed = 'true';
+        pendingConfirmForm.submit();
+      }
+      confirmModal.classList.add('hidden');
     });
   </script>
 </body>

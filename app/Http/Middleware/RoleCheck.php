@@ -14,11 +14,23 @@ class RoleCheck
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next,$role): Response
+    public function handle(Request $request, Closure $next, string $role): Response
     {
-        if(Auth::user()->role != $role){
-            return back()->with('error','You do not have permission to access this page.');
+        if (! Auth::check()) {
+            return redirect()->route('login');
         }
+
+        if (Auth::user()->role !== $role) {
+            $target = match (Auth::user()->role) {
+                'admin' => route('admin.dashboard'),
+                'school' => route('school.dashboard'),
+                'parent' => route('parent.dashboard'),
+                default => route('homepage'),
+            };
+
+            return redirect($target)->with('error', 'You do not have permission to access this page.');
+        }
+
         return $next($request);
     }
 }

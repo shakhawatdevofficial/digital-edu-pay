@@ -3,14 +3,21 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ParentController;
+use App\Http\Controllers\SchoolController;
+use App\Http\Controllers\SchoolRegisterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('homepage');
+Route::post('/contact', [HomeController::class, 'storeContact'])->name('contact.store');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit')->middleware('guest');
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+Route::get('/register', [SchoolRegisterController::class, 'showRegistrationForm'])->name('register');
+Route::post('/register', [SchoolRegisterController::class, 'register'])->name('register.submit');
 
 Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
@@ -27,17 +34,110 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::post('/settings/email/test', [AdminController::class, 'sendTestEmail'])->name('settings.email.test');
 
     Route::get('/settings/sms', [AdminController::class, 'smsSettings'])->name('settings.sms');
+    Route::get('/settings/sms/balance', [AdminController::class, 'smsBalance'])->name('settings.sms.balance');
     Route::put('/settings/sms', [AdminController::class, 'updateSmsSettings'])->name('settings.sms.update');
     Route::post('/settings/sms/test', [AdminController::class, 'sendTestSms'])->name('settings.sms.test');
 
     Route::get('/settings/dgepay', [AdminController::class, 'dgepaySettings'])->name('settings.dgepay');
     Route::put('/settings/dgepay', [AdminController::class, 'updateDgepaySettings'])->name('settings.dgepay.update');
+
+    Route::get('/plans', [AdminController::class, 'plans'])->name('plans.index');
+    Route::post('/plans', [AdminController::class, 'storePlan'])->name('plans.store');
+    Route::put('/plans/{plan}', [AdminController::class, 'updatePlan'])->name('plans.update');
+    Route::delete('/plans/{plan}', [AdminController::class, 'destroyPlan'])->name('plans.destroy');
+
+    Route::get('/testimonials', [AdminController::class, 'testimonials'])->name('testimonials.index');
+    Route::post('/testimonials', [AdminController::class, 'storeTestimonial'])->name('testimonials.store');
+    Route::put('/testimonials/{testimonial}', [AdminController::class, 'updateTestimonial'])->name('testimonials.update');
+    Route::delete('/testimonials/{testimonial}', [AdminController::class, 'destroyTestimonial'])->name('testimonials.destroy');
+
+    Route::get('/faqs', [AdminController::class, 'faqs'])->name('faqs.index');
+    Route::post('/faqs', [AdminController::class, 'storeFaq'])->name('faqs.store');
+    Route::put('/faqs/{faq}', [AdminController::class, 'updateFaq'])->name('faqs.update');
+    Route::delete('/faqs/{faq}', [AdminController::class, 'destroyFaq'])->name('faqs.destroy');
+
+    Route::get('/institution-types', [AdminController::class, 'institutionTypes'])->name('institution-types.index');
+    Route::post('/institution-types', [AdminController::class, 'storeInstitutionType'])->name('institution-types.store');
+    Route::put('/institution-types/{institutionType}', [AdminController::class, 'updateInstitutionType'])->name('institution-types.update');
+    Route::delete('/institution-types/{institutionType}', [AdminController::class, 'destroyInstitutionType'])->name('institution-types.destroy');
+
+    Route::get('/impact-stats', [AdminController::class, 'impactStats'])->name('impact-stats.index');
+    Route::post('/impact-stats', [AdminController::class, 'storeImpactStat'])->name('impact-stats.store');
+    Route::put('/impact-stats/{impactStat}', [AdminController::class, 'updateImpactStat'])->name('impact-stats.update');
+    Route::delete('/impact-stats/{impactStat}', [AdminController::class, 'destroyImpactStat'])->name('impact-stats.destroy');
+
+    Route::get('/features', [AdminController::class, 'features'])->name('features.index');
+    Route::post('/features', [AdminController::class, 'storeFeature'])->name('features.store');
+    Route::put('/features/{feature}', [AdminController::class, 'updateFeature'])->name('features.update');
+    Route::delete('/features/{feature}', [AdminController::class, 'destroyFeature'])->name('features.destroy');
+
+    Route::get('/how-it-works', [AdminController::class, 'howItWorks'])->name('how-it-works.index');
+    Route::post('/how-it-works', [AdminController::class, 'storeHowItWork'])->name('how-it-works.store');
+    Route::put('/how-it-works/{howItWork}', [AdminController::class, 'updateHowItWork'])->name('how-it-works.update');
+    Route::delete('/how-it-works/{howItWork}', [AdminController::class, 'destroyHowItWork'])->name('how-it-works.destroy');
+
+    Route::get('/navbar', [AdminController::class, 'navbar'])->name('navbar.index');
+    Route::post('/navbar', [AdminController::class, 'storeNavbarItem'])->name('navbar.store');
+    Route::put('/navbar/{navbarItem}', [AdminController::class, 'updateNavbarItem'])->name('navbar.update');
+    Route::delete('/navbar/{navbarItem}', [AdminController::class, 'destroyNavbarItem'])->name('navbar.destroy');
+
+    Route::get('/banner', [AdminController::class, 'banner'])->name('banner.index');
+    Route::put('/banner', [AdminController::class, 'updateBanner'])->name('banner.update');
+
+    Route::get('/contacts', [AdminController::class, 'contacts'])->name('contacts.index');
+    Route::patch('/contacts/{contact}/read', [AdminController::class, 'markContactRead'])->name('contacts.read');
+    Route::delete('/contacts/{contact}', [AdminController::class, 'destroyContact'])->name('contacts.destroy');
+
+    Route::get('/institution-categories', [AdminController::class, 'institutionCategories'])->name('institution-categories.index');
+    Route::post('/institution-categories', [AdminController::class, 'storeInstitutionCategory'])->name('institution-categories.store');
+    Route::put('/institution-categories/{institutionCategory}', [AdminController::class, 'updateInstitutionCategory'])->name('institution-categories.update');
+    Route::patch('/institution-categories/{institutionCategory}/toggle', [AdminController::class, 'toggleInstitutionCategoryStatus'])->name('institution-categories.toggle');
+    Route::delete('/institution-categories/{institutionCategory}', [AdminController::class, 'destroyInstitutionCategory'])->name('institution-categories.destroy');
+
+    Route::get('/institutions', [AdminController::class, 'institutions'])->name('institutions.index');
+    Route::post('/institutions', [AdminController::class, 'storeInstitution'])->name('institutions.store');
+    Route::put('/institutions/{institution}', [AdminController::class, 'updateInstitution'])->name('institutions.update');
+    Route::patch('/institutions/{institution}/toggle', [AdminController::class, 'toggleInstitutionStatus'])->name('institutions.toggle');
+    Route::delete('/institutions/{institution}', [AdminController::class, 'destroyInstitution'])->name('institutions.destroy');
+
+    Route::get('/notifications', [AdminController::class, 'notifications'])->name('notifications.index');
+    Route::post('/notifications/read-all', [AdminController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
+    Route::delete('/notifications/delete-all', [AdminController::class, 'deleteAllNotifications'])->name('notifications.delete-all');
+    Route::delete('/notifications/{notification}', [AdminController::class, 'destroyNotification'])->name('notifications.destroy');
+
+    Route::get('/coupons', [AdminController::class, 'coupons'])->name('coupons.index');
+    Route::post('/coupons', [AdminController::class, 'storeCoupon'])->name('coupons.store');
+    Route::put('/coupons/{coupon}', [AdminController::class, 'updateCoupon'])->name('coupons.update');
+    Route::patch('/coupons/{coupon}/toggle', [AdminController::class, 'toggleCouponStatus'])->name('coupons.toggle');
+    Route::delete('/coupons/{coupon}', [AdminController::class, 'destroyCoupon'])->name('coupons.destroy');
+
+    Route::get('/subscriptions', [AdminController::class, 'subscriptions'])->name('subscriptions.index');
+    Route::put('/subscriptions/{subscription}', [AdminController::class, 'updateSubscription'])->name('subscriptions.update');
+    Route::delete('/subscriptions/{subscription}', [AdminController::class, 'destroySubscription'])->name('subscriptions.destroy');
 });
 
-Route::middleware('auth')->prefix('school')->name('school.')->group(function () {
-    Route::get('/', fn () => 'School Dashboard (/school) — Logged in as: ' . auth()->user()->name)->name('dashboard');
+Route::get('/invoice/{invoice_number}', [SchoolController::class, 'publicInvoice'])->name('invoice.public');
+
+Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->group(function () {
+    Route::get('/', [SchoolController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pricing-plans', [SchoolController::class, 'pricingPlans'])->name('pricing-plans');
+    Route::get('/checkout', [SchoolController::class, 'checkout'])->name('checkout');
+    Route::post('/apply-coupon', [SchoolController::class, 'applyCoupon'])->name('apply-coupon');
+    Route::post('/payment/initiate', [SchoolController::class, 'initiatePayment'])->name('payment.initiate');
+    Route::match(['get', 'post'], '/payment/callback', [SchoolController::class, 'paymentCallback'])->name('payment.callback');
+    Route::get('/subscriptions', [SchoolController::class, 'subscriptions'])->name('subscriptions');
+    Route::get('/payments', [SchoolController::class, 'payments'])->name('payments');
+    Route::get('/payments/{payment}/invoice', [SchoolController::class, 'invoice'])->name('payments.invoice');
+    Route::get('/profile', [SchoolController::class, 'profile'])->name('profile');
+    Route::put('/profile', [SchoolController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/change-password', [SchoolController::class, 'password'])->name('password');
+    Route::put('/change-password', [SchoolController::class, 'updatePassword'])->name('password.update');
 });
 
-Route::middleware('auth')->prefix('parent')->name('parent.')->group(function () {
-    Route::get('/', fn () => 'Parent Dashboard (/parent) — Logged in as: ' . auth()->user()->name)->name('dashboard');
+Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->group(function () {
+    Route::get('/', [ParentController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [ParentController::class, 'profile'])->name('profile');
+    Route::put('/profile', [ParentController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/change-password', [ParentController::class, 'password'])->name('password');
+    Route::put('/change-password', [ParentController::class, 'updatePassword'])->name('password.update');
 });

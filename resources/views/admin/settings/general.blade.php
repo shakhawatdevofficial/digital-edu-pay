@@ -33,9 +33,15 @@
         @csrf
         @method('PUT')
 
-        <div>
-          <label for="site_title" class="block text-xs font-medium text-[#171717] mb-1.5">Website Title</label>
-          <input type="text" id="site_title" name="site_title" value="{{ old('site_title', $general['site_title']) }}" required placeholder="Digital Edu Pay" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="site_title" class="block text-xs font-medium text-[#171717] mb-1.5">Website Title</label>
+            <input type="text" id="site_title" name="site_title" value="{{ old('site_title', $general['site_title']) }}" required placeholder="Digital Edu Pay" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
+          </div>
+          <div>
+            <label for="vat_percentage" class="block text-xs font-medium text-[#171717] mb-1.5">VAT Percentage (%)</label>
+            <input type="number" step="0.01" min="0" max="100" id="vat_percentage" name="vat_percentage" value="{{ old('vat_percentage', $general['vat_percentage']) }}" required placeholder="5" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
+          </div>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-5">

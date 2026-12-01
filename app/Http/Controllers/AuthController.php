@@ -38,7 +38,14 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'))->with('success', 'Welcome back! You are now logged in.');
+            $target = match (Auth::user()->role) {
+                'admin' => route('admin.dashboard'),
+                'school' => route('school.dashboard'),
+                'parent' => route('parent.dashboard'),
+                default => route('homepage'),
+            };
+
+            return redirect()->intended($target)->with('success', 'Welcome back! You are now logged in.');
         }
 
         return back()
