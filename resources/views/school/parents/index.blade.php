@@ -12,7 +12,7 @@
             <p class="text-xs text-[#707070] mt-1">Manage parent accounts for your school.</p>
         </div>
         <button type="button" onclick="openParentModal()"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Add Parent
         </button>
@@ -36,9 +36,9 @@
     <form method="GET" action="{{ route('school.parents.index') }}" class="flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[220px] max-w-sm">
             <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name, email or phone..."
-                   class="w-full pl-3 pr-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                   class="w-full pl-3 pr-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
         </div>
-        <button type="submit" class="px-3.5 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+        <button type="submit" class="px-3.5 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             Search
         </button>
         @if(!empty($search))
@@ -69,7 +69,7 @@
                                     @if($parent->photo)
                                         <img src="{{ asset($parent->photo) }}" alt="{{ $parent->name }}" class="w-8 h-8 rounded-full object-cover border border-[#dfdfdf]">
                                     @else
-                                        <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-semibold text-xs">
+                                        <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-semibold text-xs">
                                             {{ strtoupper(substr($parent->name, 0, 1)) }}
                                         </div>
                                     @endif
@@ -87,7 +87,7 @@
                                                      class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover bg-white">
                                             @else
                                                 <span title="{{ $st->name }}"
-                                                      class="inline-flex h-7 w-7 rounded-full ring-2 ring-white bg-indigo-100 text-indigo-700 items-center justify-center text-[10px] font-semibold">
+                                                      class="inline-flex h-7 w-7 rounded-full ring-2 ring-white bg-emerald-100 text-emerald-700 items-center justify-center text-[10px] font-semibold">
                                                     {{ strtoupper(substr($st->name, 0, 1)) }}
                                                 </span>
                                             @endif
@@ -104,7 +104,7 @@
                                     Edit
                                 </button>
                                 <form action="{{ route('school.parents.destroy', $parent) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('Are you sure you want to delete {{ $parent->name }}?')">
+                                      data-confirm="Are you sure you want to delete {{ $parent->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -149,19 +149,19 @@
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Name <span class="text-red-500">*</span></label>
                 <input type="text" name="name" id="parentName" required placeholder="Enter parent name"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Email <span class="text-red-500">*</span></label>
                 <input type="email" name="email" id="parentEmail" required placeholder="parent@example.com"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Phone Number <span class="text-red-500">*</span></label>
                 <input type="text" name="phone" id="parentPhone" required placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" pattern="[0-9]{1,11}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
@@ -170,13 +170,13 @@
                     <span id="parentPasswordHint" class="hidden text-[10px] text-[#707070] font-normal">(Leave blank to keep current)</span>
                 </label>
                 <input type="password" name="password" id="parentPassword" required placeholder="Minimum 6 characters"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Photo <span class="text-[10px] text-[#707070] font-normal">(Optional)</span></label>
                 <input type="file" name="photo" id="parentPhoto" accept="image/*"
-                       class="w-full px-3 py-1.5 border border-[#dfdfdf] rounded-md text-xs focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-1.5 border border-[#dfdfdf] rounded-md text-xs focus:outline-none focus:border-emerald-500">
             </div>
 
             <div class="pt-3 border-t border-[#ededed] flex justify-end gap-2">
@@ -185,7 +185,7 @@
                     Cancel
                 </button>
                 <button type="submit"
-                        class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">
+                        class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition cursor-pointer">
                     Save Parent
                 </button>
             </div>

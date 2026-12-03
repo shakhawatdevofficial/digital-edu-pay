@@ -29,7 +29,7 @@
         <p class="font-medium text-[#171717]">* {{ (float) ($generalSetting?->vat_percentage ?? 5) }}% VAT will be applicable on all fees and charges</p>
         <p>* Each Add-on has a charge</p>
       </div>
-      <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-md self-start sm:self-center">
+      <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-md self-start sm:self-center">
         Billed Monthly via DGEPay
       </span>
     </div>
@@ -77,15 +77,15 @@
       grid.innerHTML = plans.map((plan, pIdx) => {
         const current = plan.ranges[plan.selectedIdx] || { label: '', price: 0 };
         return `
-          <div class="flex flex-col bg-white rounded-lg border ${plan.popular ? 'border-indigo-500 ring-2 ring-indigo-500/15' : 'border-[#dfdfdf]'} p-6 relative">
-            ${plan.popular ? '<span class="absolute -top-2.5 right-5 px-2.5 py-0.5 bg-indigo-600 text-white text-[10px] font-semibold uppercase tracking-wider rounded-full">Popular</span>' : ''}
+          <div class="flex flex-col bg-white rounded-lg border ${plan.popular ? 'border-emerald-500 ring-2 ring-emerald-500/15' : 'border-[#dfdfdf]'} p-6 relative">
+            ${plan.popular ? '<span class="absolute -top-2.5 right-5 px-2.5 py-0.5 bg-emerald-600 text-white text-[10px] font-semibold uppercase tracking-wider rounded-full">Popular</span>' : ''}
             <div>
               <h3 class="font-semibold text-base text-[#171717]">${plan.name}</h3>
               <div class="mt-2.5 flex items-baseline gap-1">
                 <span class="font-bold text-2xl text-[#171717]">${getRangePrice(current).toLocaleString()} BDT</span>
                 <span class="text-xs font-medium text-[#707070]">/${billingCycle === 'yearly' ? 'YEAR' : 'MONTH'}</span>
               </div>
-              <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded">
+              <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded">
                 One Time Charge: ${plan.setup}
               </p>
             </div>
@@ -93,9 +93,9 @@
             <div class="mt-5 pt-4 border-t border-[#ededed] space-y-2 flex-1">
               <p class="text-[11px] font-medium text-[#9a9a9a] uppercase tracking-wider mb-2">Select Student Range</p>
               ${plan.ranges.map((r, rIdx) => `
-                <label class="flex items-center justify-between px-3 py-2 rounded-md border text-xs cursor-pointer transition ${rIdx === plan.selectedIdx ? 'border-indigo-500 bg-indigo-50/70 text-indigo-900 font-medium' : 'border-[#dfdfdf] hover:bg-[#fafafa] text-[#171717]'}">
+                <label class="flex items-center justify-between px-3 py-2 rounded-md border text-xs cursor-pointer transition ${rIdx === plan.selectedIdx ? 'border-emerald-500 bg-emerald-50/70 text-emerald-900 font-medium' : 'border-[#dfdfdf] hover:bg-[#fafafa] text-[#171717]'}">
                   <span class="flex items-center gap-2">
-                    <input type="radio" name="range-${plan.id}" ${rIdx === plan.selectedIdx ? 'checked' : ''} onchange="selectSchoolRange(${pIdx}, ${rIdx})" class="accent-indigo-600" />
+                    <input type="radio" name="range-${plan.id}" ${rIdx === plan.selectedIdx ? 'checked' : ''} onchange="selectSchoolRange(${pIdx}, ${rIdx})" class="accent-emerald-600" />
                     ${r.label}
                   </span>
                   <span>&#2547;${getRangePrice(r).toLocaleString()}</span>
@@ -103,11 +103,11 @@
               `).join('')}
 
               <ul class="pt-3 space-y-1.5 text-xs text-[#707070]">
-                ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">&#10003;</span> ${f}</li>`).join('')}
+                ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> ${f}</li>`).join('')}
               </ul>
             </div>
 
-            <a href="{{ route('school.checkout') }}?plan_id=${plan.id}&range=${encodeURIComponent(current.label)}&billing_cycle=${billingCycle}" class="mt-6 w-full py-2 text-sm font-medium rounded-md text-center block transition ${plan.popular ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-[#171717] hover:bg-indigo-600 text-white'}">
+            <a href="{{ route('school.checkout') }}?plan_id=${plan.id}&range=${encodeURIComponent(current.label)}&billing_cycle=${billingCycle}" class="mt-6 w-full py-2 text-sm font-medium rounded-md text-center block transition ${plan.popular ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-[#171717] hover:bg-emerald-600 text-white'}">
               Choose Plan
             </a>
           </div>

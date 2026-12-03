@@ -1,104 +1,118 @@
 @extends('school.layouts.app')
 
-@section('title', 'School Dashboard')
-@section('breadcrumb', 'Dashboard')
+@section('title', 'Dashboard — School Panel')
+@section('page_title', 'Dashboard')
 
 @section('content')
-  <!-- Page Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-medium tracking-tight text-[#171717]">School Overview</h1>
-      <p class="text-sm text-[#707070] mt-0.5">Manage student fees, offline cash entries, and monthly accounts.</p>
-    </div>
-    <div class="flex items-center gap-2.5">
-      <button type="button" class="px-3.5 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition inline-flex items-center gap-1.5">
-        <i data-lucide="download" class="w-4 h-4 text-[#707070]"></i>
-        Export Report
-      </button>
-      <button type="button" class="px-4 py-2 text-sm font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition inline-flex items-center gap-1.5">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        Collect Fee
-      </button>
-    </div>
-  </div>
-
-  <!-- KPI Cards -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
-      <div class="flex items-center justify-between text-xs text-[#707070]">
-        <span>Today's Collection</span>
-        <i data-lucide="wallet" class="w-4 h-4 text-indigo-600"></i>
-      </div>
-      <p class="text-2xl font-semibold tracking-tight text-[#171717]">৳45,200</p>
-      <p class="text-xs text-indigo-600 font-medium">124 students paid</p>
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-semibold text-[#171717]">Welcome, {{ auth()->user()->name }}</h1>
+            <p class="text-xs text-[#707070] mt-1">Real-time overview of your students, parents, fee collections, and subscription.</p>
+        </div>
+        @if($activeSubscription)
+            <a href="{{ route('school.subscriptions') }}"
+               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>{{ $activeSubscription->plan?->name }} ({{ (int) now()->diffInDays($activeSubscription->ends_at) }} days left)</span>
+            </a>
+        @else
+            <a href="{{ route('school.pricing-plans') }}"
+               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-amber-50 border border-amber-200 text-xs font-medium text-amber-800">
+                <span>No Active Plan &mdash; Choose Plan</span>
+            </a>
+        @endif
     </div>
 
-    <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
-      <div class="flex items-center justify-between text-xs text-[#707070]">
-        <span>Monthly Dues</span>
-        <i data-lucide="clock" class="w-4 h-4 text-[#707070]"></i>
-      </div>
-      <p class="text-2xl font-semibold tracking-tight text-[#171717]">৳18,500</p>
-      <p class="text-xs text-[#707070]">37 pending SMS</p>
+    <!-- Month & Year Filter -->
+    <form method="GET" action="{{ route('school.dashboard') }}" class="bg-white border border-[#dfdfdf] rounded-lg p-3.5 flex flex-wrap items-center gap-2.5 text-xs">
+        <span class="font-medium text-[#707070]">Filter by Period:</span>
+        <select name="month" onchange="this.form.submit()" class="px-3 py-1.5 border border-[#dfdfdf] rounded-md bg-white focus:outline-none focus:border-emerald-500">
+            <option value="">All Months</option>
+            @for($m = 1; $m <= 12; $m++)
+                <option value="{{ $m }}" {{ ($month ?? '') == $m ? 'selected' : '' }}>{{ date('F', mktime(0, 0, 0, $m, 1)) }}</option>
+            @endfor
+        </select>
+        <input type="number" name="year" value="{{ $year ?? now()->year }}" min="2020" max="2100"
+               class="w-24 px-3 py-1.5 border border-[#dfdfdf] rounded-md bg-white focus:outline-none focus:border-emerald-500">
+        <button type="submit" class="px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium cursor-pointer">
+            Apply
+        </button>
+    </form>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Total Students</p>
+            <p class="text-2xl font-bold text-[#171717] mt-1">{{ $totalStudents }}</p>
+            <a href="{{ route('school.students.index') }}" class="text-[11px] text-emerald-600 hover:underline mt-2 inline-block">Manage Students &rarr;</a>
+        </div>
+        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Total Parents</p>
+            <p class="text-2xl font-bold text-[#171717] mt-1">{{ $totalParents }}</p>
+            <a href="{{ route('school.parents.index') }}" class="text-[11px] text-emerald-600 hover:underline mt-2 inline-block">Manage Parents &rarr;</a>
+        </div>
+        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Total Collected</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">&#2547;{{ number_format($totalCollected, 0) }}</p>
+            <a href="{{ route('school.fees.index') }}" class="text-[11px] text-emerald-600 hover:underline mt-2 inline-block">Fee Management &rarr;</a>
+        </div>
+        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Total Due</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1">&#2547;{{ number_format($totalDue, 0) }}</p>
+            <a href="{{ route('school.cash-collection.index') }}" class="text-[11px] text-emerald-600 hover:underline mt-2 inline-block">Collect Cash &rarr;</a>
+        </div>
     </div>
 
-    <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
-      <div class="flex items-center justify-between text-xs text-[#707070]">
-        <span>Total Students</span>
-        <i data-lucide="users" class="w-4 h-4 text-[#707070]"></i>
-      </div>
-      <p class="text-2xl font-semibold tracking-tight text-[#171717]">480</p>
-      <p class="text-xs text-[#707070]">Active enrolled</p>
-    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Fee Collections -->
+        <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#ededed] flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-[#171717]">Recent Fee Collections</h2>
+                <a href="{{ route('school.fees.index') }}" class="text-xs text-emerald-600 hover:underline">View All</a>
+            </div>
+            <div class="divide-y divide-[#ededed] text-xs">
+                @forelse($recentPayments as $fee)
+                    <div class="px-5 py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-medium text-[#171717]">{{ $fee->student?->name }} ({{ $fee->schoolClass?->name }})</p>
+                            <p class="text-[11px] text-[#707070]">
+                                {{ date('M Y', mktime(0, 0, 0, $fee->month, 1, $fee->year)) }} &bull; {{ $fee->payment_method ?? 'Paid' }}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-semibold text-emerald-600">&#2547;{{ number_format($fee->total_amount, 0) }}</span>
+                            <a href="{{ route('school.fees.receipt', $fee) }}" class="px-2.5 py-1 rounded border border-[#dfdfdf] text-[11px] text-[#171717] hover:bg-[#fafafa]">
+                                Receipt
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <div class="p-6 text-center text-xs text-[#707070]">No fee collections recorded yet.</div>
+                @endforelse
+            </div>
+        </div>
 
-    <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
-      <div class="flex items-center justify-between text-xs text-[#707070]">
-        <span>Monthly Expenses</span>
-        <i data-lucide="receipt" class="w-4 h-4 text-[#707070]"></i>
-      </div>
-      <p class="text-2xl font-semibold tracking-tight text-[#171717]">৳12,000</p>
-      <p class="text-xs text-[#707070]">Salary &amp; utilities</p>
+        <!-- Pending Due Fees -->
+        <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#ededed] flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-[#171717]">Pending Due Fees</h2>
+                <a href="{{ route('school.cash-collection.index') }}" class="text-xs text-emerald-600 hover:underline">Collect Cash</a>
+            </div>
+            <div class="divide-y divide-[#ededed] text-xs">
+                @forelse($pendingDues as $due)
+                    <div class="px-5 py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-medium text-[#171717]">{{ $due->student?->name }} ({{ $due->schoolClass?->name }})</p>
+                            <p class="text-[11px] text-[#707070]">{{ date('F Y', mktime(0, 0, 0, $due->month, 1, $due->year)) }}</p>
+                        </div>
+                        <span class="font-semibold text-amber-600">&#2547;{{ number_format($due->total_amount, 0) }}</span>
+                    </div>
+                @empty
+                    <div class="p-6 text-center text-xs text-[#707070]">No pending due fees.</div>
+                @endforelse
+            </div>
+        </div>
     </div>
-  </div>
-
-  <!-- Recent Fee Payments -->
-  <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
-    <div class="px-5 py-4 border-b border-[#ededed] flex items-center justify-between">
-      <h2 class="text-sm font-medium text-[#171717]">Recent Student Payments</h2>
-      <a href="#" class="text-xs font-medium text-indigo-600 hover:underline">View all</a>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm">
-        <thead class="bg-[#fafafa] border-b border-[#ededed] text-xs text-[#707070]">
-          <tr>
-            <th class="px-5 py-3 font-medium">Student ID</th>
-            <th class="px-5 py-3 font-medium">Name</th>
-            <th class="px-5 py-3 font-medium">Method</th>
-            <th class="px-5 py-3 font-medium">Amount</th>
-            <th class="px-5 py-3 font-medium">Status</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-[#ededed] text-xs">
-          <tr class="hover:bg-[#fafafa]">
-            <td class="px-5 py-3.5 font-mono-code text-[#707070]">#1041</td>
-            <td class="px-5 py-3.5 font-medium text-[#171717]">Nusrat Jahan (Class 6 - A)</td>
-            <td class="px-5 py-3.5 text-[#707070]">bKash</td>
-            <td class="px-5 py-3.5 font-medium text-[#171717]">৳500</td>
-            <td class="px-5 py-3.5">
-              <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">Paid</span>
-            </td>
-          </tr>
-          <tr class="hover:bg-[#fafafa]">
-            <td class="px-5 py-3.5 font-mono-code text-[#707070]">#1042</td>
-            <td class="px-5 py-3.5 font-medium text-[#171717]">Arif Hossain (Class 6 - A)</td>
-            <td class="px-5 py-3.5 text-[#707070]">Office Cash</td>
-            <td class="px-5 py-3.5 font-medium text-[#171717]">৳500</td>
-            <td class="px-5 py-3.5">
-              <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">Paid</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+</div>
 @endsection

@@ -126,6 +126,14 @@
               <i data-lucide="badge-check" class="w-4 h-4 {{ request()->routeIs('admin.subscriptions.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Subscriptions</span>
             </a>
+            <a href="{{ route('admin.school-sms.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.school-sms.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="message-square-code" class="w-4 h-4 {{ request()->routeIs('admin.school-sms.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Institute SMS Configure</span>
+            </a>
+            <a href="{{ route('admin.institute-dgepay.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.institute-dgepay.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="wallet" class="w-4 h-4 {{ request()->routeIs('admin.institute-dgepay.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Institute DGEPay Configure</span>
+            </a>
           </div>
         </div>
 

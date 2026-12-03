@@ -26,24 +26,24 @@
             <div>
                 <label class="block font-medium text-[#171717] mb-1">API Base URL</label>
                 <input type="url" name="base_url" value="{{ old('base_url', $setting?->base_url ?? 'https://mobilesms.store') }}" required
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block font-medium text-[#171717] mb-1">API Token (api_token)</label>
                     <input type="text" name="api_token" value="{{ old('api_token', $setting?->api_token) }}" required placeholder="Enter GenNet API token"
-                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
                     <label class="block font-medium text-[#171717] mb-1">Sender ID / Masking Name (sid)</label>
                     <input type="text" name="sid" value="{{ old('sid', $setting?->sid) }}" required placeholder="e.g. DigitalEdu"
-                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 </div>
             </div>
         </div>
 
         <div class="pt-3 border-t border-[#ededed] flex justify-end">
-            <button type="submit" class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">
+            <button type="submit" class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition cursor-pointer">
                 Save SMS Settings
             </button>
         </div>
@@ -56,11 +56,11 @@
         <div>
             <label class="block font-medium text-[#171717] mb-1">Recipient Phone Number</label>
             <input type="text" name="phone" required placeholder="017XXXXXXXX"
-                   class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                   class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
         </div>
         <div>
             <label class="block font-medium text-[#171717] mb-1">Test Message</label>
-            <textarea name="message" rows="2" required class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">Test SMS from Digital Edu Pay</textarea>
+            <textarea name="message" rows="2" required class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">Test SMS from Digital Edu Pay</textarea>
         </div>
         <div class="flex justify-end">
             <button type="submit" class="px-4 py-2 rounded-md bg-[#171717] hover:bg-[#333333] text-white font-medium transition cursor-pointer">

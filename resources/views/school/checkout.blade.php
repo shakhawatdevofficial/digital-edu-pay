@@ -29,10 +29,10 @@
         <div class="px-6 py-4 border-b border-[#ededed] flex items-center justify-between">
           <div>
             <h2 class="text-base font-semibold text-[#171717]">{{ $plan->name }}</h2>
-            <p class="text-xs text-indigo-600 font-medium mt-0.5">Student Range: {{ $selectedRange['label'] }}</p>
+            <p class="text-xs text-emerald-600 font-medium mt-0.5">Student Range: {{ $selectedRange['label'] }}</p>
           </div>
           @if ($plan->is_popular)
-            <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Popular</span>
+            <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Popular</span>
           @endif
         </div>
 
@@ -41,7 +41,7 @@
           <ul class="grid sm:grid-cols-2 gap-3 text-xs text-[#171717]">
             @forelse ($plan->features ?? [] as $feature)
               <li class="flex items-center gap-2 p-2.5 rounded-md bg-[#fafafa] border border-[#ededed]">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                 <span>{{ $feature }}</span>
               </li>
             @empty
@@ -76,9 +76,9 @@
             <label for="couponCodeInput" class="block text-[11px] font-medium text-[#707070] mb-1.5">Have a coupon?</label>
             <div class="flex gap-2">
               <input type="text" id="couponCodeInput" placeholder="Enter coupon code"
-                     class="flex-1 min-w-0 px-3 py-1.5 text-xs border border-[#dfdfdf] rounded-md uppercase focus:outline-none focus:border-indigo-500">
+                     class="flex-1 min-w-0 px-3 py-1.5 text-xs border border-[#dfdfdf] rounded-md uppercase focus:outline-none focus:border-emerald-500">
               <button type="button" id="applyCouponBtn"
-                      class="shrink-0 px-3 py-1.5 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                      class="shrink-0 px-3 py-1.5 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
                 Apply
               </button>
             </div>
@@ -92,7 +92,7 @@
 
           <div class="pt-3 border-t border-[#ededed] flex justify-between text-sm font-semibold text-[#171717]">
             <span>Total Payable</span>
-            <span class="text-indigo-600">৳<span id="totalPayableText">{{ number_format($totalPayable) }}</span></span>
+            <span class="text-emerald-600">৳<span id="totalPayableText">{{ number_format($totalPayable) }}</span></span>
           </div>
 
           <form id="paymentInitiateForm" method="POST" action="{{ route('school.payment.initiate') }}" class="mt-4">
@@ -101,7 +101,7 @@
             <input type="hidden" name="range" value="{{ $selectedRange['label'] ?? '' }}">
             <input type="hidden" name="billing_cycle" value="{{ $billingCycle ?? 'monthly' }}">
             <input type="hidden" name="coupon_code" id="appliedCouponInput" value="">
-            <button type="submit" id="proceedPaymentBtn" class="w-full py-2.5 px-4 text-sm font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition inline-flex items-center justify-center gap-2 cursor-pointer">
+            <button type="submit" id="proceedPaymentBtn" class="w-full py-2.5 px-4 text-sm font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition inline-flex items-center justify-center gap-2 cursor-pointer">
               <i data-lucide="credit-card" class="w-4 h-4"></i>
               <span>Proceed to Payment</span>
             </button>

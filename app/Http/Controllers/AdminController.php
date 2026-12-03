@@ -1466,4 +1466,166 @@ class AdminController extends Controller
 
         return back()->with('success', 'Subscription deleted successfully.');
     }
+
+    /**
+     * Display all school SMS configurations (excluding admin).
+     */
+    public function schoolSmsSettings()
+    {
+        $smsSettings = SmsSetting::with('user')
+            ->whereNotNull('user_id')
+            ->whereHas('user', fn ($q) => $q->where('role', '!=', 'admin'))
+            ->latest()
+            ->paginate(10);
+
+        $schools = User::with('institution')
+            ->where('role', 'school')
+            ->get()
+            ->sortBy(fn ($u) => strtolower($u->institution?->name ?? $u->name))
+            ->values();
+
+        return view('admin.school-sms.index', compact('smsSettings', 'schools'));
+    }
+
+    /**
+     * Store a new school SMS configuration.
+     */
+    public function storeSchoolSms(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+            'base_url' => 'required|url|max:255',
+            'api_token' => 'required|string|max:255',
+            'sid' => 'required|string|max:100',
+        ]);
+
+        SmsSetting::updateOrCreate(
+            ['user_id' => $validated['user_id']],
+            [
+                'base_url' => $validated['base_url'],
+                'api_token' => $validated['api_token'],
+                'sid' => $validated['sid'],
+                'is_active' => $request->boolean('is_active', true),
+            ]
+        );
+
+        return back()->with('success', 'School SMS configuration saved successfully.');
+    }
+
+    /**
+     * Update an existing school SMS configuration.
+     */
+    public function updateSchoolSms(Request $request, SmsSetting $smsSetting)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+            'base_url' => 'required|url|max:255',
+            'api_token' => 'required|string|max:255',
+            'sid' => 'required|string|max:100',
+        ]);
+
+        $smsSetting->update([
+            'user_id' => $validated['user_id'],
+            'base_url' => $validated['base_url'],
+            'api_token' => $validated['api_token'],
+            'sid' => $validated['sid'],
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return back()->with('success', 'School SMS configuration updated successfully.');
+    }
+
+    /**
+     * Toggle school SMS configuration status.
+     */
+    public function toggleSchoolSmsStatus(SmsSetting $smsSetting)
+    {
+        $smsSetting->update(['is_active' => ! $smsSetting->is_active]);
+
+        return back()->with('success', 'SMS configuration status updated.');
+    }
+
+    /**
+     * Delete a school SMS configuration.
+     */
+    public function destroySchoolSms(SmsSetting $smsSetting)
+    {
+        $smsSetting->delete();
+
+        return back()->with('success', 'School SMS configuration deleted successfully.');
+    }
+
+    /**
+     * Display all institute DGEPay configurations (excluding admin).
+     */
+    public function instituteDgepaySettings()
+    {
+        $dgepaySettings = DgePaySetting::with('user.institution')
+            ->whereNotNull('user_id')
+            ->whereHas('user', fn ($q) => $q->where('role', '!=', 'admin'))
+            ->latest()
+            ->paginate(10);
+
+        $schools = User::with('institution')
+            ->where('role', 'school')
+            ->get()
+            ->sortBy(fn ($u) => strtolower($u->institution?->name ?? $u->name))
+            ->values();
+
+        return view('admin.institute-dgepay.index', compact('dgepaySettings', 'schools'));
+    }
+
+    /**
+     * Store a new institute DGEPay configuration.
+     */
+    public function storeInstituteDgepay(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+            'base_url' => 'required|url|max:255',
+            'client_id' => 'required|string|max:255',
+            'client_secret_key' => 'required|string|max:255',
+            'client_api_key' => 'required|string|max:255',
+        ]);
+
+        DgePaySetting::updateOrCreate(
+            ['user_id' => $validated['user_id']],
+            [
+                'base_url' => $validated['base_url'],
+                'client_id' => $validated['client_id'],
+                'client_secret_key' => $validated['client_secret_key'],
+                'client_api_key' => $validated['client_api_key'],
+            ]
+        );
+
+        return back()->with('success', 'Institute DGEPay configuration saved successfully.');
+    }
+
+    /**
+     * Update an existing institute DGEPay configuration.
+     */
+    public function updateInstituteDgepay(Request $request, DgePaySetting $dgePaySetting)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+            'base_url' => 'required|url|max:255',
+            'client_id' => 'required|string|max:255',
+            'client_secret_key' => 'required|string|max:255',
+            'client_api_key' => 'required|string|max:255',
+        ]);
+
+        $dgePaySetting->update($validated);
+
+        return back()->with('success', 'Institute DGEPay configuration updated successfully.');
+    }
+
+    /**
+     * Delete an institute DGEPay configuration.
+     */
+    public function destroyInstituteDgepay(DgePaySetting $dgePaySetting)
+    {
+        $dgePaySetting->delete();
+
+        return back()->with('success', 'Institute DGEPay configuration deleted successfully.');
+    }
 }

@@ -32,6 +32,19 @@ class DgePayService
     }
 
     /**
+     * Override credentials with a specific institute's DGePay setting.
+     */
+    public function useCredentials(DgePaySetting $setting): self
+    {
+        $this->clientId = (string) $setting->client_id;
+        $this->clientSecret = (string) $setting->client_secret_key;
+        $this->clientApiKey = (string) $setting->client_api_key;
+        $this->baseUrl = rtrim((string) ($setting->base_url ?: 'https://api-uat.dgepay.net/dipon/v3'), '/');
+
+        return $this;
+    }
+
+    /**
      * Authenticate with DGePay and retrieve JWT bearer token.
      *
      * @return array{success: bool, access_token?: string, message?: string}

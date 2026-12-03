@@ -127,7 +127,7 @@
                             <span>Total:</span>
                             <span class="font-semibold text-[#171717]">&#2547;{{ number_format($payment->total_amount, 2) }}</span>
                         </div>
-                        <div class="flex justify-between gap-4 text-sm font-bold text-indigo-600 border-t border-[#ededed] pt-1">
+                        <div class="flex justify-between gap-4 text-sm font-bold text-emerald-600 border-t border-[#ededed] pt-1">
                             <span>Paid:</span>
                             <span>&#2547;{{ $payment->status === 'paid' ? number_format($payment->total_amount, 2) : '0.00' }}</span>
                         </div>
@@ -144,7 +144,7 @@
                 <span></span>
             @endauth
             <button type="button" onclick="window.print()"
-                    class="px-4 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                    class="px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
                 Print Invoice
             </button>
         </div>

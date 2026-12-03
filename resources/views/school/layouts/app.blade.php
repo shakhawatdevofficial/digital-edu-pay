@@ -61,7 +61,7 @@
         <a href="{{ route('school.dashboard') }}" class="flex items-center gap-2.5">
           <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-8 w-auto object-contain" />
         </a>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">
+        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">
           School
         </span>
       </div>
@@ -72,29 +72,49 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Overview</p>
           <div class="space-y-0.5">
-            <a href="{{ route('school.dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.dashboard') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('school.dashboard') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.dashboard') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('school.dashboard') ? 'text-emerald-600' : '' }}"></i>
               <span>Dashboard</span>
             </a>
-            <a href="{{ route('school.institution') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.institution*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="building-2" class="w-4 h-4 {{ request()->routeIs('school.institution*') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.reports.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.reports*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 {{ request()->routeIs('school.reports*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Reports</span>
+            </a>
+            <a href="{{ route('school.institution') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.institution*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="building-2" class="w-4 h-4 {{ request()->routeIs('school.institution*') ? 'text-emerald-600' : '' }}"></i>
               <span>My Institution</span>
             </a>
-            <a href="{{ route('school.classes.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.classes*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="book-open" class="w-4 h-4 {{ request()->routeIs('school.classes*') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.classes.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.classes*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="book-open" class="w-4 h-4 {{ request()->routeIs('school.classes*') ? 'text-emerald-600' : '' }}"></i>
               <span>My Classes</span>
             </a>
-            <a href="{{ route('school.student-groups.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.student-groups*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="users" class="w-4 h-4 {{ request()->routeIs('school.student-groups*') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.student-groups.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.student-groups*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="users" class="w-4 h-4 {{ request()->routeIs('school.student-groups*') ? 'text-emerald-600' : '' }}"></i>
               <span>Student Group</span>
             </a>
-            <a href="{{ route('school.parents.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.parents*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('school.parents*') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.parents.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.parents*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('school.parents*') ? 'text-emerald-600' : '' }}"></i>
               <span>Parents</span>
             </a>
-            <a href="{{ route('school.students.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.students*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="graduation-cap" class="w-4 h-4 {{ request()->routeIs('school.students*') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.students.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.students*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="graduation-cap" class="w-4 h-4 {{ request()->routeIs('school.students*') ? 'text-emerald-600' : '' }}"></i>
               <span>Students</span>
+            </a>
+            <a href="{{ route('school.messages.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.messages*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="send" class="w-4 h-4 {{ request()->routeIs('school.messages*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Send Message</span>
+            </a>
+            <a href="{{ route('school.fees.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.fees*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="receipt" class="w-4 h-4 {{ request()->routeIs('school.fees*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Fee Management</span>
+            </a>
+            <a href="{{ route('school.cash-collection.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.cash-collection*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="banknote" class="w-4 h-4 {{ request()->routeIs('school.cash-collection*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Cash Collection</span>
+            </a>
+            <a href="{{ route('school.payment-link') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.payment-link') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="link" class="w-4 h-4 {{ request()->routeIs('school.payment-link') ? 'text-emerald-600' : '' }}"></i>
+              <span>Payment Link</span>
             </a>
           </div>
         </div>
@@ -103,8 +123,8 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Billing &amp; Plans</p>
           <div class="space-y-0.5">
-            <a href="{{ route('school.subscriptions') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.subscriptions') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="badge-check" class="w-4 h-4 {{ request()->routeIs('school.subscriptions') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.subscriptions') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.subscriptions') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="badge-check" class="w-4 h-4 {{ request()->routeIs('school.subscriptions') ? 'text-emerald-600' : '' }}"></i>
               <span>Subscription</span>
             </a>
             @php
@@ -114,34 +134,11 @@
                   ->exists();
             @endphp
             @unless($hasActiveSub)
-              <a href="{{ route('school.pricing-plans') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.pricing-plans') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-                <i data-lucide="layers" class="w-4 h-4 {{ request()->routeIs('school.pricing-plans') ? 'text-indigo-600' : '' }}"></i>
+              <a href="{{ route('school.pricing-plans') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.pricing-plans') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+                <i data-lucide="layers" class="w-4 h-4 {{ request()->routeIs('school.pricing-plans') ? 'text-emerald-600' : '' }}"></i>
                 <span>Pricing Plan</span>
               </a>
             @endunless
-            <a href="{{ route('school.payments') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.payments*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="credit-card" class="w-4 h-4 {{ request()->routeIs('school.payments*') ? 'text-indigo-600' : '' }}"></i>
-              <span>Payments</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Settings -->
-        <div>
-          <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Settings</p>
-          <div class="space-y-0.5">
-            <a href="{{ route('school.settings.email') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.settings.email*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="mail" class="w-4 h-4 {{ request()->routeIs('school.settings.email*') ? 'text-indigo-600' : '' }}"></i>
-              <span>Email Settings</span>
-            </a>
-            <a href="{{ route('school.settings.sms') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.settings.sms*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="message-square" class="w-4 h-4 {{ request()->routeIs('school.settings.sms*') ? 'text-indigo-600' : '' }}"></i>
-              <span>SMS Settings</span>
-            </a>
-            <a href="{{ route('school.settings.dgepay') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.settings.dgepay*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="wallet" class="w-4 h-4 {{ request()->routeIs('school.settings.dgepay*') ? 'text-indigo-600' : '' }}"></i>
-              <span>DGEPay Settings</span>
-            </a>
           </div>
         </div>
 
@@ -149,12 +146,12 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Account</p>
           <div class="space-y-0.5">
-            <a href="{{ route('school.profile') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.profile') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="user" class="w-4 h-4 {{ request()->routeIs('school.profile') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.profile') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.profile') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="user" class="w-4 h-4 {{ request()->routeIs('school.profile') ? 'text-emerald-600' : '' }}"></i>
               <span>Profile</span>
             </a>
-            <a href="{{ route('school.password') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.password') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="key-round" class="w-4 h-4 {{ request()->routeIs('school.password') ? 'text-indigo-600' : '' }}"></i>
+            <a href="{{ route('school.password') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.password') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="key-round" class="w-4 h-4 {{ request()->routeIs('school.password') ? 'text-emerald-600' : '' }}"></i>
               <span>Change Password</span>
             </a>
           </div>
@@ -194,34 +191,46 @@
           </div>
 
           <!-- Notification Panel -->
+          @php
+            $schoolNotifs = \App\Models\SchoolNotification::where('user_id', auth()->id())->latest()->take(3)->get();
+            $schoolUnreadCount = \App\Models\SchoolNotification::where('user_id', auth()->id())->where('is_read', false)->count();
+          @endphp
           <div class="relative">
             <button type="button" id="notifBtn" class="relative p-2 rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#707070] hover:text-[#171717] transition" aria-label="Notifications">
               <i data-lucide="bell" class="w-4 h-4"></i>
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-600"></span>
+              @if($schoolUnreadCount > 0)
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600"></span>
+              @endif
             </button>
 
             <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-[#dfdfdf] rounded-lg shadow-lg z-50 overflow-hidden">
               <div class="px-4 py-3 border-b border-[#ededed] flex items-center justify-between">
-                <span class="text-xs font-medium text-[#171717]">Notifications</span>
-                <button type="button" class="text-[11px] font-medium text-indigo-600 hover:underline">Mark all read</button>
+                <span class="text-xs font-medium text-[#171717]">Notifications ({{ $schoolUnreadCount }})</span>
+                @if($schoolUnreadCount > 0)
+                  <form action="{{ route('school.notifications.read-all') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="text-[11px] font-medium text-emerald-600 hover:underline cursor-pointer">Mark all read</button>
+                  </form>
+                @endif
               </div>
               <div class="divide-y divide-[#ededed] max-h-64 overflow-y-auto text-xs">
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">Fee Payment Received</p>
-                    <p class="text-[#707070] mt-0.5">Student #1042 paid ৳1,500 via bKash.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">5 mins ago</p>
-                  </div>
-                </div>
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-[#dfdfdf] mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">Monthly Due Reminder</p>
-                    <p class="text-[#707070] mt-0.5">25 students have pending tuition fees.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">Today</p>
-                  </div>
-                </div>
+                @forelse($schoolNotifs as $sNotif)
+                  <a href="{{ route('school.notifications.read', $sNotif) }}" class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5 block">
+                    <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ $sNotif->is_read ? 'bg-[#dfdfdf]' : 'bg-emerald-600' }}"></span>
+                    <div>
+                      <p class="font-medium text-[#171717]">{{ $sNotif->title }}</p>
+                      <p class="text-[#707070] mt-0.5">{{ $sNotif->message }}</p>
+                      <p class="text-[10px] text-[#9a9a9a] mt-1">{{ $sNotif->created_at->diffForHumans() }}</p>
+                    </div>
+                  </a>
+                @empty
+                  <div class="px-4 py-6 text-center text-xs text-[#707070]">No notifications yet.</div>
+                @endforelse
+              </div>
+              <div class="px-4 py-2.5 border-t border-[#ededed] bg-[#fafafa] text-center">
+                <a href="{{ route('school.notifications.index') }}" class="text-[11px] font-medium text-emerald-600 hover:underline">
+                  View all notifications
+                </a>
               </div>
             </div>
           </div>
@@ -232,7 +241,7 @@
               @if (auth()->user()?->photo)
                 <img src="{{ asset(auth()->user()->photo) }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 rounded-full object-cover border border-[#dfdfdf]" />
               @else
-                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-medium">
+                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-medium">
                   <i data-lucide="user" class="w-4 h-4"></i>
                 </div>
               @endif
@@ -347,6 +356,52 @@
       if (!input.matches('input[type="tel"], input[name="phone"]')) return;
       input.value = input.value.replace(/\D/g, '').slice(0, 11);
     });
+  </script>
+  <!-- Global Custom Confirmation Modal -->
+  <div id="globalConfirmModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-4 !mt-0">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg w-full max-w-sm overflow-hidden shadow-lg p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-[#171717]">Confirm Action</h3>
+          <p id="globalConfirmMessage" class="text-xs text-[#707070] mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#ededed]">
+        <button type="button" id="globalConfirmCancel" class="px-3.5 py-1.5 text-xs font-medium rounded-md border border-[#dfdfdf] text-[#707070] hover:bg-[#fafafa] cursor-pointer">Cancel</button>
+        <button type="button" id="globalConfirmOk" class="px-3.5 py-1.5 text-xs font-medium rounded-md bg-red-600 hover:bg-red-700 text-white cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      let pendingForm = null;
+      const modal = document.getElementById('globalConfirmModal');
+      const msgEl = document.getElementById('globalConfirmMessage');
+      document.addEventListener('submit', function (e) {
+        const form = e.target.closest('form[data-confirm]');
+        if (form && !form.dataset.confirmed) {
+          e.preventDefault();
+          pendingForm = form;
+          msgEl.textContent = form.getAttribute('data-confirm') || 'Are you sure?';
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      });
+      document.getElementById('globalConfirmCancel')?.addEventListener('click', function () {
+        pendingForm = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('globalConfirmOk')?.addEventListener('click', function () {
+        if (pendingForm) {
+          pendingForm.dataset.confirmed = '1';
+          pendingForm.submit();
+        }
+      });
+    })();
   </script>
 </body>
 </html>

@@ -23,29 +23,29 @@
             <div>
                 <label class="block font-medium text-[#171717] mb-1">API Base URL</label>
                 <input type="url" name="base_url" value="{{ old('base_url', $setting?->base_url) }}" required placeholder="https://api-uat.dgepay.net/dipon/v3"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Client ID</label>
                 <input type="text" name="client_id" value="{{ old('client_id', $setting?->client_id) }}" required placeholder="Enter Client ID"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block font-medium text-[#171717] mb-1">Client Secret Key</label>
                     <input type="text" name="client_secret_key" value="{{ old('client_secret_key', $setting?->client_secret_key) }}" required placeholder="Enter Client Secret Key"
-                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
                     <label class="block font-medium text-[#171717] mb-1">Client API Key</label>
                     <input type="text" name="client_api_key" value="{{ old('client_api_key', $setting?->client_api_key) }}" required placeholder="Enter Client API Key"
-                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 </div>
             </div>
         </div>
 
         <div class="pt-3 border-t border-[#ededed] flex justify-end">
-            <button type="submit" class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">
+            <button type="submit" class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition cursor-pointer">
                 Save DGEPay Settings
             </button>
         </div>

@@ -16,4 +16,9 @@ class DgePaySetting extends Model
         'client_secret_key',
         'client_api_key',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

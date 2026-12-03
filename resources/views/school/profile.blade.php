@@ -11,8 +11,8 @@
     </div>
 
     @if (session('success'))
-      <div class="px-4 py-3 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-medium flex items-center gap-2">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+      <div class="px-4 py-3 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
         <span>{{ session('success') }}</span>
       </div>
     @endif
@@ -40,7 +40,7 @@
             alt="{{ $user->name }}"
             class="w-16 h-16 rounded-full object-cover border border-[#dfdfdf] {{ $user->photo ? '' : 'hidden' }}"
           />
-          <div id="profilePhotoPlaceholder" class="w-16 h-16 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 {{ $user->photo ? 'hidden' : '' }}">
+          <div id="profilePhotoPlaceholder" class="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 {{ $user->photo ? 'hidden' : '' }}">
             <i data-lucide="user" class="w-7 h-7"></i>
           </div>
           <div class="flex-1">
@@ -51,22 +51,22 @@
 
         <div>
           <label for="name" class="block text-xs font-medium text-[#171717] mb-1.5">Full Name</label>
-          <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+          <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
         </div>
 
         <div>
           <label for="email" class="block text-xs font-medium text-[#171717] mb-1.5">Email Address</label>
-          <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+          <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
         </div>
 
         <div>
           <label for="phone" class="block text-xs font-medium text-[#171717] mb-1.5">Phone Number (11 Digits)</label>
-          <input type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone) }}" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+          <input type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone) }}" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-3 border-t border-[#ededed]">
           <a href="{{ route('school.dashboard') }}" class="px-4 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition">Cancel</a>
-          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition inline-flex items-center gap-1.5">
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition inline-flex items-center gap-1.5">
             <i data-lucide="save" class="w-4 h-4"></i>
             Save Changes
           </button>

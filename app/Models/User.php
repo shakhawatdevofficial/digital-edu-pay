@@ -34,4 +34,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Student::class, 'parent_student', 'parent_id', 'student_id')->withTimestamps();
     }
+
+    public function institution()
+    {
+        return $this->hasOne(Institution::class);
+    }
 }

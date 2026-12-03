@@ -61,7 +61,7 @@
         <a href="{{ route('parent.dashboard') }}" class="flex items-center gap-2.5">
           <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-8 w-auto object-contain" />
         </a>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-700">
+        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">
           Parent
         </span>
       </div>
@@ -72,13 +72,17 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Overview</p>
           <div class="space-y-0.5">
-            <a href="{{ route('parent.dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.dashboard') ? 'bg-sky-50 text-sky-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('parent.dashboard') ? 'text-sky-600' : '' }}"></i>
+            <a href="{{ route('parent.dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.dashboard') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('parent.dashboard') ? 'text-emerald-600' : '' }}"></i>
               <span>Dashboard</span>
             </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="users" class="w-4 h-4"></i>
+            <a href="{{ route('parent.children.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.children*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="users" class="w-4 h-4 {{ request()->routeIs('parent.children*') ? 'text-emerald-600' : '' }}"></i>
               <span>My Children</span>
+            </a>
+            <a href="{{ route('parent.fees.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.fees*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="receipt" class="w-4 h-4 {{ request()->routeIs('parent.fees*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Student Fees</span>
             </a>
           </div>
         </div>
@@ -87,12 +91,12 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Payments</p>
           <div class="space-y-0.5">
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
+            <a href="{{ route('parent.fees.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
               <i data-lucide="credit-card" class="w-4 h-4"></i>
               <span>Pay Tuition Fee</span>
             </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="receipt" class="w-4 h-4"></i>
+            <a href="{{ route('parent.payments.history') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.payments*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="receipt" class="w-4 h-4 {{ request()->routeIs('parent.payments*') ? 'text-emerald-600' : '' }}"></i>
               <span>Payment History</span>
             </a>
           </div>
@@ -106,6 +110,10 @@
               <i data-lucide="megaphone" class="w-4 h-4"></i>
               <span>School Notices</span>
             </a>
+            <a href="{{ route('parent.notifications.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.notifications*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="bell" class="w-4 h-4 {{ request()->routeIs('parent.notifications*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Notifications</span>
+            </a>
           </div>
         </div>
 
@@ -113,12 +121,12 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Account</p>
           <div class="space-y-0.5">
-            <a href="{{ route('parent.profile') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.profile') ? 'bg-sky-50 text-sky-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="user" class="w-4 h-4 {{ request()->routeIs('parent.profile') ? 'text-sky-600' : '' }}"></i>
+            <a href="{{ route('parent.profile') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.profile') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="user" class="w-4 h-4 {{ request()->routeIs('parent.profile') ? 'text-emerald-600' : '' }}"></i>
               <span>Profile</span>
             </a>
-            <a href="{{ route('parent.password') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.password') ? 'bg-sky-50 text-sky-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="key-round" class="w-4 h-4 {{ request()->routeIs('parent.password') ? 'text-sky-600' : '' }}"></i>
+            <a href="{{ route('parent.password') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.password') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="key-round" class="w-4 h-4 {{ request()->routeIs('parent.password') ? 'text-emerald-600' : '' }}"></i>
               <span>Change Password</span>
             </a>
           </div>
@@ -158,34 +166,46 @@
           </div>
 
           <!-- Notification Panel -->
+          @php
+            $parentNotifs = \App\Models\ParentNotification::where('user_id', auth()->id())->latest()->take(3)->get();
+            $parentUnreadCount = \App\Models\ParentNotification::where('user_id', auth()->id())->where('is_read', false)->count();
+          @endphp
           <div class="relative">
             <button type="button" id="notifBtn" class="relative p-2 rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#707070] hover:text-[#171717] transition" aria-label="Notifications">
               <i data-lucide="bell" class="w-4 h-4"></i>
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sky-600"></span>
+              @if($parentUnreadCount > 0)
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600"></span>
+              @endif
             </button>
 
             <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-[#dfdfdf] rounded-lg shadow-lg z-50 overflow-hidden">
               <div class="px-4 py-3 border-b border-[#ededed] flex items-center justify-between">
-                <span class="text-xs font-medium text-[#171717]">Notifications</span>
-                <button type="button" class="text-[11px] font-medium text-sky-600 hover:underline">Mark all read</button>
+                <span class="text-xs font-medium text-[#171717]">Notifications ({{ $parentUnreadCount }})</span>
+                @if($parentUnreadCount > 0)
+                  <form action="{{ route('parent.notifications.read-all') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="text-[11px] font-medium text-emerald-600 hover:underline cursor-pointer">Mark all read</button>
+                  </form>
+                @endif
               </div>
               <div class="divide-y divide-[#ededed] max-h-64 overflow-y-auto text-xs">
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-sky-600 mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">November Tuition Due</p>
-                    <p class="text-[#707070] mt-0.5">Please clear ৳500 tuition fee by the 15th.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">1 hour ago</p>
-                  </div>
-                </div>
-                <div class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-[#dfdfdf] mt-1.5 shrink-0"></span>
-                  <div>
-                    <p class="font-medium text-[#171717]">Payment Confirmed</p>
-                    <p class="text-[#707070] mt-0.5">October fee receipt sent via SMS.</p>
-                    <p class="text-[10px] text-[#9a9a9a] mt-1">Last month</p>
-                  </div>
-                </div>
+                @forelse($parentNotifs as $pNotif)
+                  <a href="{{ route('parent.notifications.read', $pNotif) }}" class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5 block">
+                    <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ $pNotif->is_read ? 'bg-[#dfdfdf]' : 'bg-emerald-600' }}"></span>
+                    <div>
+                      <p class="font-medium text-[#171717]">{{ $pNotif->title }}</p>
+                      <p class="text-[#707070] mt-0.5">{{ $pNotif->message }}</p>
+                      <p class="text-[10px] text-[#9a9a9a] mt-1">{{ $pNotif->created_at->diffForHumans() }}</p>
+                    </div>
+                  </a>
+                @empty
+                  <div class="px-4 py-6 text-center text-xs text-[#707070]">No notifications yet.</div>
+                @endforelse
+              </div>
+              <div class="px-4 py-2.5 border-t border-[#ededed] bg-[#fafafa] text-center">
+                <a href="{{ route('parent.notifications.index') }}" class="text-[11px] font-medium text-emerald-600 hover:underline">
+                  View all notifications
+                </a>
               </div>
             </div>
           </div>
@@ -196,7 +216,7 @@
               @if (auth()->user()?->photo)
                 <img src="{{ asset(auth()->user()->photo) }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 rounded-full object-cover border border-[#dfdfdf]" />
               @else
-                <div class="w-8 h-8 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs font-medium">
+                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-medium">
                   <i data-lucide="user" class="w-4 h-4"></i>
                 </div>
               @endif
@@ -309,6 +329,52 @@
       if (!input.matches('input[type="tel"], input[name="phone"]')) return;
       input.value = input.value.replace(/\D/g, '').slice(0, 11);
     });
+  </script>
+  <!-- Global Custom Confirmation Modal -->
+  <div id="globalConfirmModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-4 !mt-0">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg w-full max-w-sm overflow-hidden shadow-lg p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-[#171717]">Confirm Action</h3>
+          <p id="globalConfirmMessage" class="text-xs text-[#707070] mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#ededed]">
+        <button type="button" id="globalConfirmCancel" class="px-3.5 py-1.5 text-xs font-medium rounded-md border border-[#dfdfdf] text-[#707070] hover:bg-[#fafafa] cursor-pointer">Cancel</button>
+        <button type="button" id="globalConfirmOk" class="px-3.5 py-1.5 text-xs font-medium rounded-md bg-red-600 hover:bg-red-700 text-white cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      let pendingForm = null;
+      const modal = document.getElementById('globalConfirmModal');
+      const msgEl = document.getElementById('globalConfirmMessage');
+      document.addEventListener('submit', function (e) {
+        const form = e.target.closest('form[data-confirm]');
+        if (form && !form.dataset.confirmed) {
+          e.preventDefault();
+          pendingForm = form;
+          msgEl.textContent = form.getAttribute('data-confirm') || 'Are you sure?';
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      });
+      document.getElementById('globalConfirmCancel')?.addEventListener('click', function () {
+        pendingForm = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('globalConfirmOk')?.addEventListener('click', function () {
+        if (pendingForm) {
+          pendingForm.dataset.confirmed = '1';
+          pendingForm.submit();
+        }
+      });
+    })();
   </script>
 </body>
 </html>

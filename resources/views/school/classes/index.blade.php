@@ -12,7 +12,7 @@
             <p class="text-xs text-[#707070] mt-1">Manage your school classes, sections, and per-student monthly fees.</p>
         </div>
         <button type="button" onclick="openClassModal()"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Add Class
         </button>
@@ -56,7 +56,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit"
-                                            class="relative inline-flex h-5 w-9 items-center rounded-full transition cursor-pointer {{ $class->status ? 'bg-indigo-600' : 'bg-[#dfdfdf]' }}"
+                                            class="relative inline-flex h-5 w-9 items-center rounded-full transition cursor-pointer {{ $class->status ? 'bg-emerald-600' : 'bg-[#dfdfdf]' }}"
                                             title="Toggle Status">
                                         <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition {{ $class->status ? 'translate-x-4' : 'translate-x-1' }}"></span>
                                     </button>
@@ -69,7 +69,7 @@
                                     Edit
                                 </button>
                                 <form action="{{ route('school.classes.destroy', $class) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('Are you sure you want to delete {{ $class->name }}?')">
+                                      data-confirm="Are you sure you want to delete {{ $class->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -114,24 +114,24 @@
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Class Name <span class="text-red-500">*</span></label>
                 <input type="text" name="name" id="className" required placeholder="e.g. Class 10"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Section</label>
                 <input type="text" name="section" id="classSection" placeholder="e.g. A, Science"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Per Student Monthly Fee (&#2547;) <span class="text-red-500">*</span></label>
                 <input type="number" step="0.01" min="0" name="monthly_fee" id="classFee" required placeholder="e.g. 1500"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div class="flex items-center gap-2 pt-1">
                 <input type="checkbox" name="status" id="classStatus" value="1" checked
-                       class="rounded border-[#dfdfdf] text-indigo-600 focus:ring-indigo-500">
+                       class="rounded border-[#dfdfdf] text-emerald-600 focus:ring-emerald-500">
                 <label for="classStatus" class="font-medium text-[#171717]">Active</label>
             </div>
 
@@ -141,7 +141,7 @@
                     Cancel
                 </button>
                 <button type="submit"
-                        class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">
+                        class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition cursor-pointer">
                     Save Class
                 </button>
             </div>

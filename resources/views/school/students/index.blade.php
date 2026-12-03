@@ -34,7 +34,7 @@
             <p class="text-xs text-[#707070] mt-1">Manage students, classes, groups, and linked parents.</p>
         </div>
         <button type="button" onclick="openStudentModal()"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Add Student
         </button>
@@ -58,10 +58,10 @@
     <form method="GET" action="{{ route('school.students.index') }}" class="flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[200px] max-w-xs">
             <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name, roll, class or parent..."
-                   class="w-full pl-3 pr-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                   class="w-full pl-3 pr-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
         </div>
         <select name="class_id" onchange="this.form.submit()"
-                class="px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                class="px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             <option value="">All Classes</option>
             @foreach($classes as $cls)
                 <option value="{{ $cls->id }}" {{ ($classId ?? '') == $cls->id ? 'selected' : '' }}>
@@ -70,7 +70,7 @@
             @endforeach
         </select>
         <select name="group_id" onchange="this.form.submit()"
-                class="px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                class="px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             <option value="">All Groups</option>
             @foreach($groups as $grp)
                 <option value="{{ $grp->id }}" {{ ($groupId ?? '') == $grp->id ? 'selected' : '' }}>
@@ -78,7 +78,7 @@
                 </option>
             @endforeach
         </select>
-        <button type="submit" class="px-3.5 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+        <button type="submit" class="px-3.5 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             Search
         </button>
         @if(!empty($search) || !empty($classId) || !empty($groupId))
@@ -110,7 +110,7 @@
                                     @if($student->photo)
                                         <img src="{{ asset($student->photo) }}" alt="{{ $student->name }}" class="w-8 h-8 rounded-full object-cover border border-[#dfdfdf]">
                                     @else
-                                        <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-semibold text-xs">
+                                        <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-semibold text-xs">
                                             {{ strtoupper(substr($student->name, 0, 1)) }}
                                         </div>
                                     @endif
@@ -126,7 +126,7 @@
                             <td class="py-3 px-4">
                                 <div class="flex flex-wrap gap-1">
                                     @forelse($student->parents as $p)
-                                        <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium">{{ $p->name }}</span>
+                                        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">{{ $p->name }}</span>
                                     @empty
                                         <span class="text-[#707070]">—</span>
                                     @endforelse
@@ -139,7 +139,7 @@
                                     Edit
                                 </button>
                                 <form action="{{ route('school.students.destroy', $student) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('Are you sure you want to delete {{ $student->name }}?')">
+                                      data-confirm="Are you sure you want to delete {{ $student->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -186,13 +186,13 @@
                 <div>
                     <label class="block font-medium text-[#171717] mb-1">Student Name <span class="text-red-500">*</span></label>
                     <input type="text" name="name" id="studentName" required placeholder="Enter student name"
-                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 </div>
 
                 <div>
                     <label class="block font-medium text-[#171717] mb-1">Roll Number <span class="text-red-500">*</span></label>
                     <input type="number" min="1" name="roll_number" id="studentRoll" required placeholder="e.g. 101"
-                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 </div>
 
                 <div>
@@ -218,7 +218,7 @@
                 <div class="sm:col-span-2">
                     <label class="block font-medium text-[#171717] mb-1">Photo <span class="text-[10px] text-[#707070] font-normal">(Optional)</span></label>
                     <input type="file" name="photo" id="studentPhoto" accept="image/*"
-                           class="w-full px-3 py-1.5 border border-[#dfdfdf] rounded-md text-xs focus:outline-none focus:border-indigo-500">
+                           class="w-full px-3 py-1.5 border border-[#dfdfdf] rounded-md text-xs focus:outline-none focus:border-emerald-500">
                 </div>
             </div>
 
@@ -253,22 +253,22 @@
                     <div>
                         <label class="block font-medium text-[#171717] mb-1">Parent Name <span class="text-red-500">*</span></label>
                         <input type="text" name="new_parent_name" id="newParentName" placeholder="Parent name"
-                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block font-medium text-[#171717] mb-1">Parent Email <span class="text-red-500">*</span></label>
                         <input type="email" name="new_parent_email" id="newParentEmail" placeholder="parent@example.com"
-                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block font-medium text-[#171717] mb-1">Parent Phone <span class="text-red-500">*</span></label>
                         <input type="text" name="new_parent_phone" id="newParentPhone" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" pattern="[0-9]{1,11}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
-                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block font-medium text-[#171717] mb-1">Parent Password <span class="text-red-500">*</span></label>
                         <input type="password" name="new_parent_password" id="newParentPassword" placeholder="Min 6 characters"
-                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                               class="w-full px-3 py-1.5 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block font-medium text-[#171717] mb-1">Parent Photo <span class="text-[10px] text-[#707070] font-normal">(Optional)</span></label>
@@ -284,7 +284,7 @@
                     Cancel
                 </button>
                 <button type="submit"
-                        class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">
+                        class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition cursor-pointer">
                     Save Student
                 </button>
             </div>

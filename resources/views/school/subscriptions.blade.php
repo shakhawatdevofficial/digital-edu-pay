@@ -38,7 +38,7 @@
                             {{ $isActive ? 'Active' : ucfirst($subscription->status) }}
                         </span>
                     </div>
-                    <p class="text-xs text-indigo-600 font-medium mt-1">Student Range: {{ $subscription->student_range }}</p>
+                    <p class="text-xs text-emerald-600 font-medium mt-1">Student Range: {{ $subscription->student_range }}</p>
                 </div>
                 <div class="sm:text-right">
                     <p class="text-xs text-[#707070]">Billing Period</p>
@@ -52,12 +52,12 @@
             <div class="p-6 border-b border-[#ededed] bg-[#fafafa]/50 space-y-2">
                 <div class="flex items-center justify-between text-xs">
                     <span class="font-medium text-[#171717]">Subscription Validity</span>
-                    <span class="font-semibold {{ $remainingDays > 5 ? 'text-indigo-600' : 'text-amber-600' }}">
+                    <span class="font-semibold {{ $remainingDays > 5 ? 'text-emerald-600' : 'text-amber-600' }}">
                         {{ $remainingDays }} {{ $remainingDays === 1 ? 'day' : 'days' }} remaining (of {{ $totalDays }} days)
                     </span>
                 </div>
                 <div class="w-full h-2.5 bg-[#ededed] rounded-full overflow-hidden">
-                    <div class="h-full rounded-full transition-all duration-300 {{ $isActive ? 'bg-indigo-600' : 'bg-gray-400' }}"
+                    <div class="h-full rounded-full transition-all duration-300 {{ $isActive ? 'bg-emerald-600' : 'bg-gray-400' }}"
                          style="width: {{ $progressPercent }}%"></div>
                 </div>
             </div>
@@ -81,7 +81,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         @foreach($features as $feature)
                             <div class="flex items-center gap-2 text-xs text-[#171717] p-2.5 rounded-md border border-[#ededed] bg-white">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                                 <span>{{ $feature }}</span>
                             </div>
                         @endforeach
@@ -94,10 +94,76 @@
             <p class="text-sm font-medium text-[#171717]">No active subscription found</p>
             <p class="text-xs text-[#707070]">Choose a pricing plan to activate your school subscription.</p>
             <a href="{{ route('school.pricing-plans') }}"
-               class="inline-flex items-center px-4 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition">
+               class="inline-flex items-center px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition">
                 View Pricing Plans
             </a>
         </div>
     @endif
+
+    <!-- Payment History -->
+    <div class="space-y-3 pt-2">
+        <div>
+            <h2 class="text-base font-semibold text-[#171717]">Payment History</h2>
+            <p class="text-xs text-[#707070]">View your subscription transactions and download invoices.</p>
+        </div>
+
+        <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-[#ededed] bg-[#fafafa] text-[11px] font-medium text-[#707070] uppercase tracking-wider">
+                            <th class="py-3 px-4">Invoice</th>
+                            <th class="py-3 px-4">Transaction ID</th>
+                            <th class="py-3 px-4">Plan</th>
+                            <th class="py-3 px-4">Discount</th>
+                            <th class="py-3 px-4">Total Paid</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#ededed] text-xs">
+                        @forelse($payments as $payment)
+                            <tr class="hover:bg-[#fafafa]">
+                                <td class="py-3 px-4 font-mono font-medium text-[#171717]">{{ $payment->invoice_number }}</td>
+                                <td class="py-3 px-4 font-mono text-[#707070]">{{ $payment->transaction_id }}</td>
+                                <td class="py-3 px-4 text-[#171717]">{{ $payment->plan?->name ?? 'N/A' }}</td>
+                                <td class="py-3 px-4 text-emerald-600">
+                                    @if($payment->discount_amount > 0)
+                                        -&#2547;{{ number_format($payment->discount_amount, 0) }}
+                                    @else
+                                        &mdash;
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 font-semibold text-[#171717]">&#2547;{{ number_format($payment->total_amount, 0) }}</td>
+                                <td class="py-3 px-4">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium
+                                        {{ $payment->status === 'paid' ? 'bg-emerald-50 text-emerald-700' : ($payment->status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700') }}">
+                                        {{ ucfirst($payment->status) }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                    <a href="{{ route('school.payments.invoice', $payment) }}"
+                                       class="inline-flex items-center px-2.5 py-1 text-[11px] font-medium rounded border border-[#dfdfdf] text-[#171717] hover:bg-[#fafafa] transition">
+                                        View Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-8 text-center text-xs text-[#707070]">
+                                    No payments recorded yet.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if($payments->hasPages())
+                <div class="px-4 py-3 border-t border-[#ededed]">
+                    {{ $payments->links() }}
+                </div>
+            @endif
+        </div>
+    </div>
 </div>
 @endsection

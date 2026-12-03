@@ -12,7 +12,7 @@
             <p class="text-xs text-[#707070] mt-1">Manage student groups and their fee discounts (Flat or Percentage).</p>
         </div>
         <button type="button" onclick="openGroupModal()"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Add Group
         </button>
@@ -49,7 +49,7 @@
                         <tr class="hover:bg-[#fafafa] transition">
                             <td class="py-3 px-4 font-medium text-[#171717]">{{ $group->name }}</td>
                             <td class="py-3 px-4">
-                                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium">
+                                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">
                                     {{ ucfirst($group->discount_type) }}
                                 </span>
                             </td>
@@ -67,7 +67,7 @@
                                     Edit
                                 </button>
                                 <form action="{{ route('school.student-groups.destroy', $group) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('Are you sure you want to delete {{ $group->name }}?')">
+                                      data-confirm="Are you sure you want to delete {{ $group->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -112,13 +112,13 @@
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Group Name <span class="text-red-500">*</span></label>
                 <input type="text" name="name" id="groupName" required placeholder="e.g. Scholarship, Sibling"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Discount Type <span class="text-red-500">*</span></label>
                 <select name="discount_type" id="groupDiscountType" required
-                        class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                        class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                     <option value="flat">Flat (&#2547;)</option>
                     <option value="percentage">Percentage (%)</option>
                 </select>
@@ -127,7 +127,7 @@
             <div>
                 <label class="block font-medium text-[#171717] mb-1">Discount Amount <span class="text-red-500">*</span></label>
                 <input type="number" step="0.01" min="0" name="discount_amount" id="groupDiscountAmount" required placeholder="e.g. 500 or 20"
-                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-indigo-500">
+                       class="w-full px-3 py-2 border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
             </div>
 
             <div class="pt-3 border-t border-[#ededed] flex justify-end gap-2">
@@ -136,7 +136,7 @@
                     Cancel
                 </button>
                 <button type="submit"
-                        class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">
+                        class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition cursor-pointer">
                     Save Group
                 </button>
             </div>

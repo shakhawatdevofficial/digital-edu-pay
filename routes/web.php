@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ParentController;
+use App\Http\Controllers\PublicPaymentController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SchoolRegisterController;
 use Illuminate\Support\Facades\Route;
@@ -115,12 +116,27 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/subscriptions', [AdminController::class, 'subscriptions'])->name('subscriptions.index');
     Route::put('/subscriptions/{subscription}', [AdminController::class, 'updateSubscription'])->name('subscriptions.update');
     Route::delete('/subscriptions/{subscription}', [AdminController::class, 'destroySubscription'])->name('subscriptions.destroy');
+
+    Route::get('/school-sms', [AdminController::class, 'schoolSmsSettings'])->name('school-sms.index');
+    Route::post('/school-sms', [AdminController::class, 'storeSchoolSms'])->name('school-sms.store');
+    Route::put('/school-sms/{smsSetting}', [AdminController::class, 'updateSchoolSms'])->name('school-sms.update');
+    Route::patch('/school-sms/{smsSetting}/toggle', [AdminController::class, 'toggleSchoolSmsStatus'])->name('school-sms.toggle');
+    Route::delete('/school-sms/{smsSetting}', [AdminController::class, 'destroySchoolSms'])->name('school-sms.destroy');
+
+    Route::get('/institute-dgepay', [AdminController::class, 'instituteDgepaySettings'])->name('institute-dgepay.index');
+    Route::post('/institute-dgepay', [AdminController::class, 'storeInstituteDgepay'])->name('institute-dgepay.store');
+    Route::put('/institute-dgepay/{dgePaySetting}', [AdminController::class, 'updateInstituteDgepay'])->name('institute-dgepay.update');
+    Route::delete('/institute-dgepay/{dgePaySetting}', [AdminController::class, 'destroyInstituteDgepay'])->name('institute-dgepay.destroy');
 });
 
 Route::get('/invoice/{invoice_number}', [SchoolController::class, 'publicInvoice'])->name('invoice.public');
+Route::get('/pay/{slug}', [PublicPaymentController::class, 'show'])->name('public.pay.show');
+Route::post('/pay/{slug}/initiate', [PublicPaymentController::class, 'initiate'])->name('public.pay.initiate');
+Route::match(['get', 'post'], '/pay/{slug}/callback', [PublicPaymentController::class, 'callback'])->name('public.pay.callback');
 
 Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->group(function () {
     Route::get('/', [SchoolController::class, 'dashboard'])->name('dashboard');
+    Route::get('/reports', [SchoolController::class, 'reports'])->name('reports.index');
     Route::get('/my-institution', [SchoolController::class, 'myInstitution'])->name('institution');
     Route::put('/my-institution', [SchoolController::class, 'updateMyInstitution'])->name('institution.update');
     Route::get('/my-classes', [SchoolController::class, 'myClasses'])->name('classes.index');
@@ -140,6 +156,22 @@ Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->g
     Route::post('/students', [SchoolController::class, 'storeStudent'])->name('students.store');
     Route::put('/students/{student}', [SchoolController::class, 'updateStudent'])->name('students.update');
     Route::delete('/students/{student}', [SchoolController::class, 'destroyStudent'])->name('students.destroy');
+    Route::get('/send-message', [SchoolController::class, 'sendMessageIndex'])->name('messages.index');
+    Route::get('/send-message/balance', [SchoolController::class, 'smsBalance'])->name('messages.balance');
+    Route::post('/send-message', [SchoolController::class, 'sendBulkMessage'])->name('messages.send');
+    Route::get('/fees', [SchoolController::class, 'studentFees'])->name('fees.index');
+    Route::post('/fees/generate', [SchoolController::class, 'generateStudentFees'])->name('fees.generate');
+    Route::patch('/fees/{studentFee}/mark-paid', [SchoolController::class, 'markFeePaid'])->name('fees.mark-paid');
+    Route::delete('/fees/{studentFee}', [SchoolController::class, 'destroyStudentFee'])->name('fees.destroy');
+    Route::get('/fees/{studentFee}/receipt', [SchoolController::class, 'feeReceipt'])->name('fees.receipt');
+    Route::get('/cash-collection', [SchoolController::class, 'cashCollection'])->name('cash-collection.index');
+    Route::post('/cash-collection', [SchoolController::class, 'collectCashFee'])->name('cash-collection.collect');
+    Route::get('/payment-link', [SchoolController::class, 'paymentLink'])->name('payment-link');
+    Route::get('/notifications', [SchoolController::class, 'notifications'])->name('notifications.index');
+    Route::get('/notifications/{notification}/read', [SchoolController::class, 'readNotification'])->name('notifications.read');
+    Route::post('/notifications/read-all', [SchoolController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
+    Route::delete('/notifications/delete-all', [SchoolController::class, 'deleteAllNotifications'])->name('notifications.delete-all');
+    Route::delete('/notifications/{notification}', [SchoolController::class, 'destroyNotification'])->name('notifications.destroy');
     Route::get('/settings/email', [SchoolController::class, 'emailSettings'])->name('settings.email');
     Route::put('/settings/email', [SchoolController::class, 'updateEmailSettings'])->name('settings.email.update');
     Route::post('/settings/email/test', [SchoolController::class, 'sendTestEmail'])->name('settings.email.test');
@@ -164,6 +196,17 @@ Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->g
 
 Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->group(function () {
     Route::get('/', [ParentController::class, 'dashboard'])->name('dashboard');
+    Route::get('/my-children', [ParentController::class, 'myChildren'])->name('children.index');
+    Route::get('/fees', [ParentController::class, 'fees'])->name('fees.index');
+    Route::post('/fees/{studentFee}/pay', [ParentController::class, 'payFee'])->name('fees.pay');
+    Route::match(['get', 'post'], '/fees/callback', [ParentController::class, 'feeCallback'])->name('fees.callback');
+    Route::get('/fees/{studentFee}/receipt', [ParentController::class, 'feeReceipt'])->name('fees.receipt');
+    Route::get('/payment-history', [ParentController::class, 'paymentHistory'])->name('payments.history');
+    Route::get('/notifications', [ParentController::class, 'notifications'])->name('notifications.index');
+    Route::get('/notifications/{notification}/read', [ParentController::class, 'readNotification'])->name('notifications.read');
+    Route::post('/notifications/read-all', [ParentController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
+    Route::delete('/notifications/delete-all', [ParentController::class, 'deleteAllNotifications'])->name('notifications.delete-all');
+    Route::delete('/notifications/{notification}', [ParentController::class, 'destroyNotification'])->name('notifications.destroy');
     Route::get('/profile', [ParentController::class, 'profile'])->name('profile');
     Route::put('/profile', [ParentController::class, 'updateProfile'])->name('profile.update');
     Route::get('/change-password', [ParentController::class, 'password'])->name('password');

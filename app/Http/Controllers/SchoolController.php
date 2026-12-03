@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendBulkSmsJob;
 use App\Models\AdminNotification;
 use App\Models\Coupon;
 use App\Models\DgePaySetting;
@@ -9,11 +10,13 @@ use App\Models\EmailSetting;
 use App\Models\GeneralSetting;
 use App\Models\Institution;
 use App\Models\InstitutionCategory;
+use App\Models\ParentNotification;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\SchoolClass;
 use App\Models\SmsSetting;
 use App\Models\Student;
+use App\Models\StudentFee;
 use App\Models\StudentGroup;
 use App\Models\Subscription;
 use App\Models\User;
@@ -31,9 +34,98 @@ class SchoolController extends Controller
     /**
      * Show the school dashboard.
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        return view('school.dashboard');
+        $schoolId = auth()->id();
+        $month = $request->query('month');
+        $year = $request->query('year', now()->year);
+
+        $totalStudents = Student::where('user_id', $schoolId)->count();
+        $totalParents = User::where('role', 'parent')->where('school_id', $schoolId)->count();
+        $totalClasses = SchoolClass::where('user_id', $schoolId)->where('status', true)->count();
+
+        $feeQuery = StudentFee::where('user_id', $schoolId)
+            ->when($month, fn ($q) => $q->where('month', $month))
+            ->when($year, fn ($q) => $q->where('year', $year));
+
+        $totalCollected = (clone $feeQuery)->where('status', 'paid')->sum('total_amount');
+        $totalDue = (clone $feeQuery)->where('status', 'unpaid')->sum('total_amount');
+
+        $activeSubscription = Subscription::with('plan')
+            ->where('user_id', $schoolId)
+            ->where('status', 'active')
+            ->where('ends_at', '>', now())
+            ->latest()
+            ->first();
+
+        $recentPayments = (clone $feeQuery)->with(['student', 'schoolClass'])
+            ->where('status', 'paid')
+            ->latest('paid_at')
+            ->take(5)
+            ->get();
+
+        $pendingDues = (clone $feeQuery)->with(['student', 'schoolClass'])
+            ->where('status', 'unpaid')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('school.dashboard', compact(
+            'totalStudents',
+            'totalParents',
+            'totalClasses',
+            'totalCollected',
+            'totalDue',
+            'activeSubscription',
+            'recentPayments',
+            'pendingDues',
+            'month',
+            'year'
+        ));
+    }
+
+    /**
+     * Show comprehensive fee and collection reports for the school.
+     */
+    public function reports(Request $request)
+    {
+        $schoolId = auth()->id();
+        $month = $request->query('month');
+        $year = $request->query('year', now()->year);
+        $classId = $request->query('class_id');
+        $status = $request->query('status');
+
+        $baseQuery = StudentFee::where('user_id', $schoolId)
+            ->when($month, fn ($q) => $q->where('month', $month))
+            ->when($year, fn ($q) => $q->where('year', $year))
+            ->when($classId, fn ($q) => $q->where('school_class_id', $classId));
+
+        $totalInvoices = (clone $baseQuery)->count();
+        $totalCollected = (clone $baseQuery)->where('status', 'paid')->sum('total_amount');
+        $totalDue = (clone $baseQuery)->where('status', 'unpaid')->sum('total_amount');
+        $totalDiscount = (clone $baseQuery)->sum('discount_amount');
+
+        $fees = (clone $baseQuery)
+            ->with(['student', 'schoolClass', 'paidByParent'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        $classes = SchoolClass::where('user_id', $schoolId)->orderBy('name')->get();
+
+        return view('school.reports.index', compact(
+            'fees',
+            'classes',
+            'totalInvoices',
+            'totalCollected',
+            'totalDue',
+            'totalDiscount',
+            'month',
+            'year',
+            'classId',
+            'status'
+        ));
     }
 
     /**
@@ -680,6 +772,466 @@ class SchoolController extends Controller
     }
 
     /**
+     * Show the Send Message (Bulk SMS) page.
+     */
+    public function sendMessageIndex(Request $request)
+    {
+        $smsSetting = SmsSetting::where('user_id', auth()->id())->first();
+        $isSmsConfigured = $smsSetting && $smsSetting->is_active && ! empty($smsSetting->api_token);
+
+        $classId = $request->query('class_id');
+        $section = $request->query('section');
+        $groupId = $request->query('group_id');
+        $search = trim((string) $request->query('search', ''));
+
+        $classes = SchoolClass::where('user_id', auth()->id())->where('status', true)->orderBy('name')->get();
+        $sections = SchoolClass::where('user_id', auth()->id())->whereNotNull('section')->where('section', '!=', '')->distinct()->pluck('section');
+        $groups = StudentGroup::where('user_id', auth()->id())->orderBy('name')->get();
+
+        $parents = User::with(['students.schoolClass', 'students.studentGroup'])
+            ->where('role', 'parent')
+            ->where('school_id', auth()->id())
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhereHas('students', fn ($sq) => $sq->where('name', 'like', "%{$search}%"));
+                });
+            })
+            ->when($classId || $section || $groupId, function ($query) use ($classId, $section, $groupId) {
+                $query->whereHas('students', function ($sq) use ($classId, $section, $groupId) {
+                    $sq->when($classId, fn ($q) => $q->where('school_class_id', $classId))
+                        ->when($groupId, fn ($q) => $q->where('student_group_id', $groupId))
+                        ->when($section, fn ($q) => $q->whereHas('schoolClass', fn ($cq) => $cq->where('section', $section)));
+                });
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('school.messages.index', compact(
+            'isSmsConfigured',
+            'classes',
+            'sections',
+            'groups',
+            'parents',
+            'classId',
+            'section',
+            'groupId',
+            'search'
+        ));
+    }
+
+    /**
+     * Dispatch background queue job to send bulk SMS to selected parents.
+     */
+    public function sendBulkMessage(Request $request)
+    {
+        $smsSetting = SmsSetting::where('user_id', auth()->id())->first();
+        if (! $smsSetting || ! $smsSetting->is_active || empty($smsSetting->api_token)) {
+            return back()->with('error', 'SMS API is not configured or currently disabled.');
+        }
+
+        $validated = $request->validate([
+            'parent_ids' => 'required|array|min:1',
+            'parent_ids.*' => 'integer|exists:users,id',
+            'message' => 'required|string|max:1000',
+        ]);
+
+        $phones = User::where('role', 'parent')
+            ->where('school_id', auth()->id())
+            ->whereIn('id', $validated['parent_ids'])
+            ->whereNotNull('phone')
+            ->pluck('phone')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($phones)) {
+            return back()->with('error', 'No valid phone numbers found for the selected parents.');
+        }
+
+        SendBulkSmsJob::dispatch(auth()->id(), $phones, $validated['message']);
+
+        return back()->with('success', 'Bulk SMS queued successfully for '.count($phones).' parent(s)!');
+    }
+
+    /**
+     * Fetch SMS gateway balance for the authenticated school (called via JS).
+     */
+    public function smsBalance()
+    {
+        $setting = SmsSetting::where('user_id', auth()->id())->first();
+        if (! $setting || ! $setting->is_active || empty($setting->api_token)) {
+            return response()->json(['balance' => 'N/A']);
+        }
+
+        try {
+            $baseUrl = rtrim($setting->base_url ?: 'https://mobilesms.store', '/');
+            $res = Http::timeout(8)->get($baseUrl.'/api/v3/balance', [
+                'api_token' => $setting->api_token,
+            ]);
+            $data = $res->json() ?? [];
+            $balance = $data['balance'] ?? $data['data']['balance'] ?? 'N/A';
+
+            return response()->json(['balance' => $balance]);
+        } catch (\Throwable $e) {
+            return response()->json(['balance' => 'N/A']);
+        }
+    }
+
+    /**
+     * Display monthly student fees and collection summary.
+     */
+    public function studentFees(Request $request)
+    {
+        $month = $request->query('month');
+        $year = $request->query('year', now()->year);
+        $classId = $request->query('class_id');
+        $status = $request->query('status');
+
+        $baseQuery = StudentFee::where('user_id', auth()->id())
+            ->when($month, fn ($q) => $q->where('month', $month))
+            ->when($year, fn ($q) => $q->where('year', $year))
+            ->when($classId, fn ($q) => $q->where('school_class_id', $classId));
+
+        $totalCollected = (clone $baseQuery)->where('status', 'paid')->sum('total_amount');
+        $totalDue = (clone $baseQuery)->where('status', 'unpaid')->sum('total_amount');
+
+        $fees = (clone $baseQuery)
+            ->with(['student', 'schoolClass', 'paidByParent'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        $classes = SchoolClass::where('user_id', auth()->id())->orderBy('name')->get();
+        $isDgepayConfigured = DgePaySetting::where('user_id', auth()->id())
+            ->whereNotNull('client_id')
+            ->where('client_id', '!=', '')
+            ->whereNotNull('client_secret_key')
+            ->whereNotNull('client_api_key')
+            ->exists();
+
+        return view('school.fees.index', compact(
+            'fees',
+            'classes',
+            'totalCollected',
+            'totalDue',
+            'month',
+            'year',
+            'classId',
+            'status',
+            'isDgepayConfigured'
+        ));
+    }
+
+    /**
+     * Generate monthly fees for all students of the school (skipping duplicates).
+     */
+    public function generateStudentFees(Request $request)
+    {
+        $isDgepayConfigured = DgePaySetting::where('user_id', auth()->id())
+            ->whereNotNull('client_id')
+            ->where('client_id', '!=', '')
+            ->whereNotNull('client_secret_key')
+            ->whereNotNull('client_api_key')
+            ->exists();
+
+        if (! $isDgepayConfigured) {
+            return back()->with('error', 'Your DGEPay is not configured yet. Please contact the administrator.');
+        }
+
+        $validated = $request->validate([
+            'month' => 'required|integer|min:1|max:12',
+            'year' => 'required|integer|min:2020|max:2100',
+        ]);
+
+        $students = Student::with(['schoolClass', 'studentGroup', 'parents'])
+            ->where('user_id', auth()->id())
+            ->get();
+
+        if ($students->isEmpty()) {
+            return back()->with('error', 'No students found to generate fees.');
+        }
+
+        $createdCount = 0;
+        $institutionId = Institution::where('user_id', auth()->id())->value('id');
+
+        foreach ($students as $student) {
+            $exists = StudentFee::where('student_id', $student->id)
+                ->where('month', $validated['month'])
+                ->where('year', $validated['year'])
+                ->exists();
+
+            if ($exists || ! $student->schoolClass) {
+                continue;
+            }
+
+            $baseFee = (float) $student->schoolClass->monthly_fee;
+            $discount = 0;
+
+            if ($student->studentGroup) {
+                if ($student->studentGroup->discount_type === 'percentage') {
+                    $discount = round(($baseFee * (float) $student->studentGroup->discount_amount) / 100, 2);
+                } else {
+                    $discount = min((float) $student->studentGroup->discount_amount, $baseFee);
+                }
+            }
+
+            $totalAmount = max(0, round($baseFee - $discount, 2));
+
+            StudentFee::create([
+                'invoice_number' => 'FEE-'.$validated['year'].str_pad((string) $validated['month'], 2, '0', STR_PAD_LEFT).'-'.strtoupper(Str::random(6)),
+                'user_id' => auth()->id(),
+                'institution_id' => $institutionId,
+                'student_id' => $student->id,
+                'school_class_id' => $student->school_class_id,
+                'month' => $validated['month'],
+                'year' => $validated['year'],
+                'base_fee' => $baseFee,
+                'discount_amount' => $discount,
+                'total_amount' => $totalAmount,
+                'status' => $totalAmount <= 0 ? 'paid' : 'unpaid',
+                'paid_at' => $totalAmount <= 0 ? now() : null,
+            ]);
+
+            $monthName = date('F', mktime(0, 0, 0, $validated['month'], 1));
+            foreach ($student->parents as $parent) {
+                ParentNotification::create([
+                    'user_id' => $parent->id,
+                    'title' => 'New Monthly Fee Invoice',
+                    'message' => "{$monthName} {$validated['year']} fee of ৳".number_format($totalAmount, 0)." generated for {$student->name}.",
+                    'url' => route('parent.fees.index'),
+                    'is_read' => false,
+                ]);
+            }
+
+            $createdCount++;
+        }
+
+        return back()->with('success', "Generated {$createdCount} monthly fee invoice(s) successfully.");
+    }
+
+    /**
+     * Manually mark a student fee as paid (cash/offline).
+     */
+    public function markFeePaid(StudentFee $studentFee)
+    {
+        abort_if((int) $studentFee->user_id !== (int) auth()->id(), 403);
+
+        $studentFee->update([
+            'status' => 'paid',
+            'payment_method' => 'Cash / Manual',
+            'paid_at' => now(),
+        ]);
+
+        return back()->with('success', 'Fee marked as paid.');
+    }
+
+    /**
+     * Delete a student fee invoice.
+     */
+    public function destroyStudentFee(StudentFee $studentFee)
+    {
+        abort_if((int) $studentFee->user_id !== (int) auth()->id(), 403);
+
+        $studentFee->delete();
+
+        return back()->with('success', 'Fee invoice deleted.');
+    }
+
+    /**
+     * Show all notifications for the authenticated school.
+     */
+    public function notifications()
+    {
+        $notifications = \App\Models\SchoolNotification::where('user_id', auth()->id())
+            ->latest()
+            ->paginate(15);
+
+        return view('school.notifications.index', compact('notifications'));
+    }
+
+    /**
+     * Mark a school notification as read and redirect to its URL.
+     */
+    public function readNotification(\App\Models\SchoolNotification $notification)
+    {
+        abort_if((int) $notification->user_id !== (int) auth()->id(), 403);
+        $notification->update(['is_read' => true]);
+
+        return redirect($notification->url ?: route('school.notifications.index'));
+    }
+
+    /**
+     * Mark all school notifications as read.
+     */
+    public function markAllNotificationsRead()
+    {
+        \App\Models\SchoolNotification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return back()->with('success', 'All notifications marked as read.');
+    }
+
+    /**
+     * Delete all school notifications.
+     */
+    public function deleteAllNotifications()
+    {
+        \App\Models\SchoolNotification::where('user_id', auth()->id())->delete();
+
+        return back()->with('success', 'All notifications deleted.');
+    }
+
+    /**
+     * Delete a specific school notification.
+     */
+    public function destroyNotification(\App\Models\SchoolNotification $notification)
+    {
+        abort_if((int) $notification->user_id !== (int) auth()->id(), 403);
+        $notification->delete();
+
+        return back()->with('success', 'Notification deleted.');
+    }
+
+    /**
+     * Show Cash Fee Collection page.
+     */
+    public function cashCollection(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $studentId = $request->query('student_id');
+        $month = $request->query('month');
+        $year = $request->query('year');
+        $classId = $request->query('class_id');
+        $groupId = $request->query('group_id');
+        $status = $request->query('status', 'unpaid');
+
+        $classes = SchoolClass::where('user_id', auth()->id())->orderBy('name')->get();
+        $groups = StudentGroup::where('user_id', auth()->id())->orderBy('name')->get();
+        $institution = Institution::where('user_id', auth()->id())->first();
+
+        $students = Student::with('schoolClass')
+            ->where('user_id', auth()->id())
+            ->when($classId, fn ($q) => $q->where('school_class_id', $classId))
+            ->when($groupId, fn ($q) => $q->where('student_group_id', $groupId))
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('roll_number', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->limit(50)
+            ->get();
+
+        $selectedStudent = null;
+        $unpaidFees = collect();
+
+        if ($studentId) {
+            $selectedStudent = Student::with(['schoolClass', 'studentGroup'])
+                ->where('user_id', auth()->id())
+                ->find($studentId);
+
+            if ($selectedStudent) {
+                $unpaidFees = StudentFee::where('user_id', auth()->id())
+                    ->where('student_id', $selectedStudent->id)
+                    ->when($status && $status !== 'all', fn ($q) => $q->where('status', $status))
+                    ->when($month, fn ($q) => $q->where('month', $month))
+                    ->when($year, fn ($q) => $q->where('year', $year))
+                    ->orderBy('year')
+                    ->orderBy('month')
+                    ->get();
+            }
+        }
+
+        return view('school.fees.cash-collection', compact(
+            'students',
+            'selectedStudent',
+            'unpaidFees',
+            'search',
+            'classes',
+            'groups',
+            'month',
+            'year',
+            'classId',
+            'groupId',
+            'status',
+            'institution'
+        ));
+    }
+
+    /**
+     * Show dedicated Public Payment Link page for the school.
+     */
+    public function paymentLink()
+    {
+        $institution = Institution::where('user_id', auth()->id())->first();
+
+        return view('school.payment-link', compact('institution'));
+    }
+
+    /**
+     * Collect cash payment for selected unpaid student fees.
+     */
+    public function collectCashFee(Request $request)
+    {
+        $validated = $request->validate([
+            'fee_ids' => 'required|array|min:1',
+            'fee_ids.*' => 'integer|exists:student_fees,id',
+        ]);
+
+        $fees = StudentFee::with('student.parents')
+            ->where('user_id', auth()->id())
+            ->whereIn('id', $validated['fee_ids'])
+            ->where('status', 'unpaid')
+            ->get();
+
+        if ($fees->isEmpty()) {
+            return back()->with('error', 'No valid unpaid fees selected.');
+        }
+
+        foreach ($fees as $fee) {
+            $fee->update([
+                'status' => 'paid',
+                'payment_method' => 'Cash',
+                'paid_at' => now(),
+            ]);
+
+            $monthName = date('F', mktime(0, 0, 0, $fee->month, 1));
+            foreach ($fee->student?->parents ?? [] as $parent) {
+                ParentNotification::create([
+                    'user_id' => $parent->id,
+                    'title' => 'Cash Fee Payment Received',
+                    'message' => "{$monthName} {$fee->year} fee of ৳".number_format($fee->total_amount, 0)." for {$fee->student->name} was received in Cash.",
+                    'url' => route('parent.fees.receipt', $fee),
+                    'is_read' => false,
+                ]);
+            }
+        }
+
+        $firstFee = $fees->first();
+
+        return back()->with('success', 'Cash payment collected for '.count($fees).' invoice(s)!')
+            ->with('receipt_url', route('school.fees.receipt', $firstFee));
+    }
+
+    /**
+     * Show printable fee receipt for school.
+     */
+    public function feeReceipt(StudentFee $studentFee)
+    {
+        abort_if((int) $studentFee->user_id !== (int) auth()->id(), 403);
+        $studentFee->load(['student.studentGroup', 'schoolClass', 'school.institution', 'paidByParent']);
+        $generalSetting = GeneralSetting::first();
+
+        return view('parent.fees.receipt', compact('studentFee', 'generalSetting'));
+    }
+
+    /**
      * Show all available pricing plans (excluding custom plans).
      */
     public function pricingPlans()
@@ -990,9 +1542,16 @@ class SchoolController extends Controller
                     'ends_at' => ($payment->billing_cycle ?? 'monthly') === 'yearly' ? now()->addYear() : now()->addMonth(),
                 ]);
 
+                $channel = $statusResult['data']['payment_method']
+                    ?? $statusResult['data']['channel']
+                    ?? $statusResult['data']['payment_channel']
+                    ?? $request->input('payment_method')
+                    ?? null;
+
                 $payment->update([
                     'subscription_id' => $subscription->id,
                     'status' => 'paid',
+                    'payment_method' => $channel ? 'DGePay ('.$channel.')' : 'DGePay',
                     'gateway_response' => $statusResult['data'] ?? $statusResult,
                     'paid_at' => now(),
                 ]);
@@ -1037,7 +1596,12 @@ class SchoolController extends Controller
             ->first()
             ?? Subscription::with('plan')->where('user_id', auth()->id())->latest()->first();
 
-        return view('school.subscriptions', compact('subscription'));
+        $payments = Payment::with(['plan', 'coupon'])
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return view('school.subscriptions', compact('subscription', 'payments'));
     }
 
     /**
