@@ -10,6 +10,7 @@ class DgePaySetting extends Model
 
     protected $fillable = [
         'id',
+        'user_id',
         'base_url',
         'client_id',
         'client_secret_key',

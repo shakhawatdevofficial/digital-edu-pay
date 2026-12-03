@@ -36,8 +36,7 @@
           <thead class="bg-[#fafafa] border-b border-[#ededed] text-xs text-[#707070]">
             <tr>
               <th class="px-5 py-3 font-medium">Institution</th>
-              <th class="px-5 py-3 font-medium">Category</th>
-              <th class="px-5 py-3 font-medium">Plan / Package</th>
+              <th class="px-5 py-3 font-medium">Category &amp; Plan</th>
               <th class="px-5 py-3 font-medium">Owner / Admin</th>
               <th class="px-5 py-3 font-medium">Contact &amp; Address</th>
               <th class="px-5 py-3 font-medium">Status</th>
@@ -65,24 +64,35 @@
                     </div>
                   </div>
                 </td>
-                <td class="px-5 py-3.5 align-top">
-                  <span class="px-2 py-0.5 rounded bg-[#fafafa] border border-[#dfdfdf] text-[#171717] font-medium">
-                    {{ $inst->category?->name ?? 'N/A' }}
-                  </span>
-                </td>
-                <td class="px-5 py-3.5 align-top">
-                  @if ($inst->plan_id && $inst->plan)
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#3ecf8e]/15 text-[#171717] font-medium">
-                      {{ $inst->plan->name }}
+                <td class="px-5 py-3.5 align-top space-y-1.5">
+                  <div>
+                    <span class="px-2 py-0.5 rounded bg-[#fafafa] border border-[#dfdfdf] text-[#171717] font-medium inline-block">
+                      {{ $inst->category?->name ?? 'N/A' }}
                     </span>
-                    @if ($inst->student_range)
-                      <p class="text-[11px] text-[#707070] mt-0.5">{{ $inst->student_range }}</p>
+                  </div>
+                  <div>
+                    @php
+                      $activeSub = \App\Models\Subscription::with('plan')
+                          ->where('user_id', $inst->user_id)
+                          ->where('status', 'active')
+                          ->latest()
+                          ->first();
+                      $displayPlanName = $activeSub?->plan?->name ?? $inst->plan?->name;
+                      $displayRange = $activeSub?->student_range ?? $inst->student_range;
+                    @endphp
+                    @if ($displayPlanName)
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#3ecf8e]/15 text-[#171717] font-medium">
+                      {{ $displayPlanName }}
+                    </span>
+                    @if ($displayRange)
+                      <p class="text-[11px] text-[#707070] mt-0.5">{{ $displayRange }}</p>
                     @endif
                   @else
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ff2201]/10 text-[#ff2201] font-medium">
                       No Plan
                     </span>
                   @endif
+                  </div>
                 </td>
                 <td class="px-5 py-3.5 align-top">
                   <div class="flex items-center gap-2.5">

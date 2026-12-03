@@ -292,7 +292,7 @@
               </div>
               <div class="divide-y divide-[#ededed] max-h-64 overflow-y-auto text-xs">
                 @forelse ($adminNotifications ?? [] as $notif)
-                  <a href="{{ $notif->url ?: route('admin.notifications.index') }}" class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5 block">
+                  <a href="{{ route('admin.notifications.read', $notif) }}" class="px-4 py-3 hover:bg-[#fafafa] flex items-start gap-2.5 block">
                     <span class="w-2 h-2 rounded-full {{ $notif->is_read ? 'bg-[#dfdfdf]' : 'bg-[#3ecf8e]' }} mt-1.5 shrink-0"></span>
                     <div>
                       <p class="font-medium text-[#171717]">{{ $notif->title }}</p>

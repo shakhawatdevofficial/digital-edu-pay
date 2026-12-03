@@ -2,15 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminNotification;
 use App\Models\Coupon;
+use App\Models\DgePaySetting;
+use App\Models\EmailSetting;
 use App\Models\GeneralSetting;
+use App\Models\Institution;
+use App\Models\InstitutionCategory;
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Models\SchoolClass;
+use App\Models\SmsSetting;
+use App\Models\Student;
+use App\Models\StudentGroup;
 use App\Models\Subscription;
+use App\Models\User;
 use App\Services\DgePayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +34,649 @@ class SchoolController extends Controller
     public function dashboard()
     {
         return view('school.dashboard');
+    }
+
+    /**
+     * Show the authenticated school's institution details.
+     */
+    public function myInstitution()
+    {
+        $institution = Institution::where('user_id', auth()->id())->first();
+        $categories = InstitutionCategory::where('status', true)->orderBy('name')->get();
+
+        return view('school.institution', compact('institution', 'categories'));
+    }
+
+    /**
+     * Update the authenticated school's institution details.
+     */
+    public function updateMyInstitution(Request $request)
+    {
+        $institution = Institution::where('user_id', auth()->id())->firstOrFail();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'institution_category_id' => 'nullable|integer|exists:institution_categories,id',
+            'eiin' => 'nullable|string|max:50',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:500',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:2048',
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo');
+            $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+            $file->move(public_path('uploads/institutions'), $filename);
+            $validated['logo'] = 'uploads/institutions/'.$filename;
+        }
+
+        $institution->update($validated);
+
+        return back()->with('success', 'Institution details updated successfully.');
+    }
+
+    /**
+     * Display all classes for the authenticated school.
+     */
+    public function myClasses()
+    {
+        $classes = SchoolClass::where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return view('school.classes.index', compact('classes'));
+    }
+
+    /**
+     * Store a new class for the authenticated school.
+     */
+    public function storeClass(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'section' => 'nullable|string|max:100',
+            'monthly_fee' => 'required|numeric|min:0',
+        ]);
+
+        $validated['user_id'] = auth()->id();
+        $validated['institution_id'] = Institution::where('user_id', auth()->id())->value('id');
+        $validated['status'] = $request->boolean('status', true);
+
+        SchoolClass::create($validated);
+
+        return back()->with('success', 'Class added successfully.');
+    }
+
+    /**
+     * Update an existing class.
+     */
+    public function updateClass(Request $request, SchoolClass $schoolClass)
+    {
+        abort_if((int) $schoolClass->user_id !== (int) auth()->id(), 403);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'section' => 'nullable|string|max:100',
+            'monthly_fee' => 'required|numeric|min:0',
+        ]);
+
+        $validated['status'] = $request->boolean('status');
+        $schoolClass->update($validated);
+
+        return back()->with('success', 'Class updated successfully.');
+    }
+
+    /**
+     * Toggle class status.
+     */
+    public function toggleClassStatus(SchoolClass $schoolClass)
+    {
+        abort_if((int) $schoolClass->user_id !== (int) auth()->id(), 403);
+
+        $schoolClass->update(['status' => ! $schoolClass->status]);
+
+        return back()->with('success', 'Class status updated.');
+    }
+
+    /**
+     * Delete a class.
+     */
+    public function destroyClass(SchoolClass $schoolClass)
+    {
+        abort_if((int) $schoolClass->user_id !== (int) auth()->id(), 403);
+
+        $schoolClass->delete();
+
+        return back()->with('success', 'Class deleted successfully.');
+    }
+
+    /**
+     * Display all student groups for the authenticated school.
+     */
+    public function studentGroups()
+    {
+        $groups = StudentGroup::where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return view('school.student-groups.index', compact('groups'));
+    }
+
+    /**
+     * Store a new student group.
+     */
+    public function storeStudentGroup(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'discount_type' => 'required|in:flat,percentage',
+            'discount_amount' => 'required|numeric|min:0',
+        ]);
+
+        $validated['user_id'] = auth()->id();
+        $validated['institution_id'] = Institution::where('user_id', auth()->id())->value('id');
+        StudentGroup::create($validated);
+
+        return back()->with('success', 'Student group added successfully.');
+    }
+
+    /**
+     * Update an existing student group.
+     */
+    public function updateStudentGroup(Request $request, StudentGroup $studentGroup)
+    {
+        abort_if((int) $studentGroup->user_id !== (int) auth()->id(), 403);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'discount_type' => 'required|in:flat,percentage',
+            'discount_amount' => 'required|numeric|min:0',
+        ]);
+
+        $studentGroup->update($validated);
+
+        return back()->with('success', 'Student group updated successfully.');
+    }
+
+    /**
+     * Delete a student group.
+     */
+    public function destroyStudentGroup(StudentGroup $studentGroup)
+    {
+        abort_if((int) $studentGroup->user_id !== (int) auth()->id(), 403);
+
+        $studentGroup->delete();
+
+        return back()->with('success', 'Student group deleted successfully.');
+    }
+
+    /**
+     * Display all parents for the authenticated school.
+     */
+    public function parents(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+
+        $parents = User::with('students')
+            ->where('role', 'parent')
+            ->where('school_id', auth()->id())
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('school.parents.index', compact('parents', 'search'));
+    }
+
+    /**
+     * Store a new parent for the authenticated school.
+     */
+    public function storeParent(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'phone' => 'required|string|regex:/^[0-9]{1,11}$/',
+            'password' => 'required|string|min:6',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $file = $request->file('photo');
+            $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+            $file->move(public_path('uploads/parents'), $filename);
+            $photoPath = 'uploads/parents/'.$filename;
+        }
+
+        $parent = new User();
+        $parent->school_id = auth()->id();
+        $parent->institution_id = Institution::where('user_id', auth()->id())->value('id');
+        $parent->name = $validated['name'];
+        $parent->email = $validated['email'];
+        $parent->phone = $validated['phone'];
+        $parent->password = Hash::make($validated['password']);
+        $parent->role = 'parent';
+        $parent->photo = $photoPath;
+        $parent->save();
+
+        return back()->with('success', 'Parent added successfully.');
+    }
+
+    /**
+     * Update an existing parent.
+     */
+    public function updateParent(Request $request, User $parent)
+    {
+        abort_if($parent->role !== 'parent' || (int) $parent->school_id !== (int) auth()->id(), 403);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($parent->id)],
+            'phone' => 'required|string|regex:/^[0-9]{1,11}$/',
+            'password' => 'nullable|string|min:6',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        if ($request->hasFile('photo')) {
+            $file = $request->file('photo');
+            $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+            $file->move(public_path('uploads/parents'), $filename);
+            $parent->photo = 'uploads/parents/'.$filename;
+        }
+
+        $parent->name = $validated['name'];
+        $parent->email = $validated['email'];
+        $parent->phone = $validated['phone'];
+        if (! empty($validated['password'])) {
+            $parent->password = Hash::make($validated['password']);
+        }
+        $parent->save();
+
+        return back()->with('success', 'Parent updated successfully.');
+    }
+
+    /**
+     * Delete a parent.
+     */
+    public function destroyParent(User $parent)
+    {
+        abort_if($parent->role !== 'parent' || (int) $parent->school_id !== (int) auth()->id(), 403);
+
+        $parent->delete();
+
+        return back()->with('success', 'Parent deleted successfully.');
+    }
+
+    /**
+     * Display all students for the authenticated school.
+     */
+    public function students(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $classId = $request->query('class_id');
+        $groupId = $request->query('group_id');
+
+        $students = Student::with(['schoolClass', 'studentGroup', 'parents'])
+            ->where('user_id', auth()->id())
+            ->when($classId, fn ($q) => $q->where('school_class_id', $classId))
+            ->when($groupId, fn ($q) => $q->where('student_group_id', $groupId))
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('roll_number', 'like', "%{$search}%")
+                        ->orWhereHas('schoolClass', fn ($cq) => $cq->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('parents', fn ($pq) => $pq->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"));
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $classes = SchoolClass::where('user_id', auth()->id())->where('status', true)->orderBy('name')->get();
+        $groups = StudentGroup::where('user_id', auth()->id())->orderBy('name')->get();
+        $parents = User::where('role', 'parent')->where('school_id', auth()->id())->orderBy('name')->get();
+
+        return view('school.students.index', compact('students', 'classes', 'groups', 'parents', 'search', 'classId', 'groupId'));
+    }
+
+    /**
+     * Store a new student (with existing or newly created parent).
+     */
+    public function storeStudent(Request $request)
+    {
+        $rules = [
+            'name' => 'required|string|max:255',
+            'school_class_id' => 'required|integer|exists:school_classes,id',
+            'student_group_id' => 'nullable|integer|exists:student_groups,id',
+            'roll_number' => 'required|integer|min:1',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'parent_mode' => 'required|in:existing,create',
+            'parent_ids' => 'nullable|array',
+            'parent_ids.*' => 'integer|exists:users,id',
+        ];
+
+        if ($request->input('parent_mode') === 'create') {
+            $rules['new_parent_name'] = 'required|string|max:255';
+            $rules['new_parent_email'] = 'required|email|max:255|unique:users,email';
+            $rules['new_parent_phone'] = 'required|string|regex:/^[0-9]{1,11}$/';
+            $rules['new_parent_password'] = 'required|string|min:6';
+            $rules['new_parent_photo'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048';
+        }
+
+        $validated = $request->validate($rules);
+
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $file = $request->file('photo');
+            $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+            $file->move(public_path('uploads/students'), $filename);
+            $photoPath = 'uploads/students/'.$filename;
+        }
+
+        DB::transaction(function () use ($request, $validated, $photoPath) {
+            $student = Student::create([
+                'user_id' => auth()->id(),
+                'institution_id' => Institution::where('user_id', auth()->id())->value('id'),
+                'school_class_id' => $validated['school_class_id'],
+                'student_group_id' => $validated['student_group_id'] ?? null,
+                'name' => $validated['name'],
+                'roll_number' => $validated['roll_number'],
+                'photo' => $photoPath,
+            ]);
+
+            if ($validated['parent_mode'] === 'create') {
+                $parentPhoto = null;
+                if ($request->hasFile('new_parent_photo')) {
+                    $pFile = $request->file('new_parent_photo');
+                    $pFilename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $pFile->getClientOriginalName());
+                    $pFile->move(public_path('uploads/parents'), $pFilename);
+                    $parentPhoto = 'uploads/parents/'.$pFilename;
+                }
+
+                $newParent = new User();
+                $newParent->school_id = auth()->id();
+                $newParent->institution_id = Institution::where('user_id', auth()->id())->value('id');
+                $newParent->name = $validated['new_parent_name'];
+                $newParent->email = $validated['new_parent_email'];
+                $newParent->phone = $validated['new_parent_phone'];
+                $newParent->password = Hash::make($validated['new_parent_password']);
+                $newParent->role = 'parent';
+                $newParent->photo = $parentPhoto;
+                $newParent->save();
+
+                $student->parents()->sync([$newParent->id]);
+            } elseif (! empty($validated['parent_ids'])) {
+                $validParentIds = User::where('role', 'parent')
+                    ->where('school_id', auth()->id())
+                    ->whereIn('id', $validated['parent_ids'])
+                    ->pluck('id')
+                    ->all();
+                $student->parents()->sync($validParentIds);
+            }
+        });
+
+        return back()->with('success', 'Student added successfully.');
+    }
+
+    /**
+     * Update an existing student.
+     */
+    public function updateStudent(Request $request, Student $student)
+    {
+        abort_if((int) $student->user_id !== (int) auth()->id(), 403);
+
+        $rules = [
+            'name' => 'required|string|max:255',
+            'school_class_id' => 'required|integer|exists:school_classes,id',
+            'student_group_id' => 'nullable|integer|exists:student_groups,id',
+            'roll_number' => 'required|integer|min:1',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'parent_mode' => 'required|in:existing,create',
+            'parent_ids' => 'nullable|array',
+            'parent_ids.*' => 'integer|exists:users,id',
+        ];
+
+        if ($request->input('parent_mode') === 'create') {
+            $rules['new_parent_name'] = 'required|string|max:255';
+            $rules['new_parent_email'] = 'required|email|max:255|unique:users,email';
+            $rules['new_parent_phone'] = 'required|string|regex:/^[0-9]{1,11}$/';
+            $rules['new_parent_password'] = 'required|string|min:6';
+            $rules['new_parent_photo'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048';
+        }
+
+        $validated = $request->validate($rules);
+
+        if ($request->hasFile('photo')) {
+            $file = $request->file('photo');
+            $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+            $file->move(public_path('uploads/students'), $filename);
+            $student->photo = 'uploads/students/'.$filename;
+        }
+
+        DB::transaction(function () use ($request, $validated, $student) {
+            $student->update([
+                'school_class_id' => $validated['school_class_id'],
+                'student_group_id' => $validated['student_group_id'] ?? null,
+                'name' => $validated['name'],
+                'roll_number' => $validated['roll_number'],
+                'photo' => $student->photo,
+            ]);
+
+            if ($validated['parent_mode'] === 'create') {
+                $parentPhoto = null;
+                if ($request->hasFile('new_parent_photo')) {
+                    $pFile = $request->file('new_parent_photo');
+                    $pFilename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $pFile->getClientOriginalName());
+                    $pFile->move(public_path('uploads/parents'), $pFilename);
+                    $parentPhoto = 'uploads/parents/'.$pFilename;
+                }
+
+                $newParent = new User();
+                $newParent->school_id = auth()->id();
+                $newParent->institution_id = Institution::where('user_id', auth()->id())->value('id');
+                $newParent->name = $validated['new_parent_name'];
+                $newParent->email = $validated['new_parent_email'];
+                $newParent->phone = $validated['new_parent_phone'];
+                $newParent->password = Hash::make($validated['new_parent_password']);
+                $newParent->role = 'parent';
+                $newParent->photo = $parentPhoto;
+                $newParent->save();
+
+                $student->parents()->syncWithoutDetaching([$newParent->id]);
+            } else {
+                $validParentIds = User::where('role', 'parent')
+                    ->where('school_id', auth()->id())
+                    ->whereIn('id', $validated['parent_ids'] ?? [])
+                    ->pluck('id')
+                    ->all();
+                $student->parents()->sync($validParentIds);
+            }
+        });
+
+        return back()->with('success', 'Student updated successfully.');
+    }
+
+    /**
+     * Delete a student.
+     */
+    public function destroyStudent(Student $student)
+    {
+        abort_if((int) $student->user_id !== (int) auth()->id(), 403);
+
+        $student->delete();
+
+        return back()->with('success', 'Student deleted successfully.');
+    }
+
+    /**
+     * Show school email settings.
+     */
+    public function emailSettings()
+    {
+        $setting = EmailSetting::where('user_id', auth()->id())->first();
+
+        return view('school.settings.email', compact('setting'));
+    }
+
+    /**
+     * Update school email settings.
+     */
+    public function updateEmailSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'mail_mailer' => 'required|string|max:50',
+            'mail_host' => 'required|string|max:255',
+            'mail_port' => 'required|integer',
+            'mail_username' => 'nullable|string|max:255',
+            'mail_password' => 'nullable|string|max:255',
+            'mail_encryption' => 'nullable|string|max:50',
+            'mail_from_address' => 'required|email|max:255',
+            'mail_from_name' => 'required|string|max:255',
+        ]);
+
+        EmailSetting::updateOrCreate(
+            ['user_id' => auth()->id()],
+            $validated
+        );
+
+        return back()->with('success', 'Email settings saved successfully.');
+    }
+
+    /**
+     * Send a test email using the school's SMTP settings.
+     */
+    public function sendTestEmail(Request $request)
+    {
+        $request->validate(['test_email' => 'required|email']);
+        $setting = EmailSetting::where('user_id', auth()->id())->first();
+
+        if (! $setting || empty($setting->mail_host)) {
+            return back()->with('error', 'Please save your SMTP settings first.');
+        }
+
+        try {
+            config([
+                'mail.default' => $setting->mail_mailer ?: 'smtp',
+                'mail.mailers.smtp.host' => $setting->mail_host,
+                'mail.mailers.smtp.port' => $setting->mail_port,
+                'mail.mailers.smtp.username' => $setting->mail_username,
+                'mail.mailers.smtp.password' => $setting->mail_password,
+                'mail.mailers.smtp.encryption' => $setting->mail_encryption ?: null,
+                'mail.from.address' => $setting->mail_from_address,
+                'mail.from.name' => $setting->mail_from_name,
+            ]);
+
+            Mail::raw('This is a test email from your Digital Edu Pay School Panel.', function ($message) use ($request, $setting) {
+                $message->to($request->test_email)
+                    ->from($setting->mail_from_address, $setting->mail_from_name)
+                    ->subject('Test Email — Digital Edu Pay');
+            });
+
+            return back()->with('success', 'Test email sent successfully to '.$request->test_email);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to send test email: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Show school SMS settings.
+     */
+    public function smsSettings()
+    {
+        $setting = SmsSetting::where('user_id', auth()->id())->first();
+
+        return view('school.settings.sms', compact('setting'));
+    }
+
+    /**
+     * Update school SMS settings.
+     */
+    public function updateSmsSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'base_url' => 'required|url|max:255',
+            'api_token' => 'required|string|max:255',
+            'sid' => 'required|string|max:100',
+        ]);
+
+        SmsSetting::updateOrCreate(
+            ['user_id' => auth()->id()],
+            $validated
+        );
+
+        return back()->with('success', 'SMS settings saved successfully.');
+    }
+
+    /**
+     * Send a test SMS using the school's SMS settings.
+     */
+    public function sendTestSms(Request $request)
+    {
+        $request->validate([
+            'phone' => 'required|string|max:20',
+            'message' => 'required|string|max:500',
+        ]);
+
+        $setting = SmsSetting::where('user_id', auth()->id())->first();
+        if (! $setting || empty($setting->api_token)) {
+            return back()->with('error', 'Please save your SMS settings first.');
+        }
+
+        try {
+            $response = Http::post(rtrim($setting->base_url, '/').'/api/v3/send-sms', [
+                'api_token' => $setting->api_token,
+                'sid' => $setting->sid,
+                'msisdn' => $request->phone,
+                'sms' => $request->message,
+                'csms_id' => uniqid('sms_'),
+            ]);
+
+            if ($response->successful()) {
+                return back()->with('success', 'Test SMS sent successfully.');
+            }
+
+            return back()->with('error', 'SMS API returned error: '.$response->body());
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to send test SMS: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Show school DGePay settings.
+     */
+    public function dgepaySettings()
+    {
+        $setting = DgePaySetting::where('user_id', auth()->id())->first();
+
+        return view('school.settings.dgepay', compact('setting'));
+    }
+
+    /**
+     * Update school DGePay settings.
+     */
+    public function updateDgepaySettings(Request $request)
+    {
+        $validated = $request->validate([
+            'base_url' => 'required|url|max:255',
+            'client_id' => 'required|string|max:255',
+            'client_secret_key' => 'required|string|max:255',
+            'client_api_key' => 'required|string|max:255',
+        ]);
+
+        DgePaySetting::updateOrCreate(
+            ['user_id' => auth()->id()],
+            $validated
+        );
+
+        return back()->with('success', 'DGEPay settings saved successfully.');
     }
 
     /**
@@ -59,7 +714,7 @@ class SchoolController extends Controller
         $setupCharge = (int) preg_replace('/[^0-9]/', '', (string) $plan->setup_charge);
         $subtotal = $monthlyPrice + $setupCharge;
         $vatPercentage = (float) (GeneralSetting::first()?->vat_percentage ?? 5);
-        $vatAmount = (int) round($subtotal * ($vatPercentage / 100));
+        $vatAmount = (int) round($monthlyPrice * ($vatPercentage / 100));
         $totalPayable = $subtotal + $vatAmount;
 
         return view('school.checkout', compact(
@@ -140,6 +795,11 @@ class SchoolController extends Controller
      */
     public function initiatePayment(Request $request, DgePayService $dgePayService)
     {
+        $dgp = \App\Models\DgePaySetting::first();
+        if (! $dgp || empty($dgp->base_url) || empty($dgp->client_id) || empty($dgp->client_secret_key) || empty($dgp->client_api_key)) {
+            return back()->with('error', 'Payment gateway is not configured yet. Please contact the administrator.');
+        }
+
         $request->validate([
             'plan_id' => 'required|integer|exists:plans,id',
             'range' => 'nullable|string',
@@ -158,7 +818,7 @@ class SchoolController extends Controller
         $setupCharge = (int) preg_replace('/[^0-9]/', '', (string) $plan->setup_charge);
         $subtotal = $monthlyPrice + $setupCharge;
         $vatPercentage = (float) (GeneralSetting::first()?->vat_percentage ?? 5);
-        $vatAmount = (int) round($subtotal * ($vatPercentage / 100));
+        $vatAmount = (int) round($monthlyPrice * ($vatPercentage / 100));
         $totalBeforeDiscount = $subtotal + $vatAmount;
 
         $discount = 0;
@@ -205,9 +865,53 @@ class SchoolController extends Controller
             'vat_amount' => $vatAmount,
             'discount_amount' => $discount,
             'total_amount' => $totalPayable,
-            'payment_method' => 'DGePay',
+            'payment_method' => $totalPayable <= 0 ? 'Coupon (100% Free)' : 'DGePay',
             'status' => 'pending',
         ]);
+
+        if ($totalPayable <= 0) {
+            DB::transaction(function () use ($payment, $plan, $monthlyPrice, $setupCharge, $billingCycle) {
+                Subscription::where('user_id', $payment->user_id)
+                    ->where('status', 'active')
+                    ->update(['status' => 'cancelled']);
+
+                $subscription = Subscription::create([
+                    'user_id' => $payment->user_id,
+                    'plan_id' => $payment->plan_id,
+                    'student_range' => $payment->student_range,
+                    'billing_cycle' => $billingCycle,
+                    'monthly_fee' => $monthlyPrice,
+                    'setup_charge' => $setupCharge,
+                    'status' => 'active',
+                    'starts_at' => now(),
+                    'ends_at' => $billingCycle === 'yearly' ? now()->addYear() : now()->addMonth(),
+                ]);
+
+                $payment->update([
+                    'subscription_id' => $subscription->id,
+                    'status' => 'paid',
+                    'paid_at' => now(),
+                ]);
+
+                Institution::where('user_id', $payment->user_id)->update([
+                    'plan_id' => $payment->plan_id,
+                ]);
+
+                if ($payment->coupon_id) {
+                    Coupon::where('id', $payment->coupon_id)->increment('used_count');
+                }
+
+                AdminNotification::create([
+                    'type' => 'subscription',
+                    'title' => 'New Subscription Activated',
+                    'message' => ($payment->user?->name ?? 'A school').' subscribed to '.($plan->name ?? 'a plan').' (100% Free via Coupon).',
+                    'url' => route('admin.subscriptions.index'),
+                    'is_read' => false,
+                ]);
+            });
+
+            return redirect()->route('school.subscriptions')->with('success', 'Your '.$plan->name.' subscription activated!');
+        }
 
         $response = $dgePayService->initiatePayment([
             'amount' => $totalPayable,
@@ -293,9 +997,21 @@ class SchoolController extends Controller
                     'paid_at' => now(),
                 ]);
 
+                Institution::where('user_id', $payment->user_id)->update([
+                    'plan_id' => $payment->plan_id,
+                ]);
+
                 if ($payment->coupon_id) {
                     Coupon::where('id', $payment->coupon_id)->increment('used_count');
                 }
+
+                AdminNotification::create([
+                    'type' => 'subscription',
+                    'title' => 'New Subscription Activated',
+                    'message' => ($payment->user?->name ?? 'A school').' subscribed to '.($plan->name ?? 'a plan').' (৳'.number_format($payment->total_amount, 0).').',
+                    'url' => route('admin.subscriptions.index'),
+                    'is_read' => false,
+                ]);
             });
 
             return redirect()->route('school.subscriptions')->with('success', 'Your '.($payment->plan?->name ?? 'selected').' subscription activated!');

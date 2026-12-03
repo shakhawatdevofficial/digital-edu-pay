@@ -1297,6 +1297,13 @@ class AdminController extends Controller
     /**
      * Mark all admin notifications as read.
      */
+    public function readNotification(\App\Models\AdminNotification $notification)
+    {
+        $notification->update(['is_read' => true]);
+
+        return redirect($notification->url ?: route('admin.notifications.index'));
+    }
+
     public function markAllNotificationsRead()
     {
         AdminNotification::where('is_read', false)->update(['is_read' => true]);

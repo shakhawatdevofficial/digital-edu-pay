@@ -39,7 +39,7 @@
     <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden divide-y divide-[#ededed]">
       @forelse ($notifications as $notif)
         <div class="px-5 py-4 flex items-start justify-between gap-4 hover:bg-[#fafafa] {{ $notif->is_read ? '' : 'bg-[#3ecf8e]/5' }}">
-          <a href="{{ $notif->url ?: '#' }}" class="flex-1 flex items-start gap-3">
+          <a href="{{ route('admin.notifications.read', $notif) }}" class="flex-1 flex items-start gap-3">
             <span class="w-2 h-2 rounded-full {{ $notif->is_read ? 'bg-[#dfdfdf]' : 'bg-[#3ecf8e]' }} mt-1.5 shrink-0"></span>
             <div>
               <div class="flex items-center gap-2">

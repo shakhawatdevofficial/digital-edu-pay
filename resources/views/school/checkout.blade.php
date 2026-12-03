@@ -5,6 +5,13 @@
 
 @section('content')
   <div class="max-w-4xl space-y-6">
+    @if(session('error'))
+      <div class="p-3.5 rounded-md bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+        <span>{{ session('error') }}</span>
+      </div>
+    @endif
+
     <div class="flex items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-medium tracking-tight text-[#171717]">Checkout</h1>

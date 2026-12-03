@@ -52,11 +52,24 @@
 
             @if (! $plan->is_custom && ! empty($plan->ranges))
               <div class="border-t border-[#ededed] pt-3 space-y-1.5">
-                <p class="text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Student Ranges</p>
+                <div class="flex items-center justify-between mb-1">
+                  <p class="text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Student Ranges</p>
+                  <div class="inline-flex p-0.5 bg-[#ededed] rounded text-[10px] font-medium">
+                    <button type="button" onclick="togglePlanCycle({{ $plan->id }}, 'monthly', this)"
+                            class="plan-tab-{{ $plan->id }} px-2 py-0.5 rounded bg-white text-[#171717] shadow-xs cursor-pointer">
+                      Monthly
+                    </button>
+                    <button type="button" onclick="togglePlanCycle({{ $plan->id }}, 'yearly', this)"
+                            class="plan-tab-{{ $plan->id }} px-2 py-0.5 rounded text-[#707070] hover:text-[#171717] cursor-pointer">
+                      Yearly
+                    </button>
+                  </div>
+                </div>
                 @foreach ($plan->ranges as $range)
                   <div class="flex items-center justify-between text-xs text-[#171717] bg-[#fafafa] px-2.5 py-1.5 rounded border border-[#ededed]">
                     <span>{{ $range['label'] }}</span>
-                    <span class="font-medium">৳{{ number_format($range['price']) }}</span>
+                    <span class="font-medium price-monthly-{{ $plan->id }}">৳{{ number_format($range['price']) }}</span>
+                    <span class="font-medium price-yearly-{{ $plan->id }} hidden">৳{{ number_format($range['yearly_price'] ?? ($range['price'] * 12)) }}</span>
                   </div>
                 @endforeach
               </div>
@@ -189,6 +202,20 @@
   </div>
 
   <script>
+    function togglePlanCycle(planId, cycle, btn) {
+      document.querySelectorAll('.plan-tab-' + planId).forEach(el => {
+        el.className = 'plan-tab-' + planId + ' px-2 py-0.5 rounded text-[#707070] hover:text-[#171717] cursor-pointer';
+      });
+      btn.className = 'plan-tab-' + planId + ' px-2 py-0.5 rounded bg-white text-[#171717] shadow-xs cursor-pointer';
+
+      document.querySelectorAll('.price-monthly-' + planId).forEach(el => {
+        el.classList.toggle('hidden', cycle !== 'monthly');
+      });
+      document.querySelectorAll('.price-yearly-' + planId).forEach(el => {
+        el.classList.toggle('hidden', cycle !== 'yearly');
+      });
+    }
+
     const storeUrl = @json(route('admin.plans.store'));
     const updateBaseUrl = @json(url('/admin/plans'));
 

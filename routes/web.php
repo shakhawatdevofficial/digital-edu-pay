@@ -101,6 +101,7 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::delete('/institutions/{institution}', [AdminController::class, 'destroyInstitution'])->name('institutions.destroy');
 
     Route::get('/notifications', [AdminController::class, 'notifications'])->name('notifications.index');
+    Route::get('/notifications/{notification}/read', [AdminController::class, 'readNotification'])->name('notifications.read');
     Route::post('/notifications/read-all', [AdminController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
     Route::delete('/notifications/delete-all', [AdminController::class, 'deleteAllNotifications'])->name('notifications.delete-all');
     Route::delete('/notifications/{notification}', [AdminController::class, 'destroyNotification'])->name('notifications.destroy');
@@ -120,6 +121,33 @@ Route::get('/invoice/{invoice_number}', [SchoolController::class, 'publicInvoice
 
 Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->group(function () {
     Route::get('/', [SchoolController::class, 'dashboard'])->name('dashboard');
+    Route::get('/my-institution', [SchoolController::class, 'myInstitution'])->name('institution');
+    Route::put('/my-institution', [SchoolController::class, 'updateMyInstitution'])->name('institution.update');
+    Route::get('/my-classes', [SchoolController::class, 'myClasses'])->name('classes.index');
+    Route::post('/my-classes', [SchoolController::class, 'storeClass'])->name('classes.store');
+    Route::put('/my-classes/{schoolClass}', [SchoolController::class, 'updateClass'])->name('classes.update');
+    Route::patch('/my-classes/{schoolClass}/toggle', [SchoolController::class, 'toggleClassStatus'])->name('classes.toggle');
+    Route::delete('/my-classes/{schoolClass}', [SchoolController::class, 'destroyClass'])->name('classes.destroy');
+    Route::get('/student-groups', [SchoolController::class, 'studentGroups'])->name('student-groups.index');
+    Route::post('/student-groups', [SchoolController::class, 'storeStudentGroup'])->name('student-groups.store');
+    Route::put('/student-groups/{studentGroup}', [SchoolController::class, 'updateStudentGroup'])->name('student-groups.update');
+    Route::delete('/student-groups/{studentGroup}', [SchoolController::class, 'destroyStudentGroup'])->name('student-groups.destroy');
+    Route::get('/parents', [SchoolController::class, 'parents'])->name('parents.index');
+    Route::post('/parents', [SchoolController::class, 'storeParent'])->name('parents.store');
+    Route::put('/parents/{parent}', [SchoolController::class, 'updateParent'])->name('parents.update');
+    Route::delete('/parents/{parent}', [SchoolController::class, 'destroyParent'])->name('parents.destroy');
+    Route::get('/students', [SchoolController::class, 'students'])->name('students.index');
+    Route::post('/students', [SchoolController::class, 'storeStudent'])->name('students.store');
+    Route::put('/students/{student}', [SchoolController::class, 'updateStudent'])->name('students.update');
+    Route::delete('/students/{student}', [SchoolController::class, 'destroyStudent'])->name('students.destroy');
+    Route::get('/settings/email', [SchoolController::class, 'emailSettings'])->name('settings.email');
+    Route::put('/settings/email', [SchoolController::class, 'updateEmailSettings'])->name('settings.email.update');
+    Route::post('/settings/email/test', [SchoolController::class, 'sendTestEmail'])->name('settings.email.test');
+    Route::get('/settings/sms', [SchoolController::class, 'smsSettings'])->name('settings.sms');
+    Route::put('/settings/sms', [SchoolController::class, 'updateSmsSettings'])->name('settings.sms.update');
+    Route::post('/settings/sms/test', [SchoolController::class, 'sendTestSms'])->name('settings.sms.test');
+    Route::get('/settings/dgepay', [SchoolController::class, 'dgepaySettings'])->name('settings.dgepay');
+    Route::put('/settings/dgepay', [SchoolController::class, 'updateDgepaySettings'])->name('settings.dgepay.update');
     Route::get('/pricing-plans', [SchoolController::class, 'pricingPlans'])->name('pricing-plans');
     Route::get('/checkout', [SchoolController::class, 'checkout'])->name('checkout');
     Route::post('/apply-coupon', [SchoolController::class, 'applyCoupon'])->name('apply-coupon');
