@@ -12,21 +12,33 @@ class FaqSeeder extends Seeder
      */
     public function run(): void
     {
+        Faq::query()->delete();
+
         $faqs = [
             [
-                'question' => 'Do we need our own payment gateway or SMS API?',
-                'answer' => 'No. Once your school registers, our Super Admin team configures dedicated DigiPay Live API credentials and MyBD SMS gateway access directly for your school panel.',
+                'question' => 'কীভাবে আমার শিক্ষা প্রতিষ্ঠান রেজিস্ট্রেশন করবো?',
+                'answer' => 'উপরের "স্কুল রেজিস্ট্রেশন" বাটনে ক্লিক করে আপনার প্রতিষ্ঠানের তথ্য দিয়ে সহজেই রেজিস্ট্রেশন করতে পারবেন। এরপর আমাদের টিম আপনার অ্যাকাউন্টটি অ্যাক্টিভ করে দেবে।',
                 'sort_order' => 1,
             ],
             [
-                'question' => 'What if a parent pays in cash at the school office?',
-                'answer' => 'Your School Admin can mark any student\'s fee as "Paid (Offline)" from the dashboard so your monthly collection reports and Paid/Unpaid lists stay 100% accurate.',
+                'question' => 'DGePay (অনলাইন পেমেন্ট) কীভাবে কাজ করে?',
+                'answer' => 'প্রতিষ্ঠান রেজিস্ট্রেশনের পর আমাদের টিম আপনার স্কুলের জন্য আলাদা DGePay পেমেন্ট গেটওয়ে ও MyBD SMS গেটওয়ে সংযুক্ত করে দেবে। অভিভাবকরা বিকাশ, নগদ বা কার্ডের মাধ্যমে সরাসরি ফি পরিশোধ করতে পারবেন।',
                 'sort_order' => 2,
             ],
             [
-                'question' => 'Can students pay without logging into a dashboard?',
-                'answer' => 'Yes. Each school receives a unique payment link that can be shared via SMS. Students or parents simply select Class, Section, Month, and Student ID to complete payment.',
+                'question' => 'ক্যাশ পেমেন্ট কি সিস্টেমে রেকর্ড করা যায়?',
+                'answer' => 'হ্যাঁ। কোনো অভিভাবক অফিসে এসে নগদ টাকায় ফি দিলে স্কুল অ্যাডমিন ড্যাশবোর্ড থেকে তা "Paid (Offline)" হিসেবে রেকর্ড করতে পারবেন এবং QR রিসিট প্রিন্ট দিতে পারবেন।',
                 'sort_order' => 3,
+            ],
+            [
+                'question' => 'অভিভাবকরা কীভাবে পোর্টালে প্রবেশ করে ফি পরিশোধ করবেন?',
+                'answer' => 'প্রতিটি স্কুলের জন্য একটি ইউনিক পেমেন্ট লিংক ও অভিভাবক পোর্টাল থাকবে। অভিভাবকরা পোর্টালে লগইন করে অথবা লিংকে গিয়ে শিক্ষার্থীর আইডি দিয়ে সহজেই ফি পরিশোধ করতে পারবেন।',
+                'sort_order' => 4,
+            ],
+            [
+                'question' => 'কী ধরনের রিপোর্ট পাওয়া যায়?',
+                'answer' => 'দৈনিক ও মাসিক ফি আদায়, বকেয়া তালিকা, ক্লাসভিত্তিক কালেকশন, আয়-ব্যয়ের হিসাব এবং পেমেন্ট হিস্ট্রিসহ সব ধরনের বিস্তারিত রিপোর্ট পাওয়া যায়।',
+                'sort_order' => 5,
             ],
         ];
 

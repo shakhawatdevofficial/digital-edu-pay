@@ -8,6 +8,7 @@ class HowItWork extends Model
 {
     protected $fillable = [
         'step_number',
+        'icon',
         'title',
         'description',
         'sort_order',

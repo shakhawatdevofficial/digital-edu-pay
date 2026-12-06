@@ -7,6 +7,7 @@ use App\Http\Controllers\ParentController;
 use App\Http\Controllers\PublicPaymentController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SchoolRegisterController;
+use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('homepage');
@@ -17,11 +18,29 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit')->m
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+});
+
 Route::get('/register', [SchoolRegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [SchoolRegisterController::class, 'register'])->name('register.submit');
 
 Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports.index');
+    Route::get('/students', [AdminController::class, 'students'])->name('students.index');
+    Route::post('/students', [AdminController::class, 'storeStudent'])->name('students.store');
+    Route::put('/students/{student}', [AdminController::class, 'updateStudent'])->name('students.update');
+    Route::delete('/students/{student}', [AdminController::class, 'destroyStudent'])->name('students.destroy');
+
+    Route::get('/parents', [AdminController::class, 'parents'])->name('parents.index');
+    Route::post('/parents', [AdminController::class, 'storeParent'])->name('parents.store');
+    Route::put('/parents/{parent}', [AdminController::class, 'updateParent'])->name('parents.update');
+    Route::delete('/parents/{parent}', [AdminController::class, 'destroyParent'])->name('parents.destroy');
+    Route::post('/clear-cache', [AdminController::class, 'clearCache'])->name('clear-cache');
     Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
     Route::put('/profile', [AdminController::class, 'updateProfile'])->name('profile.update');
     Route::get('/change-password', [AdminController::class, 'password'])->name('password');
@@ -77,6 +96,12 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::put('/how-it-works/{howItWork}', [AdminController::class, 'updateHowItWork'])->name('how-it-works.update');
     Route::delete('/how-it-works/{howItWork}', [AdminController::class, 'destroyHowItWork'])->name('how-it-works.destroy');
 
+    Route::get('/dashboard-preview', [AdminController::class, 'dashboardPreview'])->name('dashboard-preview.index');
+    Route::post('/dashboard-preview', [AdminController::class, 'updateDashboardPreview'])->name('dashboard-preview.update');
+
+    Route::get('/footer', [AdminController::class, 'footer'])->name('footer.index');
+    Route::post('/footer', [AdminController::class, 'updateFooter'])->name('footer.update');
+
     Route::get('/navbar', [AdminController::class, 'navbar'])->name('navbar.index');
     Route::post('/navbar', [AdminController::class, 'storeNavbarItem'])->name('navbar.store');
     Route::put('/navbar/{navbarItem}', [AdminController::class, 'updateNavbarItem'])->name('navbar.update');
@@ -86,6 +111,9 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::put('/banner', [AdminController::class, 'updateBanner'])->name('banner.update');
 
     Route::get('/contacts', [AdminController::class, 'contacts'])->name('contacts.index');
+    Route::get('/tickets', [SupportTicketController::class, 'adminIndex'])->name('tickets.index');
+    Route::post('/tickets/{ticket}/reply', [SupportTicketController::class, 'adminReply'])->name('tickets.reply');
+    Route::post('/tickets/{ticket}/close', [SupportTicketController::class, 'adminClose'])->name('tickets.close');
     Route::patch('/contacts/{contact}/read', [AdminController::class, 'markContactRead'])->name('contacts.read');
     Route::delete('/contacts/{contact}', [AdminController::class, 'destroyContact'])->name('contacts.destroy');
 
@@ -135,6 +163,8 @@ Route::post('/pay/{slug}/initiate', [PublicPaymentController::class, 'initiate']
 Route::match(['get', 'post'], '/pay/{slug}/callback', [PublicPaymentController::class, 'callback'])->name('public.pay.callback');
 
 Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->group(function () {
+    Route::get('/tickets', [SupportTicketController::class, 'schoolIndex'])->name('tickets.index');
+    Route::post('/tickets', [SupportTicketController::class, 'schoolStore'])->name('tickets.store');
     Route::get('/', [SchoolController::class, 'dashboard'])->name('dashboard');
     Route::get('/reports', [SchoolController::class, 'reports'])->name('reports.index');
     Route::get('/my-institution', [SchoolController::class, 'myInstitution'])->name('institution');
@@ -195,6 +225,8 @@ Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->g
 });
 
 Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->group(function () {
+    Route::get('/tickets', [SupportTicketController::class, 'parentIndex'])->name('tickets.index');
+    Route::post('/tickets', [SupportTicketController::class, 'parentStore'])->name('tickets.store');
     Route::get('/', [ParentController::class, 'dashboard'])->name('dashboard');
     Route::get('/my-children', [ParentController::class, 'myChildren'])->name('children.index');
     Route::get('/fees', [ParentController::class, 'fees'])->name('fees.index');

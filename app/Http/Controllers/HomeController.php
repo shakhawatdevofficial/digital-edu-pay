@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AdminNotification;
 use App\Models\BannerSetting;
 use App\Models\Contact;
+use App\Models\DashboardPreview;
 use App\Models\Faq;
 use App\Models\Feature;
+use App\Models\FooterSetting;
 use App\Models\HowItWork;
 use App\Models\ImpactStat;
 use App\Models\InstitutionType;
@@ -28,8 +30,10 @@ class HomeController extends Controller
         $howItWorks = HowItWork::orderBy('sort_order')->orderBy('id')->get();
         $navbarItems = NavbarItem::orderBy('sort_order')->orderBy('id')->get();
         $banner = BannerSetting::first();
+        $dashboardPreview = DashboardPreview::first();
+        $footerSetting = FooterSetting::first();
 
-        return view('homepage', compact('plans', 'testimonials', 'faqs', 'institutionTypes', 'impactStats', 'features', 'howItWorks', 'navbarItems', 'banner'));
+        return view('homepage', compact('plans', 'testimonials', 'faqs', 'institutionTypes', 'impactStats', 'features', 'howItWorks', 'navbarItems', 'banner', 'dashboardPreview', 'footerSetting'));
     }
 
     /**

@@ -12,31 +12,33 @@ class ImpactStatSeeder extends Seeder
      */
     public function run(): void
     {
+        ImpactStat::query()->delete();
+
         $stats = [
             [
-                'value' => '100+',
-                'label' => 'Happy Schools',
+                'value' => '১০০+',
+                'label' => 'সন্তুষ্ট প্রতিষ্ঠান',
                 'icon' => 'school',
-                'color' => 'indigo',
+                'color' => 'emerald',
                 'sort_order' => 1,
             ],
             [
-                'value' => '50,000+',
-                'label' => 'Students & Parents',
+                'value' => '৫০,০০০+',
+                'label' => 'শিক্ষার্থী ও অভিভাবক',
                 'icon' => 'users',
-                'color' => 'blue',
+                'color' => 'emerald',
                 'sort_order' => 2,
             ],
             [
-                'value' => '99.9%',
-                'label' => 'Secure & Reliable',
+                'value' => '৯৯.৯%',
+                'label' => 'নিরাপদ ও নির্ভরযোগ্য',
                 'icon' => 'shield-check',
                 'color' => 'purple',
                 'sort_order' => 3,
             ],
             [
-                'value' => '1M+',
-                'label' => 'Transactions Processed',
+                'value' => '১০ লক্ষ+',
+                'label' => 'সফল লেনদেন',
                 'icon' => 'badge-check',
                 'color' => 'emerald',
                 'sort_order' => 4,

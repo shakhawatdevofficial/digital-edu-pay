@@ -34,8 +34,13 @@
       @forelse ($steps as $step)
         <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2.5">
-            <div class="w-9 h-9 rounded-lg bg-[#3ecf8e]/15 text-[#171717] font-semibold text-sm flex items-center justify-center">
-              {{ $step->step_number }}
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-[#3ecf8e]/15 text-[#171717] font-semibold text-sm flex items-center justify-center">
+                {{ $step->step_number }}
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-[#fafafa] border border-[#ededed] text-[#24b47e] flex items-center justify-center">
+                <i data-lucide="{{ $step->icon ?: 'monitor' }}" class="w-4 h-4"></i>
+              </div>
             </div>
             <h3 class="text-sm font-medium text-[#171717]">{{ $step->title }}</h3>
             <p class="text-xs text-[#707070] leading-relaxed">{{ $step->description }}</p>
@@ -93,6 +98,16 @@
         </div>
 
         <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Icon (Lucide Icon Name) <span class="text-[#ff2201]">*</span></label>
+          <div class="flex items-center gap-2.5">
+            <div id="stepIconPreviewBox" class="w-10 h-10 rounded-md border border-[#dfdfdf] bg-[#fafafa] text-[#24b47e] flex items-center justify-center shrink-0">
+              <i data-lucide="monitor" class="w-5 h-5"></i>
+            </div>
+            <input type="text" name="icon" id="stepIcon" required oninput="updateStepIconPreview(this.value)" placeholder="e.g. monitor, users, calendar-days, credit-card, trending-up" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
+          </div>
+        </div>
+
+        <div>
           <label class="block text-xs font-medium text-[#171717] mb-1.5">Title</label>
           <input type="text" name="title" id="stepTitle" required placeholder="e.g. Pick Your Package" class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]" />
         </div>
@@ -125,16 +140,27 @@
         methodInput.value = 'PUT';
         document.getElementById('stepNumber').value = step.step_number ?? 1;
         document.getElementById('stepOrder').value = step.sort_order ?? 0;
+        document.getElementById('stepIcon').value = step.icon || 'monitor';
         document.getElementById('stepTitle').value = step.title || '';
         document.getElementById('stepDescription').value = step.description || '';
+        updateStepIconPreview(step.icon || 'monitor');
       } else {
         title.textContent = 'Add Step';
         form.action = stepStoreUrl;
         methodInput.value = 'POST';
         form.reset();
+        updateStepIconPreview('monitor');
       }
 
       document.getElementById('stepModal').classList.remove('hidden');
+    }
+
+    function updateStepIconPreview(iconName) {
+      const box = document.getElementById('stepIconPreviewBox');
+      if (!box) return;
+      const safeIcon = (iconName || 'monitor').trim() || 'monitor';
+      box.innerHTML = `<i data-lucide="${safeIcon}" class="w-5 h-5"></i>`;
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeStepModal() {

@@ -7,7 +7,7 @@
   <link rel="icon" href="{{ asset($generalSetting?->favicon ?: 'assets/images/favicon.jfif') }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -22,7 +22,7 @@
       --sb-hairline-cool: #ededed;
     }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--sb-canvas-soft);
       color: var(--sb-ink);
     }
@@ -57,13 +57,10 @@
     <!-- Sidebar -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#ededed] flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0 transition-transform duration-200">
       <!-- Brand -->
-      <div class="h-14 px-4 border-b border-[#ededed] flex items-center justify-between">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-8 w-auto object-contain" />
+      <div class="h-16 px-4 border-b border-[#ededed] flex items-center justify-center">
+        <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center">
+          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-11 w-auto object-contain" />
         </a>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#fafafa] border border-[#dfdfdf] text-[#707070]">
-          Admin
-        </span>
       </div>
 
       <!-- Navigation -->
@@ -76,9 +73,9 @@
               <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Dashboard</span>
             </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-              <span>Analytics &amp; Reports</span>
+            <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.reports.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 {{ request()->routeIs('admin.reports.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Financial &amp; Reports</span>
             </a>
           </div>
         </div>
@@ -87,21 +84,13 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Fee &amp; Accounts</p>
           <div class="space-y-0.5">
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="banknote" class="w-4 h-4"></i>
-              <span>Fee Collection</span>
-            </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="users" class="w-4 h-4"></i>
+            <a href="{{ route('admin.students.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.students.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="users" class="w-4 h-4 {{ request()->routeIs('admin.students.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Students</span>
             </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="receipt" class="w-4 h-4"></i>
-              <span>Expenses &amp; Ledger</span>
-            </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="link-2" class="w-4 h-4"></i>
-              <span>Payment Links</span>
+            <a href="{{ route('admin.parents.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.parents.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('admin.parents.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Parents</span>
             </a>
             <a href="{{ route('admin.coupons.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.coupons.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="ticket" class="w-4 h-4 {{ request()->routeIs('admin.coupons.*') ? 'text-[#24b47e]' : '' }}"></i>
@@ -141,17 +130,13 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Communication</p>
           <div class="space-y-0.5">
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="message-square" class="w-4 h-4"></i>
-              <span>SMS Reminders</span>
-            </a>
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="megaphone" class="w-4 h-4"></i>
-              <span>Notice Board</span>
-            </a>
             <a href="{{ route('admin.contacts.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.contacts.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="inbox" class="w-4 h-4 {{ request()->routeIs('admin.contacts.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Contacts</span>
+            </a>
+            <a href="{{ route('admin.tickets.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.tickets.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="life-buoy" class="w-4 h-4 {{ request()->routeIs('admin.tickets.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Support Tickets</span>
             </a>
             <a href="{{ route('admin.notifications.index') }}" class="flex items-center justify-between px-2.5 py-2 rounded-md {{ request()->routeIs('admin.notifications.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <span class="flex items-center gap-2.5">
@@ -203,6 +188,14 @@
             <a href="{{ route('admin.how-it-works.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.how-it-works.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="list-ordered" class="w-4 h-4 {{ request()->routeIs('admin.how-it-works.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>How It Works</span>
+            </a>
+            <a href="{{ route('admin.dashboard-preview.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.dashboard-preview.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="monitor" class="w-4 h-4 {{ request()->routeIs('admin.dashboard-preview.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Dashboard Preview</span>
+            </a>
+            <a href="{{ route('admin.footer.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.footer.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="panel-bottom" class="w-4 h-4 {{ request()->routeIs('admin.footer.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Footer</span>
             </a>
             <a href="{{ route('admin.features.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.features.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="sparkles" class="w-4 h-4 {{ request()->routeIs('admin.features.*') ? 'text-[#24b47e]' : '' }}"></i>
@@ -274,10 +267,22 @@
 
         <div class="flex items-center gap-3">
           <!-- Search -->
-          <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-md bg-[#fafafa] border border-[#dfdfdf] text-sm text-[#707070] w-72 md:w-80 lg:w-96">
-            <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
-            <input type="text" placeholder="Search student or ID..." class="bg-transparent focus:outline-none text-[#171717] w-full placeholder:text-[#9a9a9a]" />
+          <div class="relative hidden sm:block w-72 md:w-80 lg:w-96">
+            <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-md bg-[#fafafa] border border-[#dfdfdf] text-sm text-[#707070] w-full focus-within:border-[#3ecf8e] focus-within:bg-white transition">
+              <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
+              <input type="text" id="adminQuickSearch" autocomplete="off" placeholder="Quick jump (Ctrl+K)..." class="bg-transparent focus:outline-none text-[#171717] w-full placeholder:text-[#9a9a9a]" />
+              <kbd class="px-1.5 py-0.5 text-[10px] font-mono-code bg-white border border-[#dfdfdf] rounded text-[#707070] shrink-0">Ctrl+K</kbd>
+            </div>
+            <div id="adminQuickSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-[#dfdfdf] rounded-lg shadow-lg z-50 max-h-72 overflow-y-auto divide-y divide-[#ededed]"></div>
           </div>
+
+          <!-- Clear Cache Refresh Button -->
+          <form method="POST" action="{{ route('admin.clear-cache') }}" class="inline">
+            @csrf
+            <button type="submit" title="Clear All Cache (Route, View, Config, Event)" class="p-2 rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#707070] hover:text-[#24b47e] transition" aria-label="Clear Cache">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </form>
 
           <!-- Notification Panel -->
           <div class="relative">
@@ -421,6 +426,86 @@
 
     const notifBtn = document.getElementById('notifBtn');
     const notifDropdown = document.getElementById('notifDropdown');
+
+    // Admin Quick Search (Ctrl+K)
+    const quickSearchInput = document.getElementById('adminQuickSearch');
+    const quickSearchDropdown = document.getElementById('adminQuickSearchDropdown');
+    const adminSearchItems = [
+      { label: 'Dashboard', keywords: 'dashboard overview home', url: @json(route('admin.dashboard')) },
+      { label: 'Financial & Reports', keywords: 'financial reports revenue vat', url: @json(route('admin.reports.index')) },
+      { label: 'Students / Add Student', keywords: 'students add student edit', url: @json(route('admin.students.index')) },
+      { label: 'Parents / Add Parent', keywords: 'parents add parent edit', url: @json(route('admin.parents.index')) },
+      { label: 'Coupons', keywords: 'coupons discount', url: @json(route('admin.coupons.index')) },
+      { label: 'Institution Categories', keywords: 'category categories', url: @json(route('admin.institution-categories.index')) },
+      { label: 'Institutions', keywords: 'institutions schools', url: @json(route('admin.institutions.index')) },
+      { label: 'Subscriptions', keywords: 'subscriptions plans', url: @json(route('admin.subscriptions.index')) },
+      { label: 'Institute SMS Configure', keywords: 'sms configure', url: @json(route('admin.school-sms.index')) },
+      { label: 'Institute DGEPay Configure', keywords: 'dgepay configure', url: @json(route('admin.institute-dgepay.index')) },
+      { label: 'Contacts', keywords: 'contacts messages', url: @json(route('admin.contacts.index')) },
+      { label: 'Support Tickets', keywords: 'support tickets reply', url: @json(route('admin.tickets.index')) },
+      { label: 'Navbar Settings', keywords: 'navbar menu links', url: @json(route('admin.navbar.index')) },
+      { label: 'Banner Settings', keywords: 'banner hero', url: @json(route('admin.banner.index')) },
+      { label: 'How It Works', keywords: 'how it works steps', url: @json(route('admin.how-it-works.index')) },
+      { label: 'Dashboard Preview', keywords: 'dashboard preview', url: @json(route('admin.dashboard-preview.index')) },
+      { label: 'Footer Settings', keywords: 'footer social links', url: @json(route('admin.footer.index')) },
+      { label: 'Features', keywords: 'features', url: @json(route('admin.features.index')) },
+      { label: 'Our Impact', keywords: 'our impact stats', url: @json(route('admin.impact-stats.index')) },
+      { label: 'Institution Types', keywords: 'institution types', url: @json(route('admin.institution-types.index')) },
+      { label: 'Pricing Plans', keywords: 'pricing plan packages', url: @json(route('admin.plans.index')) },
+      { label: 'Customer Reviews', keywords: 'customer reviews testimonials', url: @json(route('admin.testimonials.index')) },
+      { label: 'FAQ', keywords: 'faq questions', url: @json(route('admin.faqs.index')) },
+      { label: 'General Settings', keywords: 'general settings logo', url: @json(route('admin.settings.general')) },
+      { label: 'Email Settings', keywords: 'email smtp', url: @json(route('admin.settings.email')) },
+      { label: 'SMS Settings', keywords: 'sms settings', url: @json(route('admin.settings.sms')) },
+      { label: 'DGEPay Settings', keywords: 'dgepay settings', url: @json(route('admin.settings.dgepay')) },
+      { label: 'Profile', keywords: 'profile account', url: @json(route('admin.profile')) },
+      { label: 'Change Password', keywords: 'change password', url: @json(route('admin.password')) }
+    ];
+
+    function renderQuickSearch(q) {
+      if (!quickSearchDropdown) return;
+      const term = (q || '').trim().toLowerCase();
+      const matches = term
+        ? adminSearchItems.filter(i => i.label.toLowerCase().includes(term) || i.keywords.includes(term))
+        : adminSearchItems.slice(0, 8);
+
+      if (matches.length === 0) {
+        quickSearchDropdown.innerHTML = '<div class="px-3.5 py-3 text-xs text-[#707070]">No matching pages found.</div>';
+      } else {
+        quickSearchDropdown.innerHTML = matches.slice(0, 10).map(item => `
+          <a href="${item.url}" class="block px-3.5 py-2 text-xs text-[#171717] hover:bg-[#3ecf8e]/15 hover:text-[#005a2b] font-medium transition">
+            ${item.label}
+          </a>
+        `).join('');
+      }
+      quickSearchDropdown.classList.remove('hidden');
+    }
+
+    quickSearchInput?.addEventListener('focus', () => renderQuickSearch(quickSearchInput.value));
+    quickSearchInput?.addEventListener('input', () => renderQuickSearch(quickSearchInput.value));
+    quickSearchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const firstLink = quickSearchDropdown?.querySelector('a');
+        if (firstLink) {
+          e.preventDefault();
+          window.location.href = firstLink.href;
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        quickSearchInput?.focus();
+        renderQuickSearch(quickSearchInput?.value);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (quickSearchInput && !quickSearchInput.closest('.relative')?.contains(e.target)) {
+        quickSearchDropdown?.classList.add('hidden');
+      }
+    });
     const userMenuBtn = document.getElementById('userMenuBtn');
     const userMenuDropdown = document.getElementById('userMenuDropdown');
 

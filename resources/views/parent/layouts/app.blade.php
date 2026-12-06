@@ -57,13 +57,10 @@
     <!-- Sidebar -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#ededed] flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0 transition-transform duration-200">
       <!-- Brand -->
-      <div class="h-14 px-4 border-b border-[#ededed] flex items-center justify-between">
-        <a href="{{ route('parent.dashboard') }}" class="flex items-center gap-2.5">
-          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-8 w-auto object-contain" />
+      <div class="h-16 px-4 border-b border-[#ededed] flex items-center justify-center">
+        <a href="{{ route('parent.dashboard') }}" class="flex items-center justify-center">
+          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-11 w-auto object-contain" />
         </a>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">
-          Parent
-        </span>
       </div>
 
       <!-- Navigation -->
@@ -125,6 +122,10 @@
               <i data-lucide="user" class="w-4 h-4 {{ request()->routeIs('parent.profile') ? 'text-emerald-600' : '' }}"></i>
               <span>Profile</span>
             </a>
+            <a href="{{ route('parent.tickets.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.tickets.*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="life-buoy" class="w-4 h-4 {{ request()->routeIs('parent.tickets.*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Support Tickets</span>
+            </a>
             <a href="{{ route('parent.password') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.password') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="key-round" class="w-4 h-4 {{ request()->routeIs('parent.password') ? 'text-emerald-600' : '' }}"></i>
               <span>Change Password</span>
@@ -159,12 +160,6 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <!-- Search -->
-          <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-md bg-[#fafafa] border border-[#dfdfdf] text-sm text-[#707070] w-72 md:w-80 lg:w-96">
-            <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
-            <input type="text" placeholder="Search receipt or student..." class="bg-transparent focus:outline-none text-[#171717] w-full placeholder:text-[#9a9a9a]" />
-          </div>
-
           <!-- Notification Panel -->
           @php
             $parentNotifs = \App\Models\ParentNotification::where('user_id', auth()->id())->latest()->take(3)->get();

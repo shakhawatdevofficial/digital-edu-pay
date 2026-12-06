@@ -12,32 +12,34 @@ class TestimonialSeeder extends Seeder
      */
     public function run(): void
     {
+        Testimonial::query()->delete();
+
         $items = [
             [
-                'name' => 'Fatima Begum',
-                'designation' => 'School Admin, Dhaka',
-                'message' => 'Digital Edu Pay streamlined our entire fee collection. Recording offline cash alongside bKash payments saves hours every week.',
-                'rating' => 5,
-                'photo' => 'https://i.pravatar.cc/100?img=47',
-            ],
-            [
-                'name' => 'Rahim Uddin',
-                'designation' => 'Parent, Chattogram',
-                'message' => "Paying my child's tuition from home takes less than a minute, and I immediately receive an SMS confirmation receipt.",
-                'rating' => 5,
-                'photo' => 'https://i.pravatar.cc/100?img=12',
-            ],
-            [
-                'name' => 'Karim Ahmed',
-                'designation' => 'Principal, Rajshahi',
-                'message' => 'Having both income reports and expenditure categories in one place keeps our monthly accounts crystal clear.',
+                'name' => 'মোঃ আব্দুল করিম',
+                'designation' => 'প্রধান শিক্ষক, শান্তিবাগ উচ্চ বিদ্যালয়',
+                'message' => 'Digital Edu Pay ব্যবহার করে আমাদের ফি কালেকশন ও হিসাব অনেক সহজ হয়েছে। অভিভাবকেরাও খুব সন্তুষ্ট।',
                 'rating' => 5,
                 'photo' => 'https://i.pravatar.cc/100?img=33',
             ],
             [
-                'name' => 'Nusrat Sultana',
-                'designation' => 'Accountant, Sylhet',
-                'message' => 'The unique payment link makes it effortless for parents to pay fees via Bangla QR or Nagad without any login hassle.',
+                'name' => 'নাসিমা সুলতানা',
+                'designation' => 'অধ্যক্ষ, মডেল কলেজ, ঢাকা',
+                'message' => 'অনলাইন ও ক্যাশ—দুভাবেই ফি সংগ্রহ, SMS নোটিফিকেশন ও রিপোর্ট—সবকিছু একই জায়গায় পাচ্ছি। খুবই উপকারী।',
+                'rating' => 5,
+                'photo' => 'https://i.pravatar.cc/100?img=47',
+            ],
+            [
+                'name' => 'রাশেদুল ইসলাম',
+                'designation' => 'পরিচালক, প্রগতি কোচিং সেন্টার',
+                'message' => 'অভিভাবক পোর্টালের জন্য আমাদের শিক্ষার্থীদের ফি ব্যবস্থাপনা এখন অনেক স্বচ্ছ ও পেশাদার হয়েছে।',
+                'rating' => 5,
+                'photo' => 'https://i.pravatar.cc/100?img=12',
+            ],
+            [
+                'name' => 'নুসরাত সুলতানা',
+                'designation' => 'হিসাবরক্ষক, সিলেট',
+                'message' => 'ইউনিক পেমেন্ট লিংকের কারণে অভিভাবকরা কোনো ঝামেলা ছাড়াই বাংলা QR বা নগদের মাধ্যমে ফি পরিশোধ করতে পারেন।',
                 'rating' => 5,
                 'photo' => 'https://i.pravatar.cc/100?img=25',
             ],

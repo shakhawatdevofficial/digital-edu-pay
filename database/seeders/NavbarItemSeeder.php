@@ -12,13 +12,15 @@ class NavbarItemSeeder extends Seeder
      */
     public function run(): void
     {
+        NavbarItem::query()->delete();
+
         $items = [
-            ['label' => 'Home', 'url' => '#top', 'is_active_pill' => true, 'sort_order' => 1],
-            ['label' => 'Features', 'url' => '#features', 'is_active_pill' => false, 'sort_order' => 2],
-            ['label' => 'Pricing', 'url' => '#packages', 'is_active_pill' => false, 'sort_order' => 3],
-            ['label' => 'FAQ', 'url' => '#faq', 'is_active_pill' => false, 'sort_order' => 4],
-            ['label' => 'About', 'url' => '#how-it-works', 'is_active_pill' => false, 'sort_order' => 5],
-            ['label' => 'Contact', 'url' => '#contact', 'is_active_pill' => false, 'sort_order' => 6],
+            ['label' => 'হোম', 'url' => '#top', 'is_active_pill' => true, 'sort_order' => 1],
+            ['label' => 'ফিচারসমূহ', 'url' => '#features', 'is_active_pill' => false, 'sort_order' => 2],
+            ['label' => 'যেভাবে কাজ করে', 'url' => '#how-it-works', 'is_active_pill' => false, 'sort_order' => 3],
+            ['label' => 'প্যাকেজ ও মূল্য', 'url' => '#packages', 'is_active_pill' => false, 'sort_order' => 4],
+            ['label' => 'FAQ', 'url' => '#faq', 'is_active_pill' => false, 'sort_order' => 5],
+            ['label' => 'যোগাযোগ', 'url' => '#contact-us', 'is_active_pill' => false, 'sort_order' => 6],
         ];
 
         foreach ($items as $item) {

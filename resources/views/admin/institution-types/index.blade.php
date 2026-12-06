@@ -99,7 +99,7 @@
         </button>
       </div>
 
-      <form id="instForm" method="POST" action="{{ route('admin.institution-types.store') }}" class="p-6 space-y-4">
+      <form id="instForm" method="POST" action="{{ route('admin.institution-types.store') }}" enctype="multipart/form-data" class="p-6 space-y-4">
         @csrf
         <input type="hidden" name="_method" id="instMethod" value="POST" />
 
@@ -142,6 +142,14 @@
         </div>
 
         <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Card Image (PNG / JPG / WEBP)</label>
+          <div id="instImagePreviewWrap" class="hidden mb-2">
+            <img id="instImagePreview" src="" alt="Preview" class="h-20 w-auto rounded-md border border-[#dfdfdf] object-cover" />
+          </div>
+          <input type="file" name="image" id="instImage" accept="image/*" class="block w-full text-xs text-[#707070] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#dfdfdf] file:text-xs file:font-medium file:bg-[#fafafa] file:text-[#171717] hover:file:bg-[#ededed]" />
+        </div>
+
+        <div>
           <label class="block text-xs font-medium text-[#171717] mb-1.5">Description</label>
           <textarea name="description" id="instDescription" rows="3" required placeholder="Short description..." class="w-full px-3.5 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md text-[#171717] focus:outline-none focus:border-[#3ecf8e] focus:ring-1 focus:ring-[#3ecf8e]"></textarea>
         </div>
@@ -179,10 +187,19 @@
         document.getElementById('instColor').value = item.color || 'indigo';
         document.getElementById('instOrder').value = item.sort_order ?? 0;
         updateIconPreview(item.icon || 'building-2');
+        const imgWrap = document.getElementById('instImagePreviewWrap');
+        const imgEl = document.getElementById('instImagePreview');
+        if (item.image) {
+          imgEl.src = `/${item.image}`;
+          imgWrap.classList.remove('hidden');
+        } else {
+          imgWrap.classList.add('hidden');
+        }
       } else {
         title.textContent = 'Add Institution Type';
         form.action = instStoreUrl;
         methodInput.value = 'POST';
+        document.getElementById('instImagePreviewWrap').classList.add('hidden');
         form.reset();
         updateIconPreview('building-2');
       }

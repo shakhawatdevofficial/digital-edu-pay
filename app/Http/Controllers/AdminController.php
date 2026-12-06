@@ -11,7 +11,9 @@ use App\Models\DgePaySetting;
 use App\Models\EmailSetting;
 use App\Models\Faq;
 use App\Models\Feature;
+use App\Models\FooterSetting;
 use App\Models\GeneralSetting;
+use App\Models\DashboardPreview;
 use App\Models\HowItWork;
 use App\Models\ImpactStat;
 use App\Models\Institution;
@@ -38,7 +40,264 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        return view('admin.dashboard');
+        $totalInstitutions = \App\Models\Institution::count();
+        $activeInstitutions = \App\Models\Institution::where('status', 'active')->count();
+        $pendingInstitutions = \App\Models\Institution::where('status', 'pending')->count();
+        $totalStudents = \App\Models\Student::count();
+        $activeSubscriptions = \App\Models\Subscription::where('status', 'active')->count();
+        $subscriptionRevenue = \App\Models\Subscription::where('status', 'active')->sum('monthly_fee');
+        $totalFeeCollected = \App\Models\Payment::where('status', 'paid')->sum('total_amount');
+        $totalContacts = \App\Models\Contact::count();
+
+        $recentInstitutions = \App\Models\Institution::latest()->take(5)->get();
+        $recentSubscriptions = \App\Models\Subscription::with(['user', 'plan'])->latest()->take(5)->get();
+
+        // Monthly revenue for last 6 months (Chart.js)
+        $monthlyLabels = [];
+        $monthlyRevenue = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->subMonths($i);
+            $monthlyLabels[] = $month->format('M Y');
+            $monthlyRevenue[] = (float) \App\Models\Payment::where('status', 'paid')
+                ->whereYear('paid_at', $month->year)
+                ->whereMonth('paid_at', $month->month)
+                ->sum('total_amount');
+        }
+
+        return view('admin.dashboard', compact(
+            'totalInstitutions',
+            'activeInstitutions',
+            'pendingInstitutions',
+            'totalStudents',
+            'activeSubscriptions',
+            'subscriptionRevenue',
+            'totalFeeCollected',
+            'totalContacts',
+            'recentInstitutions',
+            'recentSubscriptions',
+            'monthlyLabels',
+            'monthlyRevenue'
+        ));
+    }
+
+    public function reports(Request $request)
+    {
+        $query = \App\Models\Payment::with(['user', 'plan'])->where('status', 'paid')->latest('paid_at');
+
+        if ($request->filled('from')) {
+            $query->whereDate('paid_at', '>=', $request->from);
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('paid_at', '<=', $request->to);
+        }
+
+        $totalSubtotal = (clone $query)->sum('subtotal');
+        $totalVat = (clone $query)->sum('vat_amount');
+        $totalDiscount = (clone $query)->sum('discount_amount');
+        $totalAmount = (clone $query)->sum('total_amount');
+
+        $payments = $query->paginate(20)->withQueryString();
+
+        return view('admin.reports.index', compact(
+            'payments',
+            'totalSubtotal',
+            'totalVat',
+            'totalDiscount',
+            'totalAmount'
+        ));
+    }
+
+    /**
+     * List all students across all institutions with their parents.
+     */
+    public function students(Request $request)
+    {
+        $query = \App\Models\Student::with(['school.institution', 'schoolClass', 'studentGroup', 'parents'])->latest();
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('roll_number', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('institution_id')) {
+            $query->where('institution_id', $request->institution_id);
+        }
+
+        $students = $query->paginate(20)->withQueryString();
+        $institutions = \App\Models\Institution::orderBy('name')->get();
+        $classes = \App\Models\SchoolClass::orderBy('name')->get();
+        $groups = \App\Models\StudentGroup::orderBy('name')->get();
+        $parents = \App\Models\User::where('role', 'parent')->orderBy('name')->get();
+
+        return view('admin.students.index', compact('students', 'institutions', 'classes', 'groups', 'parents'));
+    }
+
+    public function storeStudent(Request $request)
+    {
+        $validated = $request->validate([
+            'institution_id' => ['required', 'exists:institutions,id'],
+            'school_class_id' => ['required', 'exists:school_classes,id'],
+            'student_group_id' => ['nullable', 'exists:student_groups,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'roll_number' => ['required', 'integer', 'min:1'],
+            'parent_ids' => ['nullable', 'array'],
+            'parent_ids.*' => ['exists:users,id'],
+        ]);
+
+        $institution = \App\Models\Institution::findOrFail($validated['institution_id']);
+
+        $student = \App\Models\Student::create([
+            'user_id' => $institution->user_id,
+            'institution_id' => $institution->id,
+            'school_class_id' => $validated['school_class_id'],
+            'student_group_id' => $validated['student_group_id'] ?? null,
+            'name' => $validated['name'],
+            'roll_number' => $validated['roll_number'],
+        ]);
+
+        if (!empty($validated['parent_ids'])) {
+            $student->parents()->sync($validated['parent_ids']);
+        }
+
+        return back()->with('success', 'Student added successfully.');
+    }
+
+    public function updateStudent(Request $request, \App\Models\Student $student)
+    {
+        $validated = $request->validate([
+            'institution_id' => ['required', 'exists:institutions,id'],
+            'school_class_id' => ['required', 'exists:school_classes,id'],
+            'student_group_id' => ['nullable', 'exists:student_groups,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'roll_number' => ['required', 'integer', 'min:1'],
+            'parent_ids' => ['nullable', 'array'],
+            'parent_ids.*' => ['exists:users,id'],
+        ]);
+
+        $institution = \App\Models\Institution::findOrFail($validated['institution_id']);
+
+        $student->update([
+            'user_id' => $institution->user_id,
+            'institution_id' => $institution->id,
+            'school_class_id' => $validated['school_class_id'],
+            'student_group_id' => $validated['student_group_id'] ?? null,
+            'name' => $validated['name'],
+            'roll_number' => $validated['roll_number'],
+        ]);
+
+        $student->parents()->sync($validated['parent_ids'] ?? []);
+
+        return back()->with('success', 'Student updated successfully.');
+    }
+
+    public function destroyStudent(\App\Models\Student $student)
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($student) {
+            $student->parents()->detach();
+            \App\Models\StudentFee::where('student_id', $student->id)->delete();
+            $student->delete();
+        });
+
+        return back()->with('success', 'Student and all related data deleted successfully.');
+    }
+
+    /**
+     * List all parents with their connected students.
+     */
+    public function parents(Request $request)
+    {
+        $query = \App\Models\User::where('role', 'parent')->with('students')->latest();
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('phone', 'like', "%{$s}%");
+            });
+        }
+
+        $parents = $query->paginate(20)->withQueryString();
+        $students = \App\Models\Student::orderBy('name')->get();
+
+        return view('admin.parents.index', compact('parents', 'students'));
+    }
+
+    public function storeParent(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'password' => ['required', 'string', 'min:6'],
+            'student_ids' => ['nullable', 'array'],
+            'student_ids.*' => ['exists:students,id'],
+        ]);
+
+        $parent = \App\Models\User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'role' => 'parent',
+            'is_active' => true,
+        ]);
+
+        if (!empty($validated['student_ids'])) {
+            $parent->students()->sync($validated['student_ids']);
+        }
+
+        return back()->with('success', 'Parent added successfully.');
+    }
+
+    public function updateParent(Request $request, \App\Models\User $parent)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($parent->id)],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'password' => ['nullable', 'string', 'min:6'],
+            'student_ids' => ['nullable', 'array'],
+            'student_ids.*' => ['exists:students,id'],
+        ]);
+
+        $data = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+        ];
+
+        if (!empty($validated['password'])) {
+            $data['password'] = \Illuminate\Support\Facades\Hash::make($validated['password']);
+        }
+
+        $parent->update($data);
+        $parent->students()->sync($validated['student_ids'] ?? []);
+
+        return back()->with('success', 'Parent updated successfully.');
+    }
+
+    public function destroyParent(\App\Models\User $parent)
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($parent) {
+            $parent->students()->detach();
+            $parent->delete();
+        });
+
+        return back()->with('success', 'Parent deleted successfully.');
+    }
+
+    /**
+     * Clear all application caches (cache, config, route, view, event).
+     */
+    public function clearCache()
+    {
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+        return back()->with('success', 'All application caches (cache, config, route, view, event) cleared successfully.');
     }
 
     /**
@@ -658,10 +917,22 @@ class AdminController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:1000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'icon' => ['required', 'string', 'max:50'],
             'color' => ['required', 'string', 'in:indigo,purple,blue,emerald,orange'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $dir = public_path('uploads/institution-types');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $validated['image'] = 'uploads/institution-types/' . $filename;
+        }
 
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
         InstitutionType::create($validated);
@@ -677,10 +948,22 @@ class AdminController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:1000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'icon' => ['required', 'string', 'max:50'],
             'color' => ['required', 'string', 'in:indigo,purple,blue,emerald,orange'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $dir = public_path('uploads/institution-types');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $validated['image'] = 'uploads/institution-types/' . $filename;
+        }
 
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
         $institutionType->update($validated);
@@ -831,6 +1114,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'step_number' => ['required', 'integer', 'min:1'],
+            'icon' => ['required', 'string', 'max:100'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
@@ -849,6 +1133,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'step_number' => ['required', 'integer', 'min:1'],
+            'icon' => ['required', 'string', 'max:100'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
@@ -868,6 +1153,133 @@ class AdminController extends Controller
         $howItWork->delete();
 
         return back()->with('success', 'Step deleted successfully.');
+    }
+
+    /**
+     * Show Dashboard Preview settings page.
+     */
+    public function dashboardPreview()
+    {
+        $preview = DashboardPreview::first();
+
+        return view('admin.dashboard-preview.index', compact('preview'));
+    }
+
+    /**
+     * Update Dashboard Preview settings.
+     */
+    public function updateDashboardPreview(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'highlights_text' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $preview = DashboardPreview::first() ?? new DashboardPreview();
+        $preview->title = $validated['title'];
+        $preview->description = $validated['description'] ?? null;
+
+        $highlights = collect(preg_split('/\r\n|\r|\n/', $validated['highlights_text'] ?? ''))
+            ->map(fn ($line) => trim($line))
+            ->filter()
+            ->values()
+            ->all();
+        $preview->highlights = $highlights;
+
+        if ($request->hasFile('image')) {
+            $dir = public_path('uploads/dashboard-preview');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'preview_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $preview->image = 'uploads/dashboard-preview/' . $filename;
+        }
+
+        $preview->save();
+
+        return back()->with('success', 'Dashboard Preview updated successfully.');
+    }
+
+    /**
+     * Show Footer settings page.
+     */
+    public function footer()
+    {
+        $footer = FooterSetting::first();
+
+        return view('admin.footer.index', compact('footer'));
+    }
+
+    /**
+     * Update Footer settings.
+     */
+    public function updateFooter(Request $request)
+    {
+        $validated = $request->validate([
+            'description' => ['nullable', 'string', 'max:1000'],
+            'phone' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'string', 'max:150'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'facebook_url' => ['nullable', 'string', 'max:255'],
+            'youtube_url' => ['nullable', 'string', 'max:255'],
+            'linkedin_url' => ['nullable', 'string', 'max:255'],
+            'copyright_text' => ['nullable', 'string', 'max:255'],
+            'quick_labels' => ['nullable', 'array'],
+            'quick_urls' => ['nullable', 'array'],
+            'platform_labels' => ['nullable', 'array'],
+            'platform_urls' => ['nullable', 'array'],
+        ]);
+
+        $quickLinks = [];
+        foreach ($request->input('quick_labels', []) as $idx => $label) {
+            $label = trim((string) $label);
+            $url = trim((string) ($request->input('quick_urls.' . $idx) ?? '#'));
+            if ($label !== '') {
+                $quickLinks[] = ['label' => $label, 'url' => $url ?: '#'];
+            }
+        }
+
+        $platformLinks = [];
+        foreach ($request->input('platform_labels', []) as $idx => $label) {
+            $label = trim((string) $label);
+            $url = trim((string) ($request->input('platform_urls.' . $idx) ?? '#'));
+            if ($label !== '') {
+                $platformLinks[] = ['label' => $label, 'url' => $url ?: '#'];
+            }
+        }
+
+        $socialLinks = [];
+        foreach ($request->input('social_icons', []) as $idx => $icon) {
+            $icon = trim((string) $icon);
+            $url = trim((string) ($request->input('social_urls.' . $idx) ?? '#'));
+            $status = ($request->input('social_statuses.' . $idx) ?? '1') === '1';
+            if ($icon !== '') {
+                $socialLinks[] = [
+                    'icon' => $icon,
+                    'url' => $url ?: '#',
+                    'status' => $status,
+                ];
+            }
+        }
+
+        $footer = FooterSetting::first() ?? new FooterSetting();
+        $footer->fill([
+            'description' => $validated['description'] ?? null,
+            'quick_links' => $quickLinks,
+            'platform_links' => $platformLinks,
+            'social_links' => $socialLinks,
+            'phone' => $validated['phone'] ?? null,
+            'email' => $validated['email'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'copyright_text' => $validated['copyright_text'] ?? null,
+        ]);
+        $footer->save();
+
+        return back()->with('success', 'Footer settings updated successfully.');
     }
 
     /**

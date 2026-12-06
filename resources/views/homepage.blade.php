@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -13,7 +13,9 @@
   <link rel="icon" href="{{ asset($generalSetting?->favicon ?: 'assets/images/favicon.jfif') }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
@@ -21,8 +23,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['Hind Siliguri', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['Hind Siliguri', 'Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -39,8 +41,8 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; color: #0f172a; background-color: #ffffff; }
-    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    body { font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif; color: #0f172a; background-color: #ffffff; }
+    h1, h2, h3, h4, .font-display { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Inter', sans-serif; }
     .subtle-grid {
       background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 24px 24px;
@@ -52,44 +54,43 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-purple-100 selection:text-purple-900">
+<body class="antialiased selection:bg-[#005a2b] selection:text-white">
 
   <!-- Sticky Navigation -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-20">
+      <div class="flex items-center justify-between h-20 lg:h-[84px]">
         <!-- Brand -->
         <a href="#top" class="flex items-center group shrink-0">
-          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-11 w-auto object-contain" />
+          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-14 lg:h-16 w-auto object-contain" />
         </a>
 
         <!-- Desktop Nav -->
-        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+        <nav class="hidden lg:flex items-center gap-6 text-[15px] font-semibold text-slate-800">
           @foreach ($navbarItems as $nav)
             @if ($nav->is_active_pill)
-              <a href="{{ $nav->url }}" class="px-4 py-2 text-sm rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm transition">
+              <a href="{{ $nav->url }}" class="py-1.5 text-[#005a2b] font-bold border-b-2 border-[#005a2b] transition">
                 {{ $nav->label }}
               </a>
             @else
-              <a href="{{ $nav->url }}" class="py-2 hover:text-purple-600 transition">{{ $nav->label }}</a>
+              <a href="{{ $nav->url }}" class="py-1.5 text-slate-800 hover:text-[#005a2b] transition">{{ $nav->label }}</a>
             @endif
           @endforeach
         </nav>
 
         <!-- Actions -->
         <div class="hidden lg:flex items-center gap-3 shrink-0">
-          <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-semibold text-slate-800 border border-purple-300 hover:border-purple-500 hover:bg-purple-50/60 rounded-full transition inline-flex items-center gap-1.5">
-            Login
-            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-700"></i>
+          <a href="{{ route('register') }}" class="px-5 py-2.5 text-[15px] font-bold text-[#005a2b] bg-white border border-[#005a2b] hover:bg-emerald-50 rounded-xl transition inline-flex items-center justify-center">
+            স্কুল রেজিস্ট্রেশন
           </a>
-          <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-sm transition inline-flex items-center gap-1.5">
-            Register Now
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <a href="{{ route('login') }}" class="px-5 py-2.5 text-[15px] font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+            লগইন
+            <i data-lucide="log-in" class="w-4 h-4"></i>
           </a>
         </div>
 
         <!-- Mobile Menu Toggle -->
-        <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+        <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100" aria-label="Toggle Menu">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
       </div>
@@ -97,163 +98,205 @@
 
     <!-- Mobile Drawer -->
     <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
-      <a href="#top" class="block px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full w-fit">Home</a>
-      <a href="#features" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">Features</a>
-      <a href="#packages" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">Pricing</a>
-      <a href="#faq" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">FAQ</a>
-      <a href="#how-it-works" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">About</a>
-      <a href="#contact" class="block py-2 text-sm font-medium text-slate-700 hover:text-purple-600">Contact</a>
-      <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
-        <a href="{{ route('login') }}" class="w-full py-2.5 text-sm font-semibold text-slate-800 border border-purple-300 rounded-full inline-flex items-center justify-center gap-1.5">
-          Login <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      @foreach ($navbarItems as $nav)
+        @if ($nav->is_active_pill)
+          <a href="{{ $nav->url }}" class="block py-2 text-base font-bold text-[#005a2b] border-l-4 border-[#005a2b] pl-3">{{ $nav->label }}</a>
+        @else
+          <a href="{{ $nav->url }}" class="block py-2 text-base font-semibold text-slate-800 hover:text-[#005a2b] pl-3">{{ $nav->label }}</a>
+        @endif
+      @endforeach
+      <div class="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+        <a href="{{ route('register') }}" class="w-full py-2.5 text-sm font-bold text-[#005a2b] bg-white border border-[#005a2b] rounded-xl inline-flex items-center justify-center">
+          স্কুল রেজিস্ট্রেশন
         </a>
-        <a href="{{ route('register') }}" class="w-full py-2.5 text-sm font-semibold text-center text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full inline-flex items-center justify-center gap-1.5">
-          Register Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <a href="{{ route('login') }}" class="w-full py-2.5 text-sm font-bold text-center text-white bg-[#005a2b] rounded-xl inline-flex items-center justify-center gap-2">
+          লগইন <i data-lucide="log-in" class="w-4 h-4"></i>
         </a>
       </div>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section id="top" class="relative overflow-hidden bg-slate-950 text-white">
-    <img src="{{ asset($banner?->banner_image ?: 'assets/images/banner.png') }}" alt="{{ $banner?->title_prefix ?? 'Digital Edu' }} Banner" class="absolute inset-0 w-full h-full object-cover object-center" />
-    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/45 to-transparent"></div>
+  <section id="top" class="relative w-full overflow-hidden bg-[#eaf9ef]">
+    <img src="{{ asset($banner?->banner_image ?: 'assets/images/banner.png') }}" alt="{{ $banner?->title_prefix ?? 'Digital Edu Pay' }} Banner" class="hidden lg:block w-full h-auto" />
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
-      <div class="max-w-2xl space-y-5">
-        @if (!empty($banner?->badge_text))
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-xs text-slate-100 text-xs font-medium">
-            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400"></i>
-            {{ $banner->badge_text }}
-          </div>
-        @endif
-
-        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
-          {{ $banner?->title_prefix ?? 'Digital Edu' }}
-          @if (!empty($banner?->title_highlight))
-            <span class="text-purple-400">{{ $banner->title_highlight }}</span>
+    <div class="lg:absolute lg:inset-0 flex items-center py-8 lg:py-0">
+      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md xl:max-w-[460px] space-y-3 lg:space-y-3.5">
+          @if (!empty($banner?->badge_text))
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#005a2b]/25 text-[#005a2b] text-xs sm:text-sm font-semibold shadow-xs">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#005a2b] shrink-0"></i>
+              <span>{{ $banner->badge_text }}</span>
+            </div>
           @endif
-        </h1>
 
-        @if (!empty($banner?->subtitle))
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-100 leading-snug">
-            {{ $banner->subtitle }}
-          </h2>
-        @endif
+          <h1 class="font-display text-3xl sm:text-4xl lg:text-[36px] xl:text-[42px] font-extrabold tracking-tight leading-[1.15] text-slate-900">
+            {{ $banner?->title_prefix ?? 'Digital Edu' }}
+            @if (!empty($banner?->title_highlight))
+              <span class="text-[#005a2b]">{{ $banner->title_highlight }}</span>
+            @endif
+          </h1>
 
-        @if (!empty($banner?->description))
-          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-            {{ $banner->description }}
-          </p>
-        @endif
+          @if (!empty($banner?->subtitle))
+            <h2 class="font-display text-lg sm:text-xl font-bold text-[#005a2b] leading-snug">
+              {{ $banner->subtitle }}
+            </h2>
+          @endif
 
-        @if (!empty($banner?->highlights))
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1 text-sm text-slate-200">
-            @foreach ($banner->highlights as $hl)
-              <div class="flex items-center gap-2.5">
-                <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 flex items-center justify-center shrink-0">
-                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                </span>
-                <span>{{ $hl }}</span>
-              </div>
-            @endforeach
-          </div>
-        @endif
+          @if (!empty($banner?->description))
+            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed font-medium">
+              {{ $banner->description }}
+            </p>
+          @endif
 
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="{{ $banner?->primary_btn_url ?? '#packages' }}" class="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-md transition inline-flex items-center gap-2">
-            {{ $banner?->primary_btn_text ?? 'Get Started Free' }}
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </a>
-          @if (!empty($banner?->secondary_btn_text))
-            <a href="{{ $banner->secondary_btn_url ?: '#how-it-works' }}" class="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full backdrop-blur-xs transition inline-flex items-center gap-2">
-              <i data-lucide="play-circle" class="w-4 h-4"></i>
-              {{ $banner->secondary_btn_text }}
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="{{ $banner?->primary_btn_url ?? '#packages' }}" class="px-6 py-2.5 sm:py-3 text-sm sm:text-[15px] font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-full shadow-md transition inline-flex items-center gap-2">
+              {{ $banner?->primary_btn_text ?? 'এখনই প্রতিষ্ঠান যুক্ত করুন' }}
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
-          @endif
+            @if (!empty($banner?->secondary_btn_text))
+              <a href="{{ $banner->secondary_btn_url ?: '#how-it-works' }}" class="px-6 py-2.5 sm:py-3 text-sm sm:text-[15px] font-bold text-[#005a2b] bg-white/85 hover:bg-white border border-[#005a2b] rounded-full transition inline-flex items-center gap-2">
+                {{ $banner->secondary_btn_text }}
+                <i data-lucide="play" class="w-4 h-4 fill-[#005a2b]"></i>
+              </a>
+            @endif
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Trust & Payment Methods Strip -->
-  <section class="border-y border-slate-200 bg-slate-50/70 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section class="border-y border-slate-200 bg-slate-50/70 py-0 md:py-8">
+    <div class="max-w-7xl mx-auto px-0 md:px-6 lg:px-8">
       <!-- Supported Gateways -->
-      <div class="py-2">
-        <div class="flex flex-wrap items-center justify-around gap-8 md:gap-6">
-          <img src="{{ asset('assets/images/mfs/images-removebg-preview.png') }}" alt="Bangla QR" class="h-12 w-auto object-contain mix-blend-multiply" />
+      <div class="py-0 md:py-2">
+        <div class="grid grid-cols-3 gap-0 divide-x divide-y divide-slate-200/70 md:divide-x-0 md:divide-y-0 md:flex md:flex-wrap md:items-center md:justify-around md:gap-6">
+          <div class="bg-white p-3 flex items-center justify-center md:bg-transparent md:p-0">
+            <img src="{{ asset('assets/images/mfs/images-removebg-preview.png') }}" alt="Bangla QR" class="h-7 md:h-12 w-auto object-contain mix-blend-multiply" />
+          </div>
           <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
-          <img src="{{ asset('assets/images/mfs/bkash.svg') }}" alt="bKash" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <div class="bg-white p-3 flex items-center justify-center md:bg-transparent md:p-0">
+            <img src="{{ asset('assets/images/mfs/bkash.svg') }}" alt="bKash" class="h-7 md:h-12 w-auto object-contain mix-blend-multiply" />
+          </div>
           <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
-          <img src="{{ asset('assets/images/mfs/nagad-1.svg') }}" alt="Nagad" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <div class="bg-white p-3 flex items-center justify-center md:bg-transparent md:p-0">
+            <img src="{{ asset('assets/images/mfs/nagad-1.svg') }}" alt="Nagad" class="h-7 md:h-12 w-auto object-contain mix-blend-multiply" />
+          </div>
           <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
-          <img src="{{ asset('assets/images/mfs/rocket-color-logo-mobile-banking-icon-free-png.webp') }}" alt="Rocket" class="h-12 w-auto object-contain mix-blend-multiply" />
+          <div class="bg-white p-3 flex items-center justify-center md:bg-transparent md:p-0">
+            <img src="{{ asset('assets/images/mfs/rocket-color-logo-mobile-banking-icon-free-png.webp') }}" alt="Rocket" class="h-7 md:h-12 w-auto object-contain mix-blend-multiply" />
+          </div>
           <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
-          <img src="{{ asset('assets/images/mfs/visa-10.svg') }}" alt="VISA" class="h-9 w-auto object-contain mix-blend-multiply" />
+          <div class="bg-white p-3 flex items-center justify-center md:bg-transparent md:p-0">
+            <img src="{{ asset('assets/images/mfs/visa-10.svg') }}" alt="VISA" class="h-5 md:h-9 w-auto object-contain mix-blend-multiply" />
+          </div>
           <span class="hidden md:block h-8 w-px bg-slate-300/80"></span>
-          <img src="{{ asset('assets/images/mfs/mastercard-modern-design-.svg') }}" alt="Mastercard" class="h-11 w-auto object-contain mix-blend-multiply" />
+          <div class="bg-white p-3 flex items-center justify-center md:bg-transparent md:p-0">
+            <img src="{{ asset('assets/images/mfs/mastercard-modern-design-.svg') }}" alt="Mastercard" class="h-7 md:h-11 w-auto object-contain mix-blend-multiply" />
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- How It Works -->
-  <section id="how-it-works" class="py-16 lg:py-20 bg-white">
+  <section id="how-it-works" class="py-14 lg:py-16 bg-gradient-to-b from-[#f4fbf6] to-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-widest text-purple-600">Simple Onboarding</span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">How Digital Edu Pay Works</h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-2">Get your school's payment &amp; accounts portal live in minutes—no complex software installation required.</p>
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">কীভাবে কাজ করে</h2>
+        <p class="text-slate-700 text-sm sm:text-base mt-2">মাত্র ৫টি সহজ ধাপে আপনার প্রতিষ্ঠানকে ডিজিটাল ফি ম্যানেজমেন্ট নিয়ে আসুন</p>
       </div>
 
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      @php
+        $stepIcons = ['monitor', 'users', 'calendar-days', 'credit-card', 'trending-up'];
+      @endphp
+
+      <div class="flex flex-col lg:flex-row items-stretch justify-between gap-4 lg:gap-2">
         @foreach ($howItWorks as $step)
-          <div class="relative p-6 rounded-2xl border border-slate-200 bg-white hover:border-purple-300 transition">
-            <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-display font-bold flex items-center justify-center mb-4">{{ $step->step_number }}</div>
-            <h3 class="font-display font-bold text-lg text-slate-900">{{ $step->title }}</h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">{{ $step->description }}</p>
+          <div class="relative flex-1 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#007a33]/40 transition p-5 pt-6 flex flex-col justify-between">
+            <span class="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-[#007a33] text-white font-display text-xs font-bold flex items-center justify-center shadow-xs">
+              {{ str_pad($step->step_number, 2, '0', STR_PAD_LEFT) }}
+            </span>
+
+            <div class="flex items-center gap-3 mt-3 mb-3 pl-2">
+              <div class="w-9 h-9 text-[#007a33] flex items-center justify-center shrink-0">
+                <i data-lucide="{{ $step->icon ?? $stepIcons[$loop->index % count($stepIcons)] }}" class="w-8 h-8 stroke-[1.75]"></i>
+              </div>
+              <h3 class="font-display font-bold text-[15px] text-slate-900 leading-snug">{{ $step->title }}</h3>
+            </div>
+
+            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed text-center">{{ $step->description }}</p>
           </div>
+
+          @if (!$loop->last)
+            <div class="hidden lg:flex items-center justify-center shrink-0 text-[#007a33] px-0.5">
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </div>
+          @endif
         @endforeach
       </div>
     </div>
   </section>
 
   <!-- Core Features -->
-  <section id="features" class="py-16 lg:py-20 bg-slate-50 border-y border-slate-200">
+  <section id="features" class="py-14 lg:py-16 bg-gradient-to-b from-white to-[#f4fbf6] border-y border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
-        <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold tracking-wide shadow-xs">
-          Powerful Features
-        </span>
-        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
-          Everything You Need in One Platform
+      <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
+          এক প্ল্যাটফর্মে সম্পূর্ণ ফি ম্যানেজমেন্ট
         </h2>
-        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-          Digital Edu Pay brings modern fintech solutions to educational institutions, making fee collection and accounts management simple, secure and efficient.
+        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+          শিক্ষা প্রতিষ্ঠানের দৈনন্দিন ফি ব্যবস্থাপনার জন্য প্রয়োজনীয় সবকিছু—একই প্ল্যাটফর্মে।
         </p>
       </div>
 
-      @php
-        $featureColors = [
-          'blue' => 'bg-blue-50 text-blue-600',
-          'emerald' => 'bg-emerald-50 text-emerald-600',
-          'orange' => 'bg-orange-50 text-orange-500',
-          'indigo' => 'bg-indigo-50 text-indigo-600',
-          'purple' => 'bg-purple-50 text-purple-600',
-        ];
-      @endphp
-
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
         @foreach ($features as $feature)
-          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-full {{ $featureColors[$feature->color] ?? $featureColors['blue'] }} flex items-center justify-center mx-auto mb-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-[#007a33]/40 transition flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-[#eaf7ee] text-[#007a33] flex items-center justify-center shrink-0 mt-0.5">
               <i data-lucide="{{ $feature->icon }}" class="w-6 h-6"></i>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-900">{{ $feature->title }}</h3>
-            <p class="text-sm text-slate-600 mt-1.5">{{ $feature->description }}</p>
+            <div>
+              <h3 class="font-display font-bold text-[15px] text-slate-900 leading-snug">{{ $feature->title }}</h3>
+              <p class="text-xs sm:text-[13px] text-slate-600 mt-1.5 leading-relaxed">{{ $feature->description }}</p>
+            </div>
           </div>
         @endforeach
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Preview Section -->
+  <section class="py-14 lg:py-16 bg-gradient-to-b from-[#f4fbf6] to-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Info -->
+        <div class="lg:col-span-5 space-y-4">
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b] leading-snug">
+            {{ $dashboardPreview?->title ?: 'এক নজরে আপনার প্রতিষ্ঠানের হিসাব' }}
+          </h2>
+          @if (!empty($dashboardPreview?->description))
+            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+              {{ $dashboardPreview->description }}
+            </p>
+          @endif
+          @if (!empty($dashboardPreview?->highlights))
+            <ul class="space-y-2.5 pt-2 text-sm font-semibold text-slate-800">
+              @foreach ($dashboardPreview->highlights as $hl)
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#007a33] shrink-0"></i>
+                  <span>{{ $hl }}</span>
+                </li>
+              @endforeach
+            </ul>
+          @endif
+        </div>
+
+        <!-- Right Laptop/Dashboard Image -->
+        <div class="lg:col-span-7">
+          <img src="{{ asset($dashboardPreview?->image ?: 'assets/images/take a look.png') }}" alt="{{ $dashboardPreview?->title ?: 'Dashboard Preview' }}" class="w-full h-auto" />
+        </div>
       </div>
     </div>
   </section>
@@ -262,31 +305,31 @@
   <section class="py-14 lg:py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-xl mx-auto mb-10">
-        <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold tracking-wide">
-          Our Impact
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">
+          আমাদের অর্জন
         </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
-          Trusted by Institutions Nationwide
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b] mt-3">
+          দেশজুড়ে শিক্ষা প্রতিষ্ঠানের আস্থা
         </h2>
       </div>
 
       @php
         $statColors = [
-          'indigo' => 'bg-indigo-50 text-indigo-600',
-          'blue' => 'bg-blue-50 text-blue-600',
-          'purple' => 'bg-purple-50 text-purple-600',
-          'emerald' => 'bg-emerald-50 text-emerald-600',
-          'orange' => 'bg-orange-50 text-orange-500',
+          'indigo' => 'bg-emerald-50 text-[#007a33]',
+          'blue' => 'bg-emerald-50 text-[#007a33]',
+          'purple' => 'bg-[#eaf7ee] text-[#005a2b]',
+          'emerald' => 'bg-emerald-50 text-[#007a33]',
+          'orange' => 'bg-emerald-50 text-[#007a33]',
         ];
       @endphp
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
         @foreach ($impactStats as $stat)
-          <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md transition">
+          <div class="bg-[#f8fcf9] p-6 rounded-2xl border border-slate-200/80 text-center hover:shadow-md hover:border-[#007a33]/40 transition">
             <div class="w-12 h-12 rounded-full {{ $statColors[$stat->color] ?? $statColors['indigo'] }} flex items-center justify-center mx-auto mb-3">
               <i data-lucide="{{ $stat->icon }}" class="w-6 h-6"></i>
             </div>
-            <p class="font-display text-2xl sm:text-3xl font-extrabold {{ $stat->color === 'purple' ? 'text-purple-600' : 'text-slate-900' }}">{{ $stat->value }}</p>
+            <p class="font-display text-2xl sm:text-3xl font-extrabold {{ $stat->color === 'purple' ? 'text-[#005a2b]' : 'text-slate-900' }}">{{ $stat->value }}</p>
             <p class="text-sm font-medium text-slate-600 mt-1">{{ $stat->label }}</p>
           </div>
         @endforeach
@@ -294,52 +337,140 @@
     </div>
   </section>
 
-  <!-- Built for Every Educational Institution (Edufy-inspired) -->
-  <section class="py-14 lg:py-16 bg-slate-50 border-y border-slate-200">
+  <!-- Built for Every Educational Institution -->
+  <section class="py-14 lg:py-16 bg-gradient-to-b from-[#f4fbf6] to-white border-y border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
-        <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold tracking-wide">
-          Who It's For
-        </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
-          Built for Every Educational Institution in Bangladesh
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
+          প্রতিষ্ঠানের জন্য তৈরি
         </h2>
-        <p class="text-sm sm:text-base text-slate-600">
-          Whether you manage 100 or 5,000+ students, our cloud-based fee &amp; accounts platform adapts to your institution's workflow.
+        <p class="text-sm sm:text-base text-slate-700">
+          দেশের বিভিন্ন ধরনের শিক্ষা প্রতিষ্ঠানের জন্য উপযোগী ও নমনীয় সমাধান
         </p>
       </div>
 
-      @php
-        $instColors = [
-          'indigo' => 'bg-indigo-50 text-indigo-600',
-          'purple' => 'bg-purple-50 text-purple-600',
-          'blue' => 'bg-blue-50 text-blue-600',
-          'emerald' => 'bg-emerald-50 text-emerald-600',
-          'orange' => 'bg-orange-50 text-orange-500',
-        ];
-      @endphp
-
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         @foreach ($institutionTypes as $inst)
-          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs text-center hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-full {{ $instColors[$inst->color] ?? $instColors['indigo'] }} flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="{{ $inst->icon }}" class="w-6 h-6"></i>
+          <div class="relative rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#007a33]/40 transition group">
+            @if (!empty($inst->image))
+              <img src="{{ asset($inst->image) }}" alt="{{ $inst->title }}" class="w-full h-44 object-cover group-hover:scale-105 transition duration-300" />
+            @else
+              <div class="w-full h-44 bg-gradient-to-br from-[#eaf7ee] to-[#d4f0dd] flex items-center justify-center">
+                <i data-lucide="{{ $inst->icon }}" class="w-16 h-16 text-[#007a33]/25"></i>
+              </div>
+            @endif
+
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent px-4 py-3 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#eaf7ee] text-[#007a33] flex items-center justify-center shrink-0">
+                <i data-lucide="{{ $inst->icon }}" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 truncate">{{ $inst->title }}</h3>
             </div>
-            <h3 class="font-display font-bold text-base text-slate-900">{{ $inst->title }}</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">{{ $inst->description }}</p>
           </div>
         @endforeach
       </div>
     </div>
   </section>
 
-  <!-- Dynamic Pricing & Packages (Edufy-style Student Range Selector) -->
-  <section id="packages" class="py-16 lg:py-20 bg-slate-50 border-y border-slate-200">
+  <!-- Parent Portal Section -->
+  <section id="portals" class="py-14 lg:py-16 bg-gradient-to-r from-[#eaf7ee] via-[#f4fbf6] to-white border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-widest text-purple-600">Transparent SaaS Pricing</span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Choose Your School Package</h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-2">Select your student range inside any plan to see exact monthly billing.</p>
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Image with Soft Edge Masking -->
+        <div class="lg:col-span-5 flex justify-center">
+          <img
+            src="{{ asset('assets/images/parent.png') }}"
+            alt="Parent Portal"
+            class="w-full max-w-md h-auto object-contain"
+            style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%); mask-composite: intersect;"
+          />
+        </div>
+
+        <!-- Content -->
+        <div class="lg:col-span-7 space-y-5">
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
+            অভিভাবকদের জন্য আলাদা পোর্টাল
+          </h2>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-2xl">
+            অভিভাবকরা তাদের লিংক করা সকল সন্তানের ফি, বকেয়া ও পেমেন্ট ইতিহাস দেখতে এবং নিরাপদভাবে অনলাইন পেমেন্ট করতে পারবেন।
+          </p>
+
+          @php
+            $portalItems = [
+              ['icon' => 'users', 'label' => 'একাধিক সন্তানের তথ্য'],
+              ['icon' => 'credit-card', 'label' => 'বকেয়া ফি দেখুন'],
+              ['icon' => 'shield-check', 'label' => 'নিরাপদ পেমেন্ট'],
+              ['icon' => 'qr-code', 'label' => 'পেমেন্ট ইতিহাস ও QR রিসিট'],
+            ];
+          @endphp
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-2">
+            @foreach ($portalItems as $pItem)
+              <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-xs hover:shadow-sm hover:border-[#007a33]/40 transition flex items-center gap-2.5">
+                <i data-lucide="{{ $pItem['icon'] }}" class="w-6 h-6 text-[#007a33] shrink-0"></i>
+                <span class="text-xs font-bold text-slate-800 leading-snug">{{ $pItem['label'] }}</span>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safe Payment & Transparent Accounting Section -->
+  <section class="py-14 bg-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
+          নিরাপদ পেমেন্ট, স্বচ্ছ হিসাব
+        </h2>
+        <p class="text-sm sm:text-base text-slate-700 mt-2">
+          আপনার প্রতিষ্ঠানের অর্থ লেনদেনকে আরও নিরাপদ, স্বচ্ছ ও নিয়ন্ত্রিত করতে আমাদের রয়েছে আধুনিক ব্যবস্থা।
+        </p>
+      </div>
+
+      @php
+        $securityItems = [
+          [
+            'icon' => 'shield-check',
+            'title' => 'প্রতিষ্ঠানভিত্তিক DGePay কনফিগারেশন',
+            'desc' => 'প্রতিটি প্রতিষ্ঠানের জন্য আলাদা পেমেন্ট ক্রেডেনশিয়াল।',
+          ],
+          [
+            'icon' => 'qr-code',
+            'title' => 'ডিজিটাল ও QR রিসিট',
+            'desc' => 'অনলাইন ও ক্যাশ—উভয় পেমেন্টের জন্য QR কোডসহ ডিজিটাল রিসিট।',
+          ],
+          [
+            'icon' => 'layers',
+            'title' => 'রোল-ভিত্তিক ডেটা সুরক্ষা',
+            'desc' => 'প্রতিষ্ঠানভিত্তিক (Multi-Tenant) ডেটা আইসোলেশন ও নিরাপদ সংরক্ষণ।',
+          ],
+        ];
+      @endphp
+
+      <div class="grid md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-slate-200">
+        @foreach ($securityItems as $sItem)
+          <div class="flex items-start gap-4 md:px-8 first:md:pl-0 last:md:pr-0">
+            <div class="w-12 h-12 rounded-full bg-[#eaf7ee] text-[#007a33] flex items-center justify-center shrink-0">
+              <i data-lucide="{{ $sItem['icon'] }}" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">{{ $sItem['title'] }}</h3>
+              <p class="text-xs sm:text-[13px] text-slate-600 mt-1 leading-relaxed">{{ $sItem['desc'] }}</p>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic Pricing & Packages -->
+  <section id="packages" class="py-14 lg:py-16 bg-gradient-to-b from-white to-[#f4fbf6] border-y border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">আপনার প্রতিষ্ঠানের জন্য সঠিক প্যাকেজ বেছে নিন</h2>
+        <p class="text-slate-700 text-sm sm:text-base">স্বচ্ছ মাসিক ও বার্ষিক মূল্য—কোনো লুকানো চার্জ নেই</p>
       </div>
 
       <div id="pricingGrid" class="grid md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
@@ -349,171 +480,113 @@
       <!-- Mandatory VAT & Add-on Notes -->
       <div class="mt-8 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
         <div class="space-y-1">
-          <p class="font-semibold text-slate-800">* {{ (float) ($generalSetting?->vat_percentage ?? 5) }}% VAT will be applicable on all fees and charges</p>
-          <p>* Each Add-on has a charge</p>
+          <p class="font-semibold text-slate-800">* সকল ফি ও চার্জের উপর {{ (float) ($generalSetting?->vat_percentage ?? 5) }}% ভ্যাট প্রযোজ্য</p>
+          <p>* প্রতিটি অ্যাড-অনের জন্য আলাদা চার্জ প্রযোজ্য</p>
         </div>
-        <span class="text-xs font-medium text-purple-700 bg-purple-50 px-3 py-1.5 rounded-lg self-start sm:self-center">
-          Billed Monthly via DigiPay
+        <span class="text-xs font-semibold text-[#005a2b] bg-[#eaf7ee] px-3 py-1.5 rounded-lg self-start sm:self-center">
+          DigiPay-এর মাধ্যমে মাসিক বিলিং
         </span>
       </div>
     </div>
   </section>
 
   <!-- Testimonials -->
-  <section class="py-16 bg-white">
+  <section class="py-14 lg:py-16 bg-gradient-to-b from-[#f4fbf6] to-white border-t border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-        <div>
-          <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold tracking-wide">Trusted Feedback</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">What Schools &amp; Parents Say</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="prevTestimonial" aria-label="Previous" class="w-10 h-10 rounded-full border border-purple-200 bg-white hover:bg-purple-50 text-slate-700 hover:text-purple-600 flex items-center justify-center transition shadow-xs">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-          </button>
-          <button type="button" id="nextTestimonial" aria-label="Next" class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white flex items-center justify-center transition shadow-xs">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-          </button>
-        </div>
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">গ্রাহকের মতামত</span>
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b] mt-3">প্রতিষ্ঠান ও অভিভাবকদের মতামত</h2>
+        <p class="text-sm sm:text-base text-slate-700 mt-2">আমাদের প্ল্যাটফর্ম ব্যবহার করে দেশের বিভিন্ন শিক্ষা প্রতিষ্ঠান ও অভিভাবকদের অভিজ্ঞতা</p>
       </div>
 
-      <div class="overflow-hidden cursor-grab active:cursor-grabbing select-none" id="testimonialCarousel">
-        <div id="testimonialTrack" class="flex gap-6 transition-transform duration-500 ease-out">
+      <div class="relative px-2 sm:px-6">
+        <button type="button" id="prevTestimonial" aria-label="Previous" class="absolute top-1/2 -left-2 sm:-left-4 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-[#007a33]/30 bg-white hover:bg-[#005a2b] text-[#005a2b] hover:text-white hover:border-[#005a2b] flex items-center justify-center transition shadow-md cursor-pointer">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+
+        <div id="testimonialOwl" class="owl-carousel owl-theme">
           @foreach ($testimonials as $item)
-            <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
-              <div class="flex text-amber-400 gap-0.5">
-                @for ($i = 1; $i <= 5; $i++)
-                  <i data-lucide="star" class="w-4 h-4 {{ $i <= $item->rating ? 'fill-current' : 'text-slate-300' }}"></i>
-                @endfor
-              </div>
-              <p class="text-sm text-slate-700 leading-relaxed">"{{ $item->message }}"</p>
-              <div class="flex items-center gap-3 pt-1">
-                @if ($item->photo)
-                  <img src="{{ str_starts_with($item->photo, 'http') ? $item->photo : asset($item->photo) }}" alt="{{ $item->name }}" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200" />
-                @else
-                  <div class="w-11 h-11 rounded-full bg-purple-600 text-white flex items-center justify-center text-sm font-bold border-2 border-purple-200">
-                    {{ strtoupper(substr($item->name, 0, 1)) }}
-                  </div>
-                @endif
-                <div>
-                  <p class="font-semibold text-sm text-slate-900">{{ $item->name }}</p>
-                  <p class="text-xs text-slate-500">{{ $item->designation }}</p>
+            <div class="p-5 rounded-2xl border border-slate-200/80 bg-white shadow-xs flex items-start gap-4 h-full">
+              @if ($item->photo)
+                <img src="{{ str_starts_with($item->photo, 'http') ? $item->photo : asset($item->photo) }}" alt="{{ $item->name }}" class="!w-14 !h-14 rounded-full object-cover border-2 border-[#eaf7ee] shrink-0" />
+              @else
+                <div class="w-14 h-14 rounded-full bg-[#005a2b] text-white flex items-center justify-center text-base font-bold border-2 border-[#eaf7ee] shrink-0">
+                  {{ strtoupper(substr($item->name, 0, 1)) }}
                 </div>
+              @endif
+              <div class="min-w-0">
+                <div class="flex text-amber-400 gap-0.5">
+                  @for ($i = 1; $i <= 5; $i++)
+                    <i data-lucide="star" class="w-3.5 h-3.5 {{ $i <= $item->rating ? 'fill-current' : 'text-slate-300' }}"></i>
+                  @endfor
+                </div>
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed mt-1.5">"{{ $item->message }}"</p>
+                <p class="font-bold text-sm text-slate-900 mt-2.5">{{ $item->name }}</p>
+                <p class="text-xs text-slate-500">{{ $item->designation }}</p>
               </div>
             </div>
           @endforeach
         </div>
+
+        <button type="button" id="nextTestimonial" aria-label="Next" class="absolute top-1/2 -right-2 sm:-right-4 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-[#007a33]/30 bg-white hover:bg-[#005a2b] text-[#005a2b] hover:text-white hover:border-[#005a2b] flex items-center justify-center transition shadow-md cursor-pointer">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
       </div>
     </div>
 
+    <style>
+      #testimonialOwl .owl-dots { margin-top: 20px; text-align: center; }
+      #testimonialOwl .owl-dots .owl-dot span { width: 10px; height: 10px; background: #cbd5e1; transition: all 0.2s; }
+      #testimonialOwl .owl-dots .owl-dot.active span { width: 24px; background: #005a2b; }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
     <script>
-      (function () {
-        const track = document.getElementById('testimonialTrack');
-        const prevBtn = document.getElementById('prevTestimonial');
-        const nextBtn = document.getElementById('nextTestimonial');
-        const carousel = document.getElementById('testimonialCarousel');
-        if (!track || !prevBtn || !nextBtn || track.children.length < 2) return;
-
-        let isAnimating = false;
-
-        function getStepWidth() {
-          return track.children[0].getBoundingClientRect().width + 24;
-        }
-
-        function slideNext() {
-          if (isAnimating) return;
-          isAnimating = true;
-          const step = getStepWidth();
-          track.style.transition = 'transform 450ms ease-out';
-          track.style.transform = `translateX(-${step}px)`;
-          track.addEventListener('transitionend', function handler() {
-            track.removeEventListener('transitionend', handler);
-            track.style.transition = 'none';
-            track.appendChild(track.firstElementChild);
-            track.style.transform = 'translateX(0)';
-            void track.offsetWidth;
-            isAnimating = false;
-          });
-        }
-
-        function slidePrev() {
-          if (isAnimating) return;
-          isAnimating = true;
-          const step = getStepWidth();
-          track.style.transition = 'none';
-          track.prepend(track.lastElementChild);
-          track.style.transform = `translateX(-${step}px)`;
-          void track.offsetWidth;
-          track.style.transition = 'transform 450ms ease-out';
-          track.style.transform = 'translateX(0)';
-          track.addEventListener('transitionend', function handler() {
-            track.removeEventListener('transitionend', handler);
-            isAnimating = false;
-          });
-        }
-
-        nextBtn.addEventListener('click', slideNext);
-        prevBtn.addEventListener('click', slidePrev);
-
-        let autoTimer = setInterval(slideNext, 4000);
-        carousel.addEventListener('mouseenter', () => clearInterval(autoTimer));
-        carousel.addEventListener('mouseleave', () => {
-          clearInterval(autoTimer);
-          autoTimer = setInterval(slideNext, 4000);
-        });
-
-        let startX = 0;
-        let isDragging = false;
-
-        carousel.addEventListener('touchstart', (e) => {
-          startX = e.touches[0].clientX;
-          isDragging = true;
-          clearInterval(autoTimer);
-        }, { passive: true });
-
-        carousel.addEventListener('touchend', (e) => {
-          if (!isDragging) return;
-          const diff = startX - e.changedTouches[0].clientX;
-          if (Math.abs(diff) > 40) {
-            diff > 0 ? slideNext() : slidePrev();
+      $(document).ready(function () {
+        var owl = $('#testimonialOwl').owlCarousel({
+          loop: true,
+          margin: 20,
+          nav: false,
+          dots: true,
+          autoplay: true,
+          autoplayTimeout: 4000,
+          autoplayHoverPause: true,
+          responsive: {
+            0: { items: 1 },
+            768: { items: 2 },
+            1024: { items: 3 }
           }
-          isDragging = false;
         });
-
-        carousel.addEventListener('mousedown', (e) => {
-          startX = e.clientX;
-          isDragging = true;
-          clearInterval(autoTimer);
-        });
-
-        window.addEventListener('mouseup', (e) => {
-          if (!isDragging) return;
-          const diff = startX - e.clientX;
-          if (Math.abs(diff) > 40) {
-            diff > 0 ? slideNext() : slidePrev();
-          }
-          isDragging = false;
-        });
-      })();
+        $('#prevTestimonial').click(function () { owl.trigger('prev.owl.carousel'); });
+        $('#nextTestimonial').click(function () { owl.trigger('next.owl.carousel'); });
+      });
     </script>
   </section>
 
   <!-- FAQ Section -->
-  <section id="faq" class="py-16 bg-slate-50 border-t border-slate-200">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section id="faq" class="py-14 lg:py-16 bg-gradient-to-b from-white to-[#f4fbf6] border-t border-slate-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-10">
-        <span class="text-xs font-bold uppercase tracking-widest text-purple-600">Questions &amp; Answers</span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Frequently Asked Questions</h2>
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">প্রশ্ন ও উত্তর</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#005a2b] mt-3">সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)</h2>
       </div>
+
+      @php
+        $bnDigits = ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯'];
+      @endphp
 
       <div class="space-y-3" id="faqList">
         @foreach ($faqs as $faq)
-          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base text-slate-900">
-              <span>{{ $faq->question }}</span>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:border-[#007a33]/40 transition">
+            <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 cursor-pointer">
+              <span class="flex items-center gap-3">
+                <span class="text-[#005a2b] font-extrabold shrink-0">{{ strtr((string) $loop->iteration, $bnDigits) }}.</span>
+                <span>{{ $faq->question }}</span>
+              </span>
+              <i data-lucide="plus" class="w-5 h-5 text-[#007a33] shrink-0 transition-transform duration-200"></i>
             </button>
-            <div class="faq-body hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+            <div class="faq-body hidden px-5 pb-4 pl-11 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
               {{ $faq->answer }}
             </div>
           </div>
@@ -523,51 +596,51 @@
   </section>
 
     <!-- Contact Us Section -->
-  <section id="contact-us" class="py-16 lg:py-20 bg-white border-t border-slate-200">
+  <section id="contact-us" class="py-14 lg:py-16 bg-white border-t border-slate-200/70">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-10 space-y-2">
-        <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold tracking-wide">
-          Get In Touch
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">
+          যোগাযোগ করুন
         </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Contact Us</h2>
-        <p class="text-sm sm:text-base text-slate-600">Have questions about Digital Edu Pay? Send us a message and our team will respond shortly.</p>
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">আমাদের সাথে যোগাযোগ করুন</h2>
+        <p class="text-sm sm:text-base text-slate-700">Digital Edu Pay সম্পর্কে কোনো প্রশ্ন থাকলে আমাদের বার্তা পাঠান, আমাদের টিম দ্রুত উত্তর দেবে।</p>
       </div>
 
-      <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs">
+      <div class="bg-[#f8fcf9] border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs">
         <div id="contactAlert" class="hidden mb-5 px-4 py-3 rounded-xl text-xs font-medium"></div>
 
         <form id="contactForm" class="space-y-4">
           @csrf
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label for="contactName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label>
-              <input type="text" id="contactName" name="name" required placeholder="Enter your name" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              <label for="contactName" class="block text-xs font-bold text-slate-700 mb-1.5">আপনার নাম</label>
+              <input type="text" id="contactName" name="name" required placeholder="আপনার পুরো নাম লিখুন" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
             <div>
-              <label for="contactEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
-              <input type="email" id="contactEmail" name="email" required placeholder="you@school.edu.bd" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              <label for="contactEmail" class="block text-xs font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা</label>
+              <input type="email" id="contactEmail" name="email" required placeholder="you@school.edu.bd" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label for="contactPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number (11 Digits)</label>
-              <input type="tel" id="contactPhone" name="phone" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              <label for="contactPhone" class="block text-xs font-bold text-slate-700 mb-1.5">মোবাইল নম্বর (১১ ডিজিট)</label>
+              <input type="tel" id="contactPhone" name="phone" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
             <div>
-              <label for="contactSubject" class="block text-xs font-semibold text-slate-700 mb-1.5">Subject</label>
-              <input type="text" id="contactSubject" name="subject" required placeholder="e.g. Package Inquiry" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              <label for="contactSubject" class="block text-xs font-bold text-slate-700 mb-1.5">বিষয়</label>
+              <input type="text" id="contactSubject" name="subject" required placeholder="যেমন: প্যাকেজ সম্পর্কে জানতে চাই" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
           </div>
 
           <div>
-            <label for="contactMessage" class="block text-xs font-semibold text-slate-700 mb-1.5">Message</label>
-            <textarea id="contactMessage" name="message" rows="4" required placeholder="Write your message..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+            <label for="contactMessage" class="block text-xs font-bold text-slate-700 mb-1.5">বার্তা</label>
+            <textarea id="contactMessage" name="message" rows="4" required placeholder="আপনার বার্তা লিখুন..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]"></textarea>
           </div>
 
           <div class="flex justify-end pt-1">
-            <button type="submit" id="contactSubmitBtn" class="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-full shadow-sm transition inline-flex items-center gap-2">
-              <span>Send Message</span>
+            <button type="submit" id="contactSubmitBtn" class="px-7 py-3 text-sm font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-full shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
+              <span>বার্তা পাঠান</span>
               <i data-lucide="send" class="w-4 h-4"></i>
             </button>
           </div>
@@ -630,59 +703,90 @@
     </script>
   </section>
 
-  <!-- Final CTA Banner -->
-  <section class="py-14 bg-slate-900 text-white">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-      <h2 class="font-display text-2xl sm:text-3xl font-bold">Ready to Modernize Your School's Fee Collection?</h2>
-      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">Join institutions simplifying monthly tuition tracking, SMS reminders, and expense ledgers.</p>
-      <div class="flex flex-wrap justify-center gap-3.5 pt-2">
-        <a href="#packages" class="px-6 py-3 text-sm font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl transition">Choose Package</a>
-        <button type="button" onclick="openModal('registerModal')" class="px-6 py-3 text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl transition">Create Parent Account</button>
+  <!-- CTA Banner Section -->
+  <section class="py-14 lg:py-16 bg-gradient-to-r from-[#004420] via-[#005a2b] to-[#007a33] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+          <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-9 h-9 text-emerald-200"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
+              আপনার প্রতিষ্ঠানের ফি ব্যবস্থাপনাকে ডিজিটাল করুন
+            </h2>
+            <p class="text-sm sm:text-base text-emerald-100 mt-2 max-w-2xl">
+              আজই Digital Edu Pay-এ আপনার শিক্ষা প্রতিষ্ঠান যুক্ত করুন এবং উপভোগ করুন সহজ, নিরাপদ ও স্মার্ট ফি ম্যানেজমেন্ট।
+            </p>
+          </div>
+        </div>
+
+        <a href="{{ route('register') }}" class="px-8 py-4 text-base sm:text-lg font-extrabold text-[#005a2b] bg-white hover:bg-emerald-50 rounded-full shadow-lg transition inline-flex items-center gap-2.5 shrink-0">
+          এখনই রেজিস্ট্রেশন করুন
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </a>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer id="contact" class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
-      <div class="space-y-3">
-        <a href="#top" class="inline-block bg-white px-3 py-1.5 rounded-xl">
-          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-9 w-auto object-contain" />
+  <footer id="contact" class="bg-white text-slate-700 pt-14 pb-8 border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
+      <div class="space-y-3 lg:col-span-1">
+        <a href="#top" class="inline-block">
+          <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-14 w-auto object-contain" />
         </a>
-        <p class="text-xs leading-relaxed">Transforming school fee management with secure, efficient, and user-friendly digital payment and accounts solutions.</p>
+        <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">{{ $footerSetting?->description ?: 'স্কুল, কলেজ, মাদ্রাসা ও কোচিং সেন্টারের জন্য সমন্বিত ফি কালেকশন ও বিলিং ম্যানেজমেন্ট প্ল্যাটফর্ম।' }}</p>
       </div>
 
       <div>
-        <h4 class="text-white font-semibold mb-3">Quick Links</h4>
-        <ul class="space-y-2 text-xs">
-          <li><button type="button" onclick="openModal('loginModal', 'parent')" class="hover:text-purple-400">Parent Login</button></li>
-          <li><button type="button" onclick="openModal('registerModal')" class="hover:text-purple-400">Parent Register</button></li>
-          <li><button type="button" onclick="openModal('loginModal', 'school')" class="hover:text-purple-400">School Admin Login</button></li>
-          <li><a href="#packages" class="hover:text-purple-400">View Packages</a></li>
+        <h4 class="text-[#005a2b] font-bold text-base mb-3.5">দ্রুত লিংক</h4>
+        <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-600">
+          @foreach ($footerSetting?->quick_links ?? [] as $qLink)
+            <li><a href="{{ $qLink['url'] ?? '#' }}" class="hover:text-[#005a2b] transition flex items-center gap-1.5"><span class="text-[#007a33]">&bull;</span> {{ $qLink['label'] ?? '' }}</a></li>
+          @endforeach
         </ul>
       </div>
 
       <div>
-        <h4 class="text-white font-semibold mb-3">Platform</h4>
-        <ul class="space-y-2 text-xs">
-          <li><a href="#how-it-works" class="hover:text-purple-400">How It Works</a></li>
-          <li><a href="#features" class="hover:text-purple-400">Core Features</a></li>
-          <li><a href="#portals" class="hover:text-purple-400">Portal Preview</a></li>
-          <li><a href="#faq" class="hover:text-purple-400">FAQ</a></li>
+        <h4 class="text-[#005a2b] font-bold text-base mb-3.5">প্ল্যাটফর্ম</h4>
+        <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-600">
+          @foreach ($footerSetting?->platform_links ?? [] as $pLink)
+            <li><a href="{{ $pLink['url'] ?? '#' }}" class="hover:text-[#005a2b] transition flex items-center gap-1.5"><span class="text-[#007a33]">&bull;</span> {{ $pLink['label'] ?? '' }}</a></li>
+          @endforeach
         </ul>
       </div>
 
       <div>
-        <h4 class="text-white font-semibold mb-3">Contact Us</h4>
-        <ul class="space-y-2 text-xs">
-          <li class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-purple-500"></i> info@digitaledupay.com</li>
-          <li class="flex items-center gap-2"><i data-lucide="phone" class="w-3.5 h-3.5 text-purple-500"></i> +88 09649-00123</li>
-          <li class="flex items-start gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5"></i> Wakil Tower (8th Floor), Ta-131, Gulshan-Badda Link Road, Dhaka-1212.</li>
+        <h4 class="text-[#005a2b] font-bold text-base mb-3.5">যোগাযোগ</h4>
+        <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-600">
+          @if (!empty($footerSetting?->phone))
+            <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-[#007a33] shrink-0"></i> {{ $footerSetting->phone }}</li>
+          @endif
+          @if (!empty($footerSetting?->email))
+            <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-[#007a33] shrink-0"></i> {{ $footerSetting->email }}</li>
+          @endif
+          @if (!empty($footerSetting?->address))
+            <li class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-[#007a33] shrink-0 mt-0.5"></i> {{ $footerSetting->address }}</li>
+          @endif
         </ul>
+      </div>
+
+      <div>
+        <h4 class="text-[#005a2b] font-bold text-base mb-3.5">আমাদের সাথে থাকুন</h4>
+        <div class="flex flex-wrap items-center gap-3">
+          @foreach ($footerSetting?->social_links ?? [] as $sLink)
+            @if (!empty($sLink['status']))
+              <a href="{{ $sLink['url'] ?? '#' }}" target="_blank" aria-label="{{ $sLink['icon'] ?? 'Social' }}" class="w-10 h-10 rounded-full bg-[#007a33] hover:bg-[#005a2b] text-white flex items-center justify-center transition shadow-xs">
+                <i data-lucide="{{ $sLink['icon'] ?? 'globe' }}" class="w-5 h-5"></i>
+              </a>
+            @endif
+          @endforeach
+        </div>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-slate-800/80 text-xs text-center text-slate-500">
-      &copy; 2026 Digital Edu Pay. All rights reserved.
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-200 text-xs text-center text-slate-500">
+      {{ $footerSetting?->copyright_text ?: '© 2026 Digital Edu Pay. সর্বস্বত্ব সংরক্ষিত।' }}
     </div>
   </footer>
 
@@ -702,13 +806,13 @@
       <form id="loginForm" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email or Phone</label>
-          <input type="text" required placeholder="admin@school.edu.bd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="text" required placeholder="admin@school.edu.bd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" required placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="password" required placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
-        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">Sign In</button>
+        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Sign In</button>
       </form>
     </div>
   </div>
@@ -728,7 +832,7 @@
       <form id="registerForm" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Select School</label>
-          <select required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+          <select required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]">
             <option value="">Choose a school...</option>
             <option value="abc">ABC High School</option>
             <option value="model">Dhaka Model College</option>
@@ -737,23 +841,23 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Full Name</label>
-          <input type="text" required placeholder="Enter full name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="text" required placeholder="Enter full name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-            <input type="tel" required placeholder="017XXXXXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <input type="tel" required placeholder="017XXXXXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-            <input type="email" required placeholder="parent@mail.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <input type="email" required placeholder="parent@mail.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" required placeholder="Create password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="password" required placeholder="Create password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
-        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">Create Account</button>
+        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Create Account</button>
       </form>
     </div>
   </div>
@@ -764,7 +868,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display font-bold text-lg text-slate-900">School Onboarding</h3>
-          <p class="text-xs text-purple-700 font-semibold" id="orderSummaryText"></p>
+          <p class="text-xs text-[#005a2b] font-semibold" id="orderSummaryText"></p>
         </div>
         <button type="button" onclick="closeModal('orderModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -773,24 +877,24 @@
       <form id="orderForm" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Institution Name</label>
-          <input type="text" required placeholder="e.g. Ideal School & College" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="text" required placeholder="e.g. Ideal School & College" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
-          <input type="email" required placeholder="principal@school.edu.bd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="email" required placeholder="principal@school.edu.bd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
-          <input type="tel" required placeholder="018XXXXXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input type="tel" required placeholder="018XXXXXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
-        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">Proceed to DigiPay Checkout</button>
+        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Proceed to DigiPay Checkout</button>
       </form>
     </div>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-400 shrink-0"></i>
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toastMsg">Done</span>
   </div>
 
@@ -799,8 +903,14 @@
     lucide.createIcons();
 
     // Mobile menu
+    const mobileMenu = document.getElementById('mobileMenu');
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('mobileMenu').classList.toggle('hidden');
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
     });
 
     // Toast helper
@@ -854,11 +964,11 @@
       const yBtn = document.getElementById('homeTabYearly');
       if (mBtn && yBtn) {
         if (cycle === 'monthly') {
-          mBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-xs transition cursor-pointer';
-          yBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          mBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer';
+          yBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
         } else {
-          yBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-xs transition cursor-pointer';
-          mBtn.className = 'px-5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          yBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer';
+          mBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
         }
       }
       renderPricing();
@@ -876,72 +986,82 @@
         tabs.className = 'flex justify-center mb-8';
         tabs.innerHTML = `
           <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
-            <button type="button" id="homeTabMonthly" onclick="setHomeBillingCycle('monthly')" class="px-5 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-xs transition cursor-pointer">Monthly</button>
-            <button type="button" id="homeTabYearly" onclick="setHomeBillingCycle('yearly')" class="px-5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Yearly</button>
+            <button type="button" id="homeTabMonthly" onclick="setHomeBillingCycle('monthly')" class="px-5 py-2 text-xs font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer">মাসিক</button>
+            <button type="button" id="homeTabYearly" onclick="setHomeBillingCycle('yearly')" class="px-5 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">বার্ষিক</button>
           </div>
         `;
         grid.parentNode.insertBefore(tabs, grid);
       }
+      const planIcons = ['graduation-cap', 'layers', 'crown', 'building-2'];
       const cardsHtml = plans.map((plan, pIdx) => {
         const current = plan.ranges[plan.selectedIdx] || { label: '', price: 0 };
+        const iconName = planIcons[pIdx % planIcons.length];
         return `
-          <div class="flex flex-col bg-white rounded-2xl border ${plan.popular ? 'border-purple-500 ring-2 ring-purple-500/20' : 'border-slate-200'} p-6 shadow-xs relative">
-            ${plan.popular ? '<span class="absolute -top-3 right-5 px-3 py-0.5 bg-purple-600 text-white text-[11px] font-bold uppercase tracking-wider rounded-full">Popular</span>' : ''}
-            <div>
-              <h3 class="font-display font-bold text-lg text-slate-900">${plan.name}</h3>
-              <div class="mt-3 flex items-baseline gap-1">
-                <span class="font-display font-extrabold text-3xl text-slate-900" id="price-${plan.key}">${getHomeRangePrice(current).toLocaleString()} BDT</span>
-                <span class="text-xs font-semibold text-slate-500">/${homeBillingCycle === 'yearly' ? 'YEAR' : 'MONTH'}</span>
+          <div class="flex flex-col ${plan.popular ? 'bg-[#eaf7ee] border-[#007a33] ring-2 ring-[#007a33]/20' : 'bg-white border-slate-200'} rounded-2xl border p-6 shadow-xs relative">
+            ${plan.popular ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#007a33] text-white text-xs font-bold rounded-full shadow-xs whitespace-nowrap">সর্বাধিক জনপ্রিয়</span>' : ''}
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl ${plan.popular ? 'bg-white text-[#007a33]' : 'bg-[#eaf7ee] text-[#007a33]'} flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${iconName}" class="w-5 h-5"></i>
               </div>
-              <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">
-                One Time Charge: ${plan.setup}
-              </p>
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900">${plan.name}</h3>
+                <div class="mt-0.5 flex items-baseline gap-1">
+                  <span class="font-display font-extrabold text-2xl text-slate-900" id="price-${plan.key}">&#2547;${getHomeRangePrice(current).toLocaleString()}</span>
+                  <span class="text-xs font-semibold text-slate-600">/ ${homeBillingCycle === 'yearly' ? 'বছর' : 'মাস'}</span>
+                </div>
+              </div>
             </div>
 
-            <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 flex-1">
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Select Student Range</p>
-              ${plan.ranges.map((r, rIdx) => `
-                <label class="flex items-center justify-between px-3 py-2 rounded-lg border text-xs cursor-pointer transition ${rIdx === plan.selectedIdx ? 'border-purple-500 bg-purple-50/70 text-purple-900 font-semibold' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
-                  <span class="flex items-center gap-2">
-                    <input type="radio" name="range-${plan.key}" ${rIdx === plan.selectedIdx ? 'checked' : ''} onchange="selectRange(${pIdx}, ${rIdx})" class="accent-purple-600" />
-                    ${r.label}
-                  </span>
-                  <span>&#2547;${getHomeRangePrice(r).toLocaleString()}</span>
-                </label>
-              `).join('')}
+            <div class="mt-4 pt-4 border-t ${plan.popular ? 'border-[#007a33]/15' : 'border-slate-100'} space-y-2 flex-1">
+              ${plan.ranges.length > 1 ? `
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">শিক্ষার্থী সংখ্যা নির্বাচন করুন</p>
+                ${plan.ranges.map((r, rIdx) => `
+                  <label class="flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs cursor-pointer transition ${rIdx === plan.selectedIdx ? 'border-[#007a33] bg-white text-[#005a2b] font-semibold' : 'border-slate-200 bg-white/70 hover:bg-white text-slate-700'}">
+                    <span class="flex items-center gap-2">
+                      <input type="radio" name="range-${plan.key}" ${rIdx === plan.selectedIdx ? 'checked' : ''} onchange="selectRange(${pIdx}, ${rIdx})" class="accent-[#007a33]" />
+                      ${r.label}
+                    </span>
+                    <span>&#2547;${getHomeRangePrice(r).toLocaleString()}</span>
+                  </label>
+                `).join('')}
+              ` : ''}
 
-              <ul class="pt-3 space-y-1.5 text-xs text-slate-600">
-                ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-purple-600 font-bold">&#10003;</span> ${f}</li>`).join('')}
+              <ul class="pt-2 space-y-2 text-xs sm:text-[13px] text-slate-700">
+                ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-[#007a33] font-bold">&#10003;</span> ${f}</li>`).join('')}
               </ul>
             </div>
 
-            <button type="button" onclick="openOrderModal(${pIdx})" class="mt-6 w-full py-2.5 text-sm font-semibold rounded-xl transition ${plan.popular ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-slate-900 hover:bg-purple-600 text-white'}">
-              Order Now
-            </button>
+            <a href="{{ url('/school') }}" class="mt-6 w-full py-2.5 text-sm font-bold rounded-full transition bg-[#005a2b] hover:bg-[#004420] text-white inline-flex items-center justify-center gap-2 shadow-xs">
+              প্যাকেজটি নিন <span>&rarr;</span>
+            </a>
           </div>
         `;
       }).join('');
 
       const customCardsHtml = customPlans.map(cp => `
-        <div class="flex flex-col bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 shadow-xs justify-between">
+        <div class="flex flex-col bg-white text-slate-900 rounded-2xl border border-slate-200 p-6 shadow-xs justify-between">
           <div>
-            <span class="text-xs font-semibold text-purple-400 uppercase tracking-wider">Enterprise</span>
-            <h3 class="font-display font-bold text-2xl mt-1">${cp.name}</h3>
-            ${cp.subtitle ? `<p class="text-xs text-slate-400 mt-1">${cp.subtitle}</p>` : ''}
-            <p class="mt-3 inline-block text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-1 rounded-md">
-              One Time Charge: ${cp.setup_charge}
-            </p>
-            <ul class="mt-6 space-y-2.5 text-xs text-slate-300">
-              ${(cp.features || []).map(f => `<li class="flex items-center gap-2"><span class="text-purple-400 font-bold">&#10003;</span> ${f}</li>`).join('')}
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#eaf7ee] text-[#007a33] flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900">${cp.name}</h3>
+                <p class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${cp.subtitle || 'কাস্টম মূল্য'}</p>
+              </div>
+            </div>
+            <ul class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs sm:text-[13px] text-slate-700">
+              ${(cp.features || []).map(f => `<li class="flex items-center gap-2"><span class="text-[#007a33] font-bold">&#10003;</span> ${f}</li>`).join('')}
             </ul>
           </div>
-          <button type="button" onclick="openCustomQuote()" class="mt-6 w-full py-2.5 text-sm font-semibold rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition">
-            Request a Quote
-          </button>
+          <a href="#contact-us" class="mt-6 w-full py-2.5 text-sm font-bold rounded-full bg-[#005a2b] hover:bg-[#004420] text-white transition inline-flex items-center justify-center gap-2 shadow-xs">
+            যোগাযোগ করুন <span>&rarr;</span>
+          </a>
         </div>
       `).join('');
 
       grid.innerHTML = cardsHtml + customCardsHtml;
+      if (window.lucide) lucide.createIcons();
     }
 
     function selectRange(pIdx, rIdx) {

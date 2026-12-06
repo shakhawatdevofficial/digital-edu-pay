@@ -12,30 +12,38 @@ class HowItWorkSeeder extends Seeder
      */
     public function run(): void
     {
+        HowItWork::query()->delete();
+
         $steps = [
             [
                 'step_number' => 1,
-                'title' => 'Pick Your Package',
-                'description' => 'Select a monthly plan based on your student count. Pay securely via DigiPay.',
+                'title' => 'প্রতিষ্ঠান রেজিস্ট্রেশন',
+                'description' => 'আপনার শিক্ষা প্রতিষ্ঠান রেজিস্ট্রেশন করুন ও অ্যাক্টিভ করুন',
                 'sort_order' => 1,
             ],
             [
                 'step_number' => 2,
-                'title' => 'API & Fee Setup',
-                'description' => 'Your dedicated DigiPay & MyBD SMS APIs are linked. Configure classes, sections, and monthly fees.',
+                'title' => 'ক্লাস ও শিক্ষার্থী সেটআপ',
+                'description' => 'ক্লাস, সেকশন ও শিক্ষার্থীদের তথ্য যোগ করুন',
                 'sort_order' => 2,
             ],
             [
                 'step_number' => 3,
-                'title' => 'Share Payment Link',
-                'description' => 'Share your school\'s unique payment link or invite parents to register on the Parent Portal.',
+                'title' => 'মাসিক ফি জেনারেট',
+                'description' => 'ক্লাসের ফি ও গ্রুপ ডিসকাউন্ট অনুযায়ী মাসিক ফি তৈরি করুন',
                 'sort_order' => 3,
             ],
             [
                 'step_number' => 4,
-                'title' => 'Collect & Track',
-                'description' => 'Track Paid/Unpaid status, record offline cash, manage expenses, and export monthly reports.',
+                'title' => 'অনলাইন/ক্যাশ পেমেন্ট গ্রহণ',
+                'description' => 'DGePay (bKash/Nagad/কার্ড) বা ক্যাশে ফি গ্রহণ করুন',
                 'sort_order' => 4,
+            ],
+            [
+                'step_number' => 5,
+                'title' => 'রিপোর্ট ও রিসিট দেখুন',
+                'description' => 'আদায়, বকেয়া ও অন্যান্য রিপোর্ট দেখুন এবং QR রিসিট প্রিন্ট করুন',
+                'sort_order' => 5,
             ],
         ];
 
