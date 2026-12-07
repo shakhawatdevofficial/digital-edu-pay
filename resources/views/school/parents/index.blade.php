@@ -1,6 +1,6 @@
 @extends('school.layouts.app')
 
-@section('title', 'Parents — School Panel')
+@section('title', 'Parents — Institute Panel')
 @section('page_title', 'Parents')
 
 @section('content')
@@ -11,11 +11,18 @@
             <h1 class="text-xl font-semibold text-[#171717]">Parents</h1>
             <p class="text-xs text-[#707070] mt-1">Manage parent accounts for your school.</p>
         </div>
-        <button type="button" onclick="openParentModal()"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Add Parent
-        </button>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            <a href="{{ route('school.parents.export') }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition">
+                <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                Export
+            </a>
+            <button type="button" onclick="openParentModal()"
+                    class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Parent
+            </button>
+        </div>
     </div>
 
     @if(session('success'))

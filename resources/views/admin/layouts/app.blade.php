@@ -92,6 +92,10 @@
               <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('admin.parents.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Parents</span>
             </a>
+            <a href="{{ route('admin.payments.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.payments.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="credit-card" class="w-4 h-4 {{ request()->routeIs('admin.payments.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Payments</span>
+            </a>
             <a href="{{ route('admin.coupons.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.coupons.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="ticket" class="w-4 h-4 {{ request()->routeIs('admin.coupons.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Coupons</span>
@@ -197,6 +201,10 @@
               <i data-lucide="panel-bottom" class="w-4 h-4 {{ request()->routeIs('admin.footer.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Footer</span>
             </a>
+            <a href="{{ route('admin.pages.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.pages.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="file-text" class="w-4 h-4 {{ request()->routeIs('admin.pages.*') ? 'text-[#24b47e]' : '' }}"></i>
+              <span>Pages</span>
+            </a>
             <a href="{{ route('admin.features.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('admin.features.*') ? 'bg-[#3ecf8e]/15 text-[#171717] font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="sparkles" class="w-4 h-4 {{ request()->routeIs('admin.features.*') ? 'text-[#24b47e]' : '' }}"></i>
               <span>Features</span>
@@ -276,13 +284,10 @@
             <div id="adminQuickSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-[#dfdfdf] rounded-lg shadow-lg z-50 max-h-72 overflow-y-auto divide-y divide-[#ededed]"></div>
           </div>
 
-          <!-- Clear Cache Refresh Button -->
-          <form method="POST" action="{{ route('admin.clear-cache') }}" class="inline">
-            @csrf
-            <button type="submit" title="Clear All Cache (Route, View, Config, Event)" class="p-2 rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#707070] hover:text-[#24b47e] transition" aria-label="Clear Cache">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            </button>
-          </form>
+          <!-- Clear Cache Refresh Button (AJAX) -->
+          <button type="button" id="clearCacheBtn" title="Clear All Cache (Route, View, Config, Event)" class="p-2 rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#707070] hover:text-[#24b47e] transition cursor-pointer" aria-label="Clear Cache">
+            <i data-lucide="refresh-cw" id="clearCacheIcon" class="w-4 h-4"></i>
+          </button>
 
           <!-- Notification Panel -->
           <div class="relative">
@@ -504,6 +509,37 @@
     document.addEventListener('click', (e) => {
       if (quickSearchInput && !quickSearchInput.closest('.relative')?.contains(e.target)) {
         quickSearchDropdown?.classList.add('hidden');
+      }
+    });
+
+    // AJAX Clear Cache with Spin Animation
+    const clearCacheBtn = document.getElementById('clearCacheBtn');
+    clearCacheBtn?.addEventListener('click', async () => {
+      const icon = clearCacheBtn.querySelector('svg') || document.getElementById('clearCacheIcon');
+      icon?.classList.add('animate-spin', 'text-[#24b47e]');
+      clearCacheBtn.disabled = true;
+
+      try {
+        const res = await fetch(@json(route('admin.clear-cache')), {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': @json(csrf_token()),
+            'Accept': 'application/json'
+          }
+        });
+        const data = await res.json();
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#005a2b] text-white text-xs font-medium shadow-lg';
+        toast.textContent = data.message || 'All caches cleared!';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setTimeout(() => {
+          icon?.classList.remove('animate-spin', 'text-[#24b47e]');
+          clearCacheBtn.disabled = false;
+        }, 400);
       }
     });
     const userMenuBtn = document.getElementById('userMenuBtn');

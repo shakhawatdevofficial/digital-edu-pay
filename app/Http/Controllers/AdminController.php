@@ -108,6 +108,52 @@ class AdminController extends Controller
     }
 
     /**
+     * Export filtered financial report as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportReports(Request $request)
+    {
+        $query = \App\Models\Payment::with(['user', 'plan'])->where('status', 'paid')->latest('paid_at');
+
+        if ($request->filled('from')) {
+            $query->whereDate('paid_at', '>=', $request->from);
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('paid_at', '<=', $request->to);
+        }
+
+        $payments = $query->get();
+        $filename = 'financial_report_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($payments) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['Invoice', 'Institution / User', 'Plan', 'Method', 'Subtotal', 'VAT', 'Discount', 'Total', 'Paid At']);
+
+            foreach ($payments as $pay) {
+                fputcsv($handle, [
+                    $pay->invoice_number,
+                    $pay->user?->name ?? 'N/A',
+                    $pay->plan?->name ?? 'N/A',
+                    strtoupper($pay->payment_method ?? 'N/A'),
+                    $pay->subtotal,
+                    $pay->vat_amount,
+                    $pay->discount_amount,
+                    $pay->total_amount,
+                    $pay->paid_at ? $pay->paid_at->format('Y-m-d H:i') : '-',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
      * List all students across all institutions with their parents.
      */
     public function students(Request $request)
@@ -205,6 +251,60 @@ class AdminController extends Controller
     }
 
     /**
+     * Export filtered students as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportStudents(Request $request)
+    {
+        $query = \App\Models\Student::with(['school.institution', 'schoolClass', 'studentGroup', 'parents'])->latest();
+
+        if ($request->filled('institution_id')) {
+            $query->where('institution_id', $request->institution_id);
+        }
+        if ($request->filled('school_class_id')) {
+            $query->where('school_class_id', $request->school_class_id);
+        }
+        if ($request->filled('student_group_id')) {
+            if ($request->student_group_id === 'regular') {
+                $query->whereNull('student_group_id');
+            } else {
+                $query->where('student_group_id', $request->student_group_id);
+            }
+        }
+
+        $students = $query->get();
+        $filename = 'students_export_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($students) {
+            $handle = fopen('php://output', 'w');
+            // UTF-8 BOM for Excel Bangla support
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['ID', 'Student Name', 'Roll Number', 'Institution', 'Class', 'Section', 'Student Group', 'Parents']);
+
+            foreach ($students as $st) {
+                $parentsText = $st->parents->map(fn ($p) => $p->name . ' (' . ($p->phone ?? $p->email) . ')')->implode(' | ');
+                fputcsv($handle, [
+                    $st->id,
+                    $st->name,
+                    $st->roll_number,
+                    $st->school?->institution?->name ?? ($st->school?->name ?? 'N/A'),
+                    $st->schoolClass?->name ?? '-',
+                    $st->schoolClass?->section ?? '-',
+                    $st->studentGroup?->name ?? 'Regular',
+                    $parentsText ?: 'None',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
      * List all parents with their connected students.
      */
     public function parents(Request $request)
@@ -221,9 +321,45 @@ class AdminController extends Controller
         }
 
         $parents = $query->paginate(20)->withQueryString();
-        $students = \App\Models\Student::orderBy('name')->get();
+        $institutions = \App\Models\Institution::orderBy('name')->get();
 
-        return view('admin.parents.index', compact('parents', 'students'));
+        return view('admin.parents.index', compact('parents', 'institutions'));
+    }
+
+    public function ajaxClasses(Request $request)
+    {
+        $query = \App\Models\SchoolClass::orderBy('name');
+        if ($request->filled('institution_id')) {
+            $query->where('institution_id', $request->institution_id);
+        }
+
+        return response()->json($query->get(['id', 'name', 'section']));
+    }
+
+    public function ajaxStudents(Request $request)
+    {
+        $query = \App\Models\Student::query()->orderBy('name');
+
+        if ($request->filled('institution_id')) {
+            $query->where('institution_id', $request->institution_id);
+        }
+        if ($request->filled('school_class_id')) {
+            $query->where('school_class_id', $request->school_class_id);
+        }
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('roll_number', 'like', "%{$q}%");
+            });
+        }
+
+        $results = $query->take(30)->get()->map(fn ($s) => [
+            'id' => $s->id,
+            'text' => "{$s->name} (Roll: {$s->roll_number})",
+        ]);
+
+        return response()->json(['results' => $results]);
     }
 
     public function storeParent(Request $request)
@@ -250,7 +386,12 @@ class AdminController extends Controller
             $parent->students()->sync($validated['student_ids']);
         }
 
-        return back()->with('success', 'Parent added successfully.');
+        $connectedStudents = $parent->students()->with(['school.institution', 'schoolClass'])->get();
+        \Illuminate\Support\Facades\Mail::to($parent->email)->queue(
+            new \App\Mail\ParentWelcomeMail($parent, $validated['password'], $connectedStudents)
+        );
+
+        return back()->with('success', 'Parent added successfully and credentials queued for email.');
     }
 
     public function updateParent(Request $request, \App\Models\User $parent)
@@ -291,11 +432,101 @@ class AdminController extends Controller
     }
 
     /**
+     * Export filtered parents as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportParents(Request $request)
+    {
+        $query = \App\Models\User::where('role', 'parent')->with('students')->latest();
+
+        if ($request->filled('institution_id')) {
+            $instId = $request->institution_id;
+            $query->whereHas('students', function ($q) use ($instId) {
+                $q->where('institution_id', $instId);
+            });
+        }
+
+        $parents = $query->get();
+        $filename = 'parents_export_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($parents) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['ID', 'Parent Name', 'Email', 'Phone', 'Connected Students']);
+
+            foreach ($parents as $p) {
+                $studentsText = $p->students->map(fn ($s) => $s->name . ' (Roll: ' . $s->roll_number . ')')->implode(' | ');
+                fputcsv($handle, [
+                    $p->id,
+                    $p->name,
+                    $p->email,
+                    $p->phone ?? 'N/A',
+                    $studentsText ?: 'None',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return back()->with('success', 'Parents exported.');
+    }
+
+    /**
+     * Export all institutions as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportInstitutions()
+    {
+        $institutions = \App\Models\Institution::with(['category', 'plan', 'user'])->latest()->get();
+        $filename = 'institutions_export_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($institutions) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['ID', 'Institution Name', 'Category', 'EIIN', 'Phone', 'Email', 'Address', 'Plan', 'Student Range', 'Monthly Price', 'Payment Status', 'Status']);
+
+            foreach ($institutions as $inst) {
+                fputcsv($handle, [
+                    $inst->id,
+                    $inst->name,
+                    $inst->category?->name ?? 'N/A',
+                    $inst->eiin ?? '-',
+                    $inst->phone ?? '-',
+                    $inst->email ?? '-',
+                    $inst->address ?? '-',
+                    $inst->plan?->name ?? 'N/A',
+                    $inst->student_range ?? '-',
+                    $inst->monthly_price ?? 0,
+                    ucfirst($inst->payment_status ?? 'pending'),
+                    $inst->status ? 'Active' : 'Inactive',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
      * Clear all application caches (cache, config, route, view, event).
      */
-    public function clearCache()
+    public function clearCache(Request $request)
     {
         \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'All application caches cleared successfully.',
+            ]);
+        }
 
         return back()->with('success', 'All application caches (cache, config, route, view, event) cleared successfully.');
     }
@@ -1581,7 +1812,7 @@ class AdminController extends Controller
                 'is_active' => true,
             ]);
 
-            Institution::create([
+            $institution = Institution::create([
                 'user_id' => $user->id,
                 'institution_category_id' => $validated['institution_category_id'],
                 'name' => $validated['name'],
@@ -1593,9 +1824,13 @@ class AdminController extends Controller
                 'address' => $validated['address'],
                 'status' => $request->boolean('status'),
             ]);
+
+            \Illuminate\Support\Facades\Mail::to($user->email)->queue(
+                new \App\Mail\InstitutionWelcomeMail($institution->load('category'), $user, $validated['password'])
+            );
         });
 
-        return back()->with('success', 'Institution created successfully.');
+        return back()->with('success', 'Institution created successfully and login credentials queued for email.');
     }
 
     /**
@@ -1839,14 +2074,100 @@ class AdminController extends Controller
     /**
      * Display all school subscriptions.
      */
+    public function payments(Request $request)
+    {
+        $query = \App\Models\Payment::with(['user', 'plan'])->latest();
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('invoice_number', 'like', "%{$s}%")
+                  ->orWhere('transaction_id', 'like', "%{$s}%")
+                  ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$s}%")->orWhere('email', 'like', "%{$s}%"));
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $payments = $query->paginate(15)->withQueryString();
+
+        return view('admin.payments.index', compact('payments'));
+    }
+
+    public function paymentInvoice(\App\Models\Payment $payment)
+    {
+        $payment->load(['user.institution', 'plan', 'subscription']);
+
+        return view('admin.payments.invoice', compact('payment'));
+    }
+
+    /**
+     * Display all school subscriptions.
+     */
     public function subscriptions()
     {
         $subscriptions = Subscription::with(['user', 'plan'])
             ->latest()
             ->paginate(10);
         $plans = Plan::orderBy('sort_order')->orderBy('id')->get();
+        $schools = \App\Models\User::where('role', 'school')->orderBy('name')->get();
 
-        return view('admin.subscriptions.index', compact('subscriptions', 'plans'));
+        return view('admin.subscriptions.index', compact('subscriptions', 'plans', 'schools'));
+    }
+
+    /**
+     * Store a custom school subscription created by admin.
+     */
+    public function storeSubscription(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'exists:users,id'],
+            'plan_id' => ['required', 'exists:plans,id'],
+            'student_range' => ['required', 'string', 'max:100'],
+            'billing_cycle' => ['required', 'in:monthly,yearly'],
+            'monthly_fee' => ['required', 'numeric', 'min:0'],
+            'setup_charge' => ['nullable', 'numeric', 'min:0'],
+            'status' => ['required', 'in:active,expired,cancelled'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
+            'paid_amount' => ['required', 'numeric', 'min:0'],
+            'payment_method' => ['required', 'string', 'max:50'],
+        ]);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($validated) {
+            $sub = Subscription::create([
+                'user_id' => $validated['user_id'],
+                'plan_id' => $validated['plan_id'],
+                'student_range' => $validated['student_range'],
+                'billing_cycle' => $validated['billing_cycle'],
+                'monthly_fee' => $validated['monthly_fee'],
+                'setup_charge' => $validated['setup_charge'] ?? 0,
+                'status' => $validated['status'],
+                'starts_at' => $validated['starts_at'],
+                'ends_at' => $validated['ends_at'],
+            ]);
+
+            \App\Models\Payment::create([
+                'invoice_number' => 'INV-' . strtoupper(substr(uniqid(), -8)),
+                'user_id' => $validated['user_id'],
+                'plan_id' => $validated['plan_id'],
+                'subscription_id' => $sub->id,
+                'transaction_id' => 'MANUAL-' . strtoupper(substr(uniqid(), -6)),
+                'student_range' => $validated['student_range'],
+                'billing_cycle' => $validated['billing_cycle'],
+                'subtotal' => $validated['paid_amount'],
+                'vat_amount' => 0,
+                'discount_amount' => 0,
+                'total_amount' => $validated['paid_amount'],
+                'payment_method' => $validated['payment_method'],
+                'status' => 'paid',
+                'paid_at' => now(),
+            ]);
+        });
+
+        return back()->with('success', 'Custom subscription and payment invoice created successfully.');
     }
 
     /**
@@ -1911,7 +2232,7 @@ class AdminController extends Controller
             'sid' => 'required|string|max:100',
         ]);
 
-        SmsSetting::updateOrCreate(
+        $smsSetting = SmsSetting::updateOrCreate(
             ['user_id' => $validated['user_id']],
             [
                 'base_url' => $validated['base_url'],
@@ -1921,7 +2242,14 @@ class AdminController extends Controller
             ]
         );
 
-        return back()->with('success', 'School SMS configuration saved successfully.');
+        $smsSetting->load('user');
+        if (!empty($smsSetting->user?->email)) {
+            \Illuminate\Support\Facades\Mail::to($smsSetting->user->email)->queue(
+                new \App\Mail\SmsConfigActivatedMail($smsSetting)
+            );
+        }
+
+        return back()->with('success', 'School SMS configuration saved successfully and email queued.');
     }
 
     /**
@@ -1944,7 +2272,14 @@ class AdminController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return back()->with('success', 'School SMS configuration updated successfully.');
+        $smsSetting->load('user');
+        if (!empty($smsSetting->user?->email)) {
+            \Illuminate\Support\Facades\Mail::to($smsSetting->user->email)->queue(
+                new \App\Mail\SmsConfigActivatedMail($smsSetting)
+            );
+        }
+
+        return back()->with('success', 'School SMS configuration updated successfully and email queued.');
     }
 
     /**
@@ -2000,7 +2335,7 @@ class AdminController extends Controller
             'client_api_key' => 'required|string|max:255',
         ]);
 
-        DgePaySetting::updateOrCreate(
+        $dgePaySetting = DgePaySetting::updateOrCreate(
             ['user_id' => $validated['user_id']],
             [
                 'base_url' => $validated['base_url'],
@@ -2010,7 +2345,14 @@ class AdminController extends Controller
             ]
         );
 
-        return back()->with('success', 'Institute DGEPay configuration saved successfully.');
+        $dgePaySetting->load('user');
+        if (!empty($dgePaySetting->user?->email)) {
+            \Illuminate\Support\Facades\Mail::to($dgePaySetting->user->email)->queue(
+                new \App\Mail\DgePayConfigActivatedMail($dgePaySetting)
+            );
+        }
+
+        return back()->with('success', 'Institute DGEPay configuration saved successfully and email queued.');
     }
 
     /**
@@ -2028,7 +2370,14 @@ class AdminController extends Controller
 
         $dgePaySetting->update($validated);
 
-        return back()->with('success', 'Institute DGEPay configuration updated successfully.');
+        $dgePaySetting->load('user');
+        if (!empty($dgePaySetting->user?->email)) {
+            \Illuminate\Support\Facades\Mail::to($dgePaySetting->user->email)->queue(
+                new \App\Mail\DgePayConfigActivatedMail($dgePaySetting)
+            );
+        }
+
+        return back()->with('success', 'Institute DGEPay configuration updated successfully and email queued.');
     }
 
     /**

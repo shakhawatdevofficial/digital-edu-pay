@@ -1,6 +1,6 @@
 @extends('school.layouts.app')
 
-@section('title', 'Reports — School Panel')
+@section('title', 'Reports — Institute Panel')
 @section('page_title', 'Reports')
 
 @section('content')
@@ -10,10 +10,11 @@
             <h1 class="text-xl font-semibold text-[#171717]">Fee &amp; Collection Reports</h1>
             <p class="text-xs text-[#707070] mt-1">Detailed monthly, yearly, and class-wise fee collection reports.</p>
         </div>
-        <button type="button" onclick="window.print()"
-                class="print:hidden px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer self-start">
-            Print Report
-        </button>
+        <a href="{{ route('school.reports.export', request()->query()) }}"
+           class="print:hidden px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition inline-flex items-center gap-1.5 self-start">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Export Excel
+        </a>
     </div>
 
     <!-- Filter Bar -->

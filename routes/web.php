@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ParentController;
 use App\Http\Controllers\PublicPaymentController;
 use App\Http\Controllers\SchoolController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('homepage');
+Route::get('/page/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::post('/contact', [HomeController::class, 'storeContact'])->name('contact.store');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -31,12 +33,17 @@ Route::post('/register', [SchoolRegisterController::class, 'register'])->name('r
 Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports.index');
+    Route::get('/reports/export', [AdminController::class, 'exportReports'])->name('reports.export');
     Route::get('/students', [AdminController::class, 'students'])->name('students.index');
+    Route::get('/students/export', [AdminController::class, 'exportStudents'])->name('students.export');
     Route::post('/students', [AdminController::class, 'storeStudent'])->name('students.store');
     Route::put('/students/{student}', [AdminController::class, 'updateStudent'])->name('students.update');
     Route::delete('/students/{student}', [AdminController::class, 'destroyStudent'])->name('students.destroy');
 
     Route::get('/parents', [AdminController::class, 'parents'])->name('parents.index');
+    Route::get('/parents/export', [AdminController::class, 'exportParents'])->name('parents.export');
+    Route::get('/ajax/classes', [AdminController::class, 'ajaxClasses'])->name('ajax.classes');
+    Route::get('/ajax/students', [AdminController::class, 'ajaxStudents'])->name('ajax.students');
     Route::post('/parents', [AdminController::class, 'storeParent'])->name('parents.store');
     Route::put('/parents/{parent}', [AdminController::class, 'updateParent'])->name('parents.update');
     Route::delete('/parents/{parent}', [AdminController::class, 'destroyParent'])->name('parents.destroy');
@@ -102,6 +109,14 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/footer', [AdminController::class, 'footer'])->name('footer.index');
     Route::post('/footer', [AdminController::class, 'updateFooter'])->name('footer.update');
 
+    Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
+    Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
+    Route::post('/pages', [PageController::class, 'store'])->name('pages.store');
+    Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+    Route::put('/pages/{page}', [PageController::class, 'update'])->name('pages.update');
+    Route::patch('/pages/{page}/toggle', [PageController::class, 'toggleStatus'])->name('pages.toggle');
+    Route::delete('/pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
+
     Route::get('/navbar', [AdminController::class, 'navbar'])->name('navbar.index');
     Route::post('/navbar', [AdminController::class, 'storeNavbarItem'])->name('navbar.store');
     Route::put('/navbar/{navbarItem}', [AdminController::class, 'updateNavbarItem'])->name('navbar.update');
@@ -112,6 +127,7 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
 
     Route::get('/contacts', [AdminController::class, 'contacts'])->name('contacts.index');
     Route::get('/tickets', [SupportTicketController::class, 'adminIndex'])->name('tickets.index');
+    Route::get('/tickets/{ticket}', [SupportTicketController::class, 'adminShow'])->name('tickets.show');
     Route::post('/tickets/{ticket}/reply', [SupportTicketController::class, 'adminReply'])->name('tickets.reply');
     Route::post('/tickets/{ticket}/close', [SupportTicketController::class, 'adminClose'])->name('tickets.close');
     Route::patch('/contacts/{contact}/read', [AdminController::class, 'markContactRead'])->name('contacts.read');
@@ -124,6 +140,7 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::delete('/institution-categories/{institutionCategory}', [AdminController::class, 'destroyInstitutionCategory'])->name('institution-categories.destroy');
 
     Route::get('/institutions', [AdminController::class, 'institutions'])->name('institutions.index');
+    Route::get('/institutions/export', [AdminController::class, 'exportInstitutions'])->name('institutions.export');
     Route::post('/institutions', [AdminController::class, 'storeInstitution'])->name('institutions.store');
     Route::put('/institutions/{institution}', [AdminController::class, 'updateInstitution'])->name('institutions.update');
     Route::patch('/institutions/{institution}/toggle', [AdminController::class, 'toggleInstitutionStatus'])->name('institutions.toggle');
@@ -135,6 +152,8 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::delete('/notifications/delete-all', [AdminController::class, 'deleteAllNotifications'])->name('notifications.delete-all');
     Route::delete('/notifications/{notification}', [AdminController::class, 'destroyNotification'])->name('notifications.destroy');
 
+    Route::get('/payments', [AdminController::class, 'payments'])->name('payments.index');
+    Route::get('/payments/{payment}/invoice', [AdminController::class, 'paymentInvoice'])->name('payments.invoice');
     Route::get('/coupons', [AdminController::class, 'coupons'])->name('coupons.index');
     Route::post('/coupons', [AdminController::class, 'storeCoupon'])->name('coupons.store');
     Route::put('/coupons/{coupon}', [AdminController::class, 'updateCoupon'])->name('coupons.update');
@@ -142,6 +161,7 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::delete('/coupons/{coupon}', [AdminController::class, 'destroyCoupon'])->name('coupons.destroy');
 
     Route::get('/subscriptions', [AdminController::class, 'subscriptions'])->name('subscriptions.index');
+    Route::post('/subscriptions', [AdminController::class, 'storeSubscription'])->name('subscriptions.store');
     Route::put('/subscriptions/{subscription}', [AdminController::class, 'updateSubscription'])->name('subscriptions.update');
     Route::delete('/subscriptions/{subscription}', [AdminController::class, 'destroySubscription'])->name('subscriptions.destroy');
 
@@ -163,8 +183,16 @@ Route::post('/pay/{slug}/initiate', [PublicPaymentController::class, 'initiate']
 Route::match(['get', 'post'], '/pay/{slug}/callback', [PublicPaymentController::class, 'callback'])->name('public.pay.callback');
 
 Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->group(function () {
+    Route::get('/fee-payments', [SchoolController::class, 'feePayments'])->name('fee-payments.index');
+    Route::get('/fee-payments/export', [SchoolController::class, 'exportFeePayments'])->name('fee-payments.export');
+    Route::get('/fee-payments/{fee}/invoice', [SchoolController::class, 'feePaymentInvoice'])->name('fee-payments.invoice');
+    Route::get('/reports/export', [SchoolController::class, 'exportReports'])->name('reports.export');
+    Route::get('/parents/export', [SchoolController::class, 'exportParents'])->name('parents.export');
+    Route::get('/students/export', [SchoolController::class, 'exportStudents'])->name('students.export');
     Route::get('/tickets', [SupportTicketController::class, 'schoolIndex'])->name('tickets.index');
     Route::post('/tickets', [SupportTicketController::class, 'schoolStore'])->name('tickets.store');
+    Route::get('/tickets/{ticket}', [SupportTicketController::class, 'schoolShow'])->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [SupportTicketController::class, 'schoolReply'])->name('tickets.reply');
     Route::get('/', [SchoolController::class, 'dashboard'])->name('dashboard');
     Route::get('/reports', [SchoolController::class, 'reports'])->name('reports.index');
     Route::get('/my-institution', [SchoolController::class, 'myInstitution'])->name('institution');
@@ -227,6 +255,8 @@ Route::middleware(['auth', 'role:school'])->prefix('school')->name('school.')->g
 Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->group(function () {
     Route::get('/tickets', [SupportTicketController::class, 'parentIndex'])->name('tickets.index');
     Route::post('/tickets', [SupportTicketController::class, 'parentStore'])->name('tickets.store');
+    Route::get('/tickets/{ticket}', [SupportTicketController::class, 'parentShow'])->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [SupportTicketController::class, 'parentReply'])->name('tickets.reply');
     Route::get('/', [ParentController::class, 'dashboard'])->name('dashboard');
     Route::get('/my-children', [ParentController::class, 'myChildren'])->name('children.index');
     Route::get('/fees', [ParentController::class, 'fees'])->name('fees.index');

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMS Service Activated</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4fbf6;font-family:'Segoe UI',Arial,sans-serif;color:#171717;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border:1px solid #d9ece0;border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#005a2b;padding:24px 28px;text-align:center;">
+              <div style="display:inline-block;background-color:#ffffff;padding:8px 16px;border-radius:10px;margin-bottom:10px;">
+                <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" style="height:40px;width:auto;display:block;" />
+              </div>
+              <h1 style="margin:0;color:#ffffff;font-size:18px;font-weight:700;">SMS Configuration Done &amp; Active</h1>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 12px;font-size:15px;color:#0f172a;">
+                হ্যালো <strong>{{ $smsSetting->user?->name ?? 'অ্যাডমিন' }}</strong>,
+              </p>
+              <p style="margin:0 0 20px;font-size:14px;color:#475569;line-height:1.65;">
+                আপনার প্রতিষ্ঠানের <strong>SMS সার্ভিস কনফিগারেশন</strong> সম্পন্ন হয়েছে এবং এখন সক্রিয় (Active) আছে। আপনি এখন থেকেই স্কুল প্যানেল থেকে SMS সার্ভিসটি ব্যবহার করতে পারবেন।
+              </p>
+
+              <div style="background-color:#f8fcf9;border:1px solid #d9ece0;border-radius:10px;padding:16px;margin-bottom:24px;">
+                <p style="margin:0 0 10px;font-size:12px;color:#005a2b;font-weight:700;text-transform:uppercase;">SMS Configuration Credentials</p>
+                <table width="100%" cellpadding="4" cellspacing="0" style="font-size:13px;color:#1e293b;">
+                  <tr>
+                    <td width="140" style="color:#64748b;font-weight:600;">Base URL:</td>
+                    <td>{{ $smsSetting->base_url }}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">API Token:</td>
+                    <td><code style="background:#eaf7ee;color:#005a2b;padding:2px 8px;border-radius:4px;font-weight:700;">{{ $smsSetting->api_token }}</code></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">SID / Masking:</td>
+                    <td><strong>{{ $smsSetting->sid }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">Status:</td>
+                    <td><strong style="color:#007a33;">{{ $smsSetting->is_active ? 'Active' : 'Inactive' }}</strong></td>
+                  </tr>
+                </table>
+              </div>
+
+              <div style="text-align:center;">
+                <a href="{{ url('/school/settings/sms') }}" style="display:inline-block;background-color:#005a2b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 28px;border-radius:999px;">
+                  SMS সেটিংস দেখুন
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;color:#64748b;">
+              &copy; {{ date('Y') }} {{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}. সর্বস্বত্ব সংরক্ষিত।
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

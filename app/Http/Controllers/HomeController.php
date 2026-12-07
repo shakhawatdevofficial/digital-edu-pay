@@ -21,6 +21,7 @@ class HomeController extends Controller
 {
     public function index()
     {
+
         $plans = Plan::orderBy('sort_order')->orderBy('id')->get();
         $testimonials = Testimonial::latest()->get();
         $faqs = Faq::orderBy('sort_order')->orderBy('id')->get();

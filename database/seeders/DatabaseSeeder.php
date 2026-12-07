@@ -30,6 +30,13 @@ class DatabaseSeeder extends Seeder
             NavbarItemSeeder::class,
             BannerSettingSeeder::class,
             DgePaySettingSeeder::class,
+            FooterSettingSeeder::class,
+
+            // --- Demo Data ---
+            InstitutionSeeder::class,
+            InstituteAcademicSeeder::class,
+            InstituteParentSeeder::class,
+            InstituteStudentSeeder::class,
         ]);
     }
 }

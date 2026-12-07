@@ -102,6 +102,17 @@ class SchoolController extends Controller
 
         $totalInvoices = (clone $baseQuery)->count();
         $totalCollected = (clone $baseQuery)->where('status', 'paid')->sum('total_amount');
+        $totalCash = (clone $baseQuery)
+            ->where('status', 'paid')
+            ->where('payment_method', 'like', '%Cash%')
+            ->sum('total_amount');
+        $totalOnline = (clone $baseQuery)
+            ->where('status', 'paid')
+            ->where(function ($q) {
+                $q->whereNull('payment_method')
+                    ->orWhere('payment_method', 'not like', '%Cash%');
+            })
+            ->sum('total_amount');
         $totalDue = (clone $baseQuery)->where('status', 'unpaid')->sum('total_amount');
         $totalDiscount = (clone $baseQuery)->sum('discount_amount');
 
@@ -359,7 +370,12 @@ class SchoolController extends Controller
         $parent->photo = $photoPath;
         $parent->save();
 
-        return back()->with('success', 'Parent added successfully.');
+        $connectedStudents = $parent->students()->with(['school.institution', 'schoolClass'])->get();
+        \Illuminate\Support\Facades\Mail::to($parent->email)->queue(
+            new \App\Mail\ParentWelcomeMail($parent, $validated['password'], $connectedStudents)
+        );
+
+        return back()->with('success', 'Parent added successfully and credentials queued for email.');
     }
 
     /**
@@ -505,6 +521,10 @@ class SchoolController extends Controller
                 $newParent->save();
 
                 $student->parents()->sync([$newParent->id]);
+                $student->load(['school.institution', 'schoolClass', 'studentGroup']);
+                \Illuminate\Support\Facades\Mail::to($newParent->email)->queue(
+                    new \App\Mail\StudentConnectedMail($newParent, $student, $validated['new_parent_password'])
+                );
             } elseif (! empty($validated['parent_ids'])) {
                 $validParentIds = User::where('role', 'parent')
                     ->where('school_id', auth()->id())
@@ -512,6 +532,14 @@ class SchoolController extends Controller
                     ->pluck('id')
                     ->all();
                 $student->parents()->sync($validParentIds);
+                $student->load(['school.institution', 'schoolClass', 'studentGroup']);
+                foreach (User::whereIn('id', $validParentIds)->get() as $existingParent) {
+                    if (!empty($existingParent->email)) {
+                        \Illuminate\Support\Facades\Mail::to($existingParent->email)->queue(
+                            new \App\Mail\StudentConnectedMail($existingParent, $student)
+                        );
+                    }
+                }
             }
         });
 
@@ -832,28 +860,43 @@ class SchoolController extends Controller
         }
 
         $validated = $request->validate([
-            'parent_ids' => 'required|array|min:1',
+            'recipient_mode' => 'nullable|in:parents,custom,csv',
+            'parent_ids' => 'required_if:recipient_mode,parents|array|min:1',
             'parent_ids.*' => 'integer|exists:users,id',
+            'custom_numbers' => 'required_if:recipient_mode,custom|nullable|string',
+            'csv_numbers' => 'required_if:recipient_mode,csv|nullable|string',
             'message' => 'required|string|max:1000',
         ]);
 
-        $phones = User::where('role', 'parent')
-            ->where('school_id', auth()->id())
-            ->whereIn('id', $validated['parent_ids'])
-            ->whereNotNull('phone')
-            ->pluck('phone')
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
+        $mode = $validated['recipient_mode'] ?? 'parents';
+
+        if ($mode === 'parents') {
+            $phones = User::where('role', 'parent')
+                ->where('school_id', auth()->id())
+                ->whereIn('id', $validated['parent_ids'] ?? [])
+                ->whereNotNull('phone')
+                ->pluck('phone')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+        } else {
+            $raw = $mode === 'csv' ? ($validated['csv_numbers'] ?? '') : ($validated['custom_numbers'] ?? '');
+            $phones = collect(preg_split('/[\r\n,;\s]+/', $raw, -1, PREG_SPLIT_NO_EMPTY))
+                ->map(fn ($p) => trim($p))
+                ->filter(fn ($p) => preg_match('/^[0-9+\-]{6,20}$/', $p))
+                ->unique()
+                ->values()
+                ->all();
+        }
 
         if (empty($phones)) {
-            return back()->with('error', 'No valid phone numbers found for the selected parents.');
+            return back()->with('error', 'No valid phone numbers found for the selected recipients.');
         }
 
         SendBulkSmsJob::dispatch(auth()->id(), $phones, $validated['message']);
 
-        return back()->with('success', 'Bulk SMS queued successfully for '.count($phones).' parent(s)!');
+        return back()->with('success', 'Bulk SMS queued successfully for '.count($phones).' recipient(s)!');
     }
 
     /**
@@ -896,6 +939,17 @@ class SchoolController extends Controller
             ->when($classId, fn ($q) => $q->where('school_class_id', $classId));
 
         $totalCollected = (clone $baseQuery)->where('status', 'paid')->sum('total_amount');
+        $totalCash = (clone $baseQuery)
+            ->where('status', 'paid')
+            ->where('payment_method', 'like', '%Cash%')
+            ->sum('total_amount');
+        $totalOnline = (clone $baseQuery)
+            ->where('status', 'paid')
+            ->where(function ($q) {
+                $q->whereNull('payment_method')
+                    ->orWhere('payment_method', 'not like', '%Cash%');
+            })
+            ->sum('total_amount');
         $totalDue = (clone $baseQuery)->where('status', 'unpaid')->sum('total_amount');
 
         $fees = (clone $baseQuery)
@@ -917,6 +971,8 @@ class SchoolController extends Controller
             'fees',
             'classes',
             'totalCollected',
+            'totalCash',
+            'totalOnline',
             'totalDue',
             'month',
             'year',
@@ -981,7 +1037,7 @@ class SchoolController extends Controller
 
             $totalAmount = max(0, round($baseFee - $discount, 2));
 
-            StudentFee::create([
+            $fee = StudentFee::create([
                 'invoice_number' => 'FEE-'.$validated['year'].str_pad((string) $validated['month'], 2, '0', STR_PAD_LEFT).'-'.strtoupper(Str::random(6)),
                 'user_id' => auth()->id(),
                 'institution_id' => $institutionId,
@@ -996,6 +1052,7 @@ class SchoolController extends Controller
                 'paid_at' => $totalAmount <= 0 ? now() : null,
             ]);
 
+            $fee->load(['student', 'schoolClass']);
             $monthName = date('F', mktime(0, 0, 0, $validated['month'], 1));
             foreach ($student->parents as $parent) {
                 ParentNotification::create([
@@ -1005,6 +1062,14 @@ class SchoolController extends Controller
                     'url' => route('parent.fees.index'),
                     'is_read' => false,
                 ]);
+
+                if (!empty($parent->email)) {
+                    $delaySeconds = ($createdCount * 7) + rand(5, 10);
+                    \Illuminate\Support\Facades\Mail::to($parent->email)->later(
+                        now()->addSeconds($delaySeconds),
+                        (new \App\Mail\MonthlyFeeGeneratedMail($parent, $fee))->onQueue('low')
+                    );
+                }
             }
 
             $createdCount++;
@@ -1074,6 +1139,267 @@ class SchoolController extends Controller
             ->update(['is_read' => true]);
 
         return back()->with('success', 'All notifications marked as read.');
+    }
+
+    /**
+     * List all paid student fee payments for the school.
+     */
+    public function feePayments(Request $request)
+    {
+        $query = \App\Models\StudentFee::with(['student', 'schoolClass'])
+            ->where('user_id', auth()->id())
+            ->where('status', 'paid')
+            ->latest('paid_at');
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('invoice_number', 'like', "%{$s}%")
+                  ->orWhere('transaction_id', 'like', "%{$s}%")
+                  ->orWhereHas('student', fn ($sq) => $sq->where('name', 'like', "%{$s}%"));
+            });
+        }
+        if ($request->filled('class_id')) {
+            $query->where('school_class_id', $request->class_id);
+        }
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
+        }
+        if ($request->filled('from')) {
+            $query->whereDate('paid_at', '>=', $request->from);
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('paid_at', '<=', $request->to);
+        }
+
+        $payments = $query->paginate(15)->withQueryString();
+        $classes = SchoolClass::where('user_id', auth()->id())->orderBy('name')->get();
+
+        return view('school.payments.index', compact('payments', 'classes'));
+    }
+
+    /**
+     * Export filtered school fee payments as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportFeePayments(Request $request)
+    {
+        $query = \App\Models\StudentFee::with(['student', 'schoolClass'])
+            ->where('user_id', auth()->id())
+            ->where('status', 'paid')
+            ->latest('paid_at');
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('invoice_number', 'like', "%{$s}%")
+                  ->orWhere('transaction_id', 'like', "%{$s}%")
+                  ->orWhereHas('student', fn ($sq) => $sq->where('name', 'like', "%{$s}%"));
+            });
+        }
+        if ($request->filled('class_id')) {
+            $query->where('school_class_id', $request->class_id);
+        }
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
+        }
+        if ($request->filled('from')) {
+            $query->whereDate('paid_at', '>=', $request->from);
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('paid_at', '<=', $request->to);
+        }
+
+        $payments = $query->get();
+        $filename = 'school_fee_payments_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($payments) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['Invoice', 'Student', 'Roll', 'Class', 'Month', 'Year', 'Method', 'Transaction ID', 'Net Paid', 'Paid At']);
+
+            foreach ($payments as $pay) {
+                fputcsv($handle, [
+                    $pay->invoice_number,
+                    $pay->student?->name ?? 'N/A',
+                    $pay->student?->roll_number ?? '-',
+                    $pay->schoolClass?->name ?? '-',
+                    date('F', mktime(0, 0, 0, (int) $pay->month, 1)),
+                    $pay->year,
+                    strtoupper($pay->payment_method ?? 'Online'),
+                    $pay->transaction_id ?? '-',
+                    $pay->total_amount,
+                    $pay->paid_at ? \Carbon\Carbon::parse($pay->paid_at)->format('Y-m-d H:i') : '-',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Show printable invoice for a paid student fee.
+     */
+    public function feePaymentInvoice(\App\Models\StudentFee $fee)
+    {
+        abort_if((int) $fee->user_id !== (int) auth()->id(), 403);
+        $fee->load(['student.studentGroup', 'schoolClass', 'school.institution']);
+
+        return view('school.payments.invoice', compact('fee'));
+    }
+
+    /**
+     * Export filtered school fee & collection reports as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportReports(Request $request)
+    {
+        $query = \App\Models\StudentFee::with(['student', 'schoolClass'])
+            ->where('user_id', auth()->id())
+            ->latest();
+
+        if ($request->filled('month')) {
+            $query->where('month', $request->month);
+        }
+        if ($request->filled('year')) {
+            $query->where('year', $request->year);
+        }
+        if ($request->filled('class_id')) {
+            $query->where('school_class_id', $request->class_id);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $fees = $query->get();
+        $filename = 'school_fee_report_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($fees) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['Invoice', 'Student', 'Roll', 'Class', 'Month', 'Year', 'Method', 'Base Fee', 'Discount', 'Net Amount', 'Status']);
+
+            foreach ($fees as $f) {
+                fputcsv($handle, [
+                    $f->invoice_number,
+                    $f->student?->name ?? 'N/A',
+                    $f->student?->roll_number ?? '-',
+                    $f->schoolClass?->name ?? '-',
+                    date('F', mktime(0, 0, 0, (int) $f->month, 1)),
+                    $f->year,
+                    $f->payment_method ? strtoupper($f->payment_method) : '-',
+                    $f->base_fee,
+                    $f->discount_amount,
+                    $f->total_amount,
+                    ucfirst($f->status),
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Export school parents as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportParents()
+    {
+        $parents = User::where('role', 'parent')
+            ->where('school_id', auth()->id())
+            ->with('students')
+            ->latest()
+            ->get();
+
+        $filename = 'school_parents_export_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($parents) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['ID', 'Parent Name', 'Email', 'Phone', 'Connected Students']);
+
+            foreach ($parents as $p) {
+                $studentsText = $p->students->map(fn ($s) => $s->name . ' (Roll: ' . $s->roll_number . ')')->implode(' | ');
+                fputcsv($handle, [
+                    $p->id,
+                    $p->name,
+                    $p->email,
+                    $p->phone ?? 'N/A',
+                    $studentsText ?: 'None',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Export filtered school students as Excel-compatible CSV (UTF-8 BOM).
+     */
+    public function exportStudents(Request $request)
+    {
+        $query = Student::with(['schoolClass', 'studentGroup', 'parents'])
+            ->where('user_id', auth()->id())
+            ->latest();
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('roll_number', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('class_id')) {
+            $query->where('school_class_id', $request->class_id);
+        }
+        if ($request->filled('group_id')) {
+            $query->where('student_group_id', $request->group_id);
+        }
+
+        $students = $query->get();
+        $filename = 'school_students_export_' . now()->format('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($students) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['ID', 'Student Name', 'Roll Number', 'Class', 'Section', 'Group', 'Parents']);
+
+            foreach ($students as $st) {
+                $parentsText = $st->parents->map(fn ($p) => $p->name . ' (' . ($p->phone ?? $p->email) . ')')->implode(' | ');
+                fputcsv($handle, [
+                    $st->id,
+                    $st->name,
+                    $st->roll_number,
+                    $st->schoolClass?->name ?? '-',
+                    $st->schoolClass?->section ?? '-',
+                    $st->studentGroup?->name ?? 'Regular',
+                    $parentsText ?: 'None',
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**

@@ -1,6 +1,6 @@
 @extends('school.layouts.app')
 
-@section('title', 'Fee Management — School Panel')
+@section('title', 'Fee Management — Institute Panel')
 @section('page_title', 'Fee Management')
 
 @section('content')
@@ -12,7 +12,7 @@
             <p class="text-xs text-[#707070] mt-1">Generate monthly student fees and track paid vs due collections.</p>
         </div>
 
-        <form method="POST" action="{{ route('school.fees.generate') }}" class="flex flex-wrap items-center gap-2 text-xs">
+        <form id="generateFeesForm" method="POST" action="{{ route('school.fees.generate') }}" onsubmit="const btn = document.getElementById('generateFeesBtn'); btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); btn.innerHTML = '<span class=\'inline-flex items-center gap-1.5\'><svg class=\'animate-spin h-3.5 w-3.5 text-white\' xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\'><circle class=\'opacity-25\' cx=\'12\' cy=\'12\' r=\'10\' stroke=\'currentColor\' stroke-width=\'4\'></circle><path class=\'opacity-75\' fill=\'currentColor\' d=\'M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z\'></path></svg> Generating...</span>';" class="flex flex-wrap items-center gap-2 text-xs">
             @csrf
             <select name="month" required class="px-3 py-2 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
                 @for($m = 1; $m <= 12; $m++)
@@ -23,7 +23,7 @@
             </select>
             <input type="number" name="year" value="{{ now()->year }}" min="2020" max="2100" required
                    class="w-24 px-3 py-2 bg-white border border-[#dfdfdf] rounded-md focus:outline-none focus:border-emerald-500">
-            <button type="submit"
+            <button type="submit" id="generateFeesBtn"
                     {{ ($isDgepayConfigured ?? false) ? '' : 'disabled' }}
                     title="{{ ($isDgepayConfigured ?? false) ? 'Generate Monthly Fees' : 'আপনার DGEPay এখনো configure করা হয়নি (Your DGEPay is not configured yet)' }}"
                     class="px-4 py-2 rounded-md text-white font-medium transition {{ ($isDgepayConfigured ?? false) ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer' : 'bg-gray-300 cursor-not-allowed' }}">
@@ -40,10 +40,18 @@
     @endif
 
     <!-- Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
             <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Total Collected</p>
             <p class="text-2xl font-bold text-emerald-600 mt-1">&#2547;{{ number_format($totalCollected, 0) }}</p>
+        </div>
+        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Cash Payment</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">&#2547;{{ number_format($totalCash, 0) }}</p>
+        </div>
+        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Online Payment</p>
+            <p class="text-2xl font-bold text-indigo-600 mt-1">&#2547;{{ number_format($totalOnline, 0) }}</p>
         </div>
         <div class="bg-white border border-[#dfdfdf] rounded-lg p-5">
             <p class="text-[11px] font-medium uppercase tracking-wider text-[#707070]">Total Due</p>

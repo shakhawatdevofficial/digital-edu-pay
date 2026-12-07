@@ -10,10 +10,16 @@
         <h1 class="text-2xl font-medium tracking-tight text-[#171717]">All Parents</h1>
         <p class="text-sm text-[#707070] mt-0.5">Manage parent accounts and view their connected students.</p>
       </div>
-      <button type="button" onclick="openParentModal()" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        Add Parent
-      </button>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button type="button" onclick="openParentExportModal()" class="px-4 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4 text-[#24b47e]"></i>
+          Export
+        </button>
+        <button type="button" onclick="openParentModal()" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Add Parent
+        </button>
+      </div>
     </div>
 
     @if (session('success'))
@@ -169,12 +175,27 @@
           </div>
         </div>
 
+        <div class="grid sm:grid-cols-2 gap-4 pt-2 border-t border-[#ededed]">
+          <div>
+            <label class="block text-xs font-medium text-[#171717] mb-1.5">Filter by Institution</label>
+            <select id="parentFilterInst" class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+              <option value="">All Institutions</option>
+              @foreach ($institutions as $inst)
+                <option value="{{ $inst->id }}">{{ $inst->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#171717] mb-1.5">Filter by Class &amp; Section</label>
+            <select id="parentFilterClass" class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+              <option value="">All Classes</option>
+            </select>
+          </div>
+        </div>
+
         <div>
-          <label class="block text-xs font-medium text-[#171717] mb-1.5">Connect Students (Hold Ctrl to select multiple)</label>
-          <select name="student_ids[]" id="parentStudents" multiple class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md h-32">
-            @foreach ($students as $st)
-              <option value="{{ $st->id }}">{{ $st->name }} (Roll: {{ $st->roll_number }})</option>
-            @endforeach
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Connect Students</label>
+          <select name="student_ids[]" id="parentStudents" multiple class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
           </select>
         </div>
 
@@ -198,7 +219,9 @@
       const pwdHint = document.getElementById('parentPwdHint');
       const studentSelect = document.getElementById('parentStudents');
 
-      Array.from(studentSelect.options).forEach(opt => opt.selected = false);
+      $('#parentFilterInst').val('').trigger('change.select2');
+      loadParentClasses('');
+      $('#parentStudents').empty();
 
       if (parent) {
         title.textContent = 'Edit Parent';
@@ -211,10 +234,11 @@
         pwdInput.value = '';
         pwdHint.textContent = '(Optional)';
 
-        const linkedIds = (parent.students || []).map(s => String(s.id));
-        Array.from(studentSelect.options).forEach(opt => {
-          if (linkedIds.includes(String(opt.value))) opt.selected = true;
+        (parent.students || []).forEach(s => {
+          const opt = new Option(`${s.name} (Roll: ${s.roll_number})`, s.id, true, true);
+          $('#parentStudents').append(opt);
         });
+        $('#parentStudents').trigger('change');
       } else {
         title.textContent = 'Add Parent';
         form.action = parentStoreUrl;
@@ -222,6 +246,7 @@
         form.reset();
         pwdInput.required = true;
         pwdHint.textContent = '*';
+        $('#parentStudents').trigger('change');
       }
 
       document.getElementById('parentModal').classList.remove('hidden');
@@ -229,6 +254,110 @@
 
     function closeParentModal() {
       document.getElementById('parentModal').classList.add('hidden');
+    }
+  </script>
+
+  <!-- Export Parents Modal -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <div id="parentExportModal" class="hidden fixed inset-0 !mt-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-[#ededed] flex items-center justify-between">
+        <h3 class="text-sm font-medium text-[#171717]">Export Parents (Excel / CSV)</h3>
+        <button type="button" onclick="closeParentExportModal()" class="p-1 rounded hover:bg-[#fafafa] text-[#707070]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form method="GET" action="{{ route('admin.parents.export') }}" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Institution</label>
+          <select name="institution_id" id="exportParentInst" class="w-full px-3 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md">
+            <option value="">All Institutions</option>
+            @foreach ($institutions as $inst)
+              <option value="{{ $inst->id }}">{{ $inst->name }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        <div class="pt-2 border-t border-[#ededed] flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeParentExportModal()" class="px-4 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download Excel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script>
+    const ajaxClassesUrl = @json(route('admin.ajax.classes'));
+    const ajaxStudentsUrl = @json(route('admin.ajax.students'));
+
+    async function loadParentClasses(instId) {
+      const classSelect = document.getElementById('parentFilterClass');
+      classSelect.innerHTML = '<option value="">All Classes</option>';
+      if (!instId) return;
+
+      try {
+        const res = await fetch(`${ajaxClassesUrl}?institution_id=${encodeURIComponent(instId)}`);
+        const classes = await res.json();
+        classes.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name + (c.section ? ` (${c.section})` : '');
+          classSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    $(document).ready(function () {
+      $('#exportParentInst').select2({
+        dropdownParent: $('#parentExportModal'),
+        width: '100%',
+        placeholder: 'All Institutions',
+        allowClear: true
+      });
+      $('#parentFilterInst').select2({
+        dropdownParent: $('#parentModal'),
+        width: '100%',
+        placeholder: 'All Institutions',
+        allowClear: true
+      }).on('change', function () {
+        loadParentClasses($(this).val() || '');
+      });
+      $('#parentStudents').select2({
+        dropdownParent: $('#parentModal'),
+        width: '100%',
+        placeholder: 'Search student by name or roll...',
+        ajax: {
+          url: ajaxStudentsUrl,
+          dataType: 'json',
+          delay: 250,
+          data: function (params) {
+            return {
+              q: params.term || '',
+              institution_id: $('#parentFilterInst').val() || '',
+              school_class_id: $('#parentFilterClass').val() || ''
+            };
+          },
+          processResults: function (data) {
+            return { results: data.results || [] };
+          }
+        }
+      });
+    });
+
+    function openParentExportModal() {
+      document.getElementById('parentExportModal').classList.remove('hidden');
+    }
+
+    function closeParentExportModal() {
+      document.getElementById('parentExportModal').classList.add('hidden');
     }
   </script>
 @endsection

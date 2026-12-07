@@ -1,6 +1,6 @@
 @extends('school.layouts.app')
 
-@section('title', 'Students — School Panel')
+@section('title', 'Students — Institute Panel')
 @section('page_title', 'Students')
 
 @section('content')
@@ -33,11 +33,18 @@
             <h1 class="text-xl font-semibold text-[#171717]">Students</h1>
             <p class="text-xs text-[#707070] mt-1">Manage students, classes, groups, and linked parents.</p>
         </div>
-        <button type="button" onclick="openStudentModal()"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Add Student
-        </button>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            <a href="{{ route('school.students.export', request()->query()) }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition">
+                <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                Export
+            </a>
+            <button type="button" onclick="openStudentModal()"
+                    class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Student
+            </button>
+        </div>
     </div>
 
     @if(session('success'))
@@ -124,9 +131,19 @@
                             </td>
                             <td class="py-3 px-4 text-[#707070]">{{ $student->studentGroup?->name ?? '—' }}</td>
                             <td class="py-3 px-4">
-                                <div class="flex flex-wrap gap-1">
+                                <div class="flex items-center -space-x-1.5">
                                     @forelse($student->parents as $p)
-                                        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">{{ $p->name }}</span>
+                                        @if($p->photo)
+                                            <img src="{{ asset($p->photo) }}"
+                                                 alt="{{ $p->name }}"
+                                                 title="{{ $p->name }}"
+                                                 class="w-7 h-7 rounded-full object-cover border-2 border-white ring-1 ring-[#dfdfdf] hover:z-10 hover:scale-110 transition cursor-pointer" />
+                                        @else
+                                            <span title="{{ $p->name }}"
+                                                  class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-700 border-2 border-white ring-1 ring-emerald-200 flex items-center justify-center text-[11px] font-semibold hover:z-10 hover:scale-110 transition cursor-pointer">
+                                                {{ mb_substr($p->name, 0, 1) }}
+                                            </span>
+                                        @endif
                                     @empty
                                         <span class="text-[#707070]">—</span>
                                     @endforelse

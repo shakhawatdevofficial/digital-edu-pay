@@ -10,10 +10,16 @@
         <h1 class="text-2xl font-medium tracking-tight text-[#171717]">All Students</h1>
         <p class="text-sm text-[#707070] mt-0.5">View students across all institutions along with their class, group, and linked parents.</p>
       </div>
-      <button type="button" onclick="openStudentModal()" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        Add Student
-      </button>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button type="button" onclick="openExportModal()" class="px-4 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4 text-[#24b47e]"></i>
+          Export
+        </button>
+        <button type="button" onclick="openStudentModal()" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Add Student
+        </button>
+      </div>
     </div>
 
     @if (session('success'))
@@ -38,7 +44,7 @@
       </div>
       <div class="w-56">
         <label class="block text-xs font-medium text-[#707070] mb-1">Institution</label>
-        <select name="institution_id" onchange="this.form.submit()" class="w-full px-3 py-1.5 text-xs bg-white border border-[#dfdfdf] rounded-md">
+        <select name="institution_id" id="filterInstitution" onchange="this.form.submit()" class="w-full px-3 py-1.5 text-xs bg-white border border-[#dfdfdf] rounded-md">
           <option value="">All Institutions</option>
           @foreach ($institutions as $inst)
             <option value="{{ $inst->id }}" {{ (string) request('institution_id') === (string) $inst->id ? 'selected' : '' }}>{{ $inst->name }}</option>
@@ -242,6 +248,11 @@
     const allGroups = @json($groups);
 
     $(document).ready(function () {
+      $('#filterInstitution').select2({
+        width: '100%',
+        placeholder: 'All Institutions',
+        allowClear: true
+      });
       $('#studentParents').select2({
         dropdownParent: $('#studentModal'),
         width: '100%',
@@ -306,6 +317,91 @@
 
     function closeStudentModal() {
       document.getElementById('studentModal').classList.add('hidden');
+    }
+  </script>
+
+  <!-- Export Students Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 !mt-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-[#ededed] flex items-center justify-between">
+        <h3 class="text-sm font-medium text-[#171717]">Export Students (Excel / CSV)</h3>
+        <button type="button" onclick="closeExportModal()" class="p-1 rounded hover:bg-[#fafafa] text-[#707070]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form method="GET" action="{{ route('admin.students.export') }}" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Institution</label>
+          <select name="institution_id" id="exportInst" class="w-full px-3 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md">
+            <option value="">All Institutions</option>
+            @foreach ($institutions as $inst)
+              <option value="{{ $inst->id }}">{{ $inst->name }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Class &amp; Section</label>
+          <select name="school_class_id" id="exportClass" class="w-full px-3 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md">
+            <option value="">All Classes</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1.5">Student Group</label>
+          <select name="student_group_id" id="exportGroup" class="w-full px-3 py-2 text-sm bg-white border border-[#dfdfdf] rounded-md">
+            <option value="">All Groups</option>
+            <option value="regular">Regular (No Group)</option>
+          </select>
+        </div>
+
+        <div class="pt-2 border-t border-[#ededed] flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download Excel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function filterExportByInstitution(instId) {
+      const classSelect = document.getElementById('exportClass');
+      const groupSelect = document.getElementById('exportGroup');
+
+      classSelect.innerHTML = '<option value="">All Classes</option>';
+      const filteredClasses = instId ? allClasses.filter(c => String(c.institution_id) === String(instId)) : allClasses;
+      filteredClasses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name + (c.section ? ` (${c.section})` : '');
+        classSelect.appendChild(opt);
+      });
+
+      groupSelect.innerHTML = '<option value="">All Groups</option><option value="regular">Regular (No Group)</option>';
+      const filteredGroups = instId ? allGroups.filter(g => String(g.institution_id) === String(instId)) : allGroups;
+      filteredGroups.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = g.name;
+        groupSelect.appendChild(opt);
+      });
+    }
+
+    document.getElementById('exportInst')?.addEventListener('change', function () {
+      filterExportByInstitution(this.value);
+    });
+
+    function openExportModal() {
+      filterExportByInstitution(document.getElementById('exportInst').value);
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
     }
   </script>
 @endsection

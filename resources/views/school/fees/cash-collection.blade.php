@@ -1,6 +1,6 @@
 @extends('school.layouts.app')
 
-@section('title', 'Cash Collection — School Panel')
+@section('title', 'Cash Collection — Institute Panel')
 @section('page_title', 'Cash Collection')
 
 @section('content')

@@ -9,3 +9,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('subscriptions:expire')->daily();
+
+\Illuminate\Support\Facades\Schedule::command('subscriptions:check-expiry')->dailyAt('00:00');
+\Illuminate\Support\Facades\Schedule::command('fees:generate-monthly')->monthlyOn(1, '00:05');

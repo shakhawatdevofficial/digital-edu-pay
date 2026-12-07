@@ -1,6 +1,6 @@
 @extends('school.layouts.app')
 
-@section('title', 'DGEPay Settings — School Panel')
+@section('title', 'DGEPay Settings — Institute Panel')
 @section('page_title', 'DGEPay Settings')
 
 @section('content')

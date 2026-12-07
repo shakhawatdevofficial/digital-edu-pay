@@ -10,10 +10,16 @@
         <h1 class="text-2xl font-medium tracking-tight text-[#171717]">Financial &amp; Reports</h1>
         <p class="text-sm text-[#707070] mt-0.5">Detailed revenue, VAT, discount, and payment transaction statements.</p>
       </div>
-      <button type="button" onclick="window.print()" class="px-4 py-2 text-xs font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-        <i data-lucide="printer" class="w-4 h-4 text-[#24b47e]"></i>
-        Print Report
-      </button>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <a href="{{ route('admin.reports.export', ['from' => request('from'), 'to' => request('to')]) }}" class="px-4 py-2 text-xs font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Export Excel
+        </a>
+        <button type="button" onclick="window.print()" class="px-4 py-2 text-xs font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4 text-[#24b47e]"></i>
+          Print Report
+        </button>
+      </div>
     </div>
 
     <!-- Date Filter -->

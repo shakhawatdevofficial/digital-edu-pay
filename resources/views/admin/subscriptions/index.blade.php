@@ -5,9 +5,15 @@
 
 @section('content')
 <div class="space-y-6">
-    <div>
-        <h1 class="text-xl font-semibold text-[#171717]">School Subscriptions</h1>
-        <p class="text-xs text-[#707070] mt-1">View, edit, and manage all school subscriptions.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-semibold text-[#171717]">School Subscriptions</h1>
+            <p class="text-xs text-[#707070] mt-1">View, edit, and manage all school subscriptions.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('customSubModal').classList.remove('hidden')" class="px-4 py-2 text-xs font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Custom Subscription
+        </button>
     </div>
 
     @if(session('success'))
@@ -204,3 +210,103 @@
     }
 </script>
 @endsection
+
+<!-- Add Custom Subscription Modal -->
+<div id="customSubModal" class="hidden fixed inset-0 !mt-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg max-w-lg w-full shadow-xl my-8 overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#ededed] flex items-center justify-between">
+            <h3 class="text-sm font-medium text-[#171717]">Add Custom Subscription</h3>
+            <button type="button" onclick="document.getElementById('customSubModal').classList.add('hidden')" class="p-1 rounded hover:bg-[#fafafa] text-[#707070]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.subscriptions.store') }}" class="p-6 space-y-4">
+            @csrf
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">School / User *</label>
+                    <select name="user_id" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+                        <option value="">Select School</option>
+                        @foreach ($schools as $sch)
+                            <option value="{{ $sch->id }}">{{ $sch->name }} ({{ $sch->email }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Plan *</label>
+                    <select name="plan_id" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+                        @foreach ($plans as $pl)
+                            <option value="{{ $pl->id }}">{{ $pl->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Student Range *</label>
+                    <input type="text" name="student_range" value="0–300 শিক্ষার্থী" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Billing Cycle *</label>
+                    <select name="billing_cycle" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Monthly Fee *</label>
+                    <input type="number" name="monthly_fee" value="2000" min="0" step="0.01" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Setup Charge</label>
+                    <input type="number" name="setup_charge" value="0" min="0" step="0.01" class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Status *</label>
+                    <select name="status" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+                        <option value="active">Active</option>
+                        <option value="expired">Expired</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Starts At *</label>
+                    <input type="date" name="starts_at" value="{{ now()->toDateString() }}" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Ends At *</label>
+                    <input type="date" name="ends_at" value="{{ now()->addMonth()->toDateString() }}" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md" />
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 pt-2 border-t border-[#ededed]">
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Paid Amount (BDT) *</label>
+                    <input type="number" name="paid_amount" value="2000" min="0" step="0.01" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#171717] mb-1.5">Payment Method *</label>
+                    <select name="payment_method" required class="w-full px-3 py-2 text-xs bg-white border border-[#dfdfdf] rounded-md">
+                        <option value="cash">Cash</option>
+                        <option value="bkash">bKash</option>
+                        <option value="nagad">Nagad</option>
+                        <option value="bank">Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-[#ededed] flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('customSubModal').classList.add('hidden')" class="px-4 py-2 text-xs font-medium rounded-md border border-[#dfdfdf] bg-white">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-xs font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717]">Save Subscription</button>
+            </div>
+        </form>
+    </div>
+</div>

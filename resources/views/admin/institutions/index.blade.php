@@ -10,10 +10,16 @@
         <h1 class="text-2xl font-medium tracking-tight text-[#171717]">Institutions</h1>
         <p class="text-sm text-[#707070] mt-0.5">View and manage all registered institutions and their owners.</p>
       </div>
-      <button type="button" onclick="openInstModal()" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        Add Institution
-      </button>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <a href="{{ route('admin.institutions.export') }}" class="px-4 py-2 text-sm font-medium rounded-md border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4 text-[#24b47e]"></i>
+          Export
+        </a>
+        <button type="button" onclick="openInstModal()" class="px-4 py-2 text-sm font-medium rounded-md bg-[#3ecf8e] hover:bg-[#24b47e] text-[#171717] transition inline-flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Add Institution
+        </button>
+      </div>
     </div>
 
     @if (session('success'))

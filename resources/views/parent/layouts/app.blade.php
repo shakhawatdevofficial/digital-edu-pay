@@ -88,10 +88,6 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Payments</p>
           <div class="space-y-0.5">
-            <a href="{{ route('parent.fees.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="credit-card" class="w-4 h-4"></i>
-              <span>Pay Tuition Fee</span>
-            </a>
             <a href="{{ route('parent.payments.history') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.payments*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="receipt" class="w-4 h-4 {{ request()->routeIs('parent.payments*') ? 'text-emerald-600' : '' }}"></i>
               <span>Payment History</span>
@@ -103,10 +99,6 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Updates</p>
           <div class="space-y-0.5">
-            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#707070] hover:text-[#171717] hover:bg-[#fafafa] transition">
-              <i data-lucide="megaphone" class="w-4 h-4"></i>
-              <span>School Notices</span>
-            </a>
             <a href="{{ route('parent.notifications.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('parent.notifications*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="bell" class="w-4 h-4 {{ request()->routeIs('parent.notifications*') ? 'text-emerald-600' : '' }}"></i>
               <span>Notifications</span>

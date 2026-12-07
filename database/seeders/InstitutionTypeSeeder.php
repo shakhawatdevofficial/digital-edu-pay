@@ -18,6 +18,7 @@ class InstitutionTypeSeeder extends Seeder
             [
                 'title' => 'স্কুল',
                 'description' => 'ক্লাস ও সেকশনভিত্তিক মাসিক টিউশন ফি, পরীক্ষার ফি এবং তাৎক্ষণিক SMS রিসিট।',
+                'image' => 'assets/images/institute_types/school.png',
                 'icon' => 'school',
                 'color' => 'emerald',
                 'sort_order' => 1,
@@ -25,6 +26,7 @@ class InstitutionTypeSeeder extends Seeder
             [
                 'title' => 'কলেজ',
                 'description' => 'সহজ ভর্তি ফি, বিভাগভিত্তিক হিসাব এবং স্বয়ংক্রিয় বকেয়া রিমাইন্ডার।',
+                'image' => 'assets/images/institute_types/college.png',
                 'icon' => 'landmark',
                 'color' => 'emerald',
                 'sort_order' => 2,
@@ -32,13 +34,15 @@ class InstitutionTypeSeeder extends Seeder
             [
                 'title' => 'মাদ্রাসা',
                 'description' => 'স্বচ্ছ আয়-ব্যয়ের হিসাব, অফলাইন ক্যাশ এন্ট্রি এবং মাসিক অডিট রিপোর্ট।',
+                'image' => 'assets/images/institute_types/madrasa.png',
                 'icon' => 'building-2',
                 'color' => 'emerald',
                 'sort_order' => 3,
             ],
             [
-                'title' => 'কোচিং সেন্টার',
+                'title' => 'বিশ্ববিদ্যালয়',
                 'description' => 'ব্যাচভিত্তিক মাসিক ফি কালেকশন, অভিভাবক পোর্টাল এবং দ্রুত অনলাইন পেমেন্ট।',
+                'image' => 'assets/images/institute_types/university.png',
                 'icon' => 'presentation',
                 'color' => 'emerald',
                 'sort_order' => 4,

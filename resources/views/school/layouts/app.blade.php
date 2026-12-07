@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@yield('title', 'School Panel') — {{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}</title>
+  <title>@yield('title', 'Institute Panel') — {{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}</title>
   <link rel="icon" href="{{ asset($generalSetting?->favicon ?: 'assets/images/favicon.jfif') }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -65,7 +65,7 @@
 
       <!-- Navigation -->
       <nav class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-6 text-sm">
-        <!-- Group 1 -->
+        <!-- Group 1: Overview -->
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Overview</p>
           <div class="space-y-0.5">
@@ -77,6 +77,13 @@
               <i data-lucide="bar-chart-3" class="w-4 h-4 {{ request()->routeIs('school.reports*') ? 'text-emerald-600' : '' }}"></i>
               <span>Reports</span>
             </a>
+          </div>
+        </div>
+
+        <!-- Group 2: Academic & People -->
+        <div>
+          <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Academic &amp; People</p>
+          <div class="space-y-0.5">
             <a href="{{ route('school.institution') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.institution*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="building-2" class="w-4 h-4 {{ request()->routeIs('school.institution*') ? 'text-emerald-600' : '' }}"></i>
               <span>My Institution</span>
@@ -97,10 +104,13 @@
               <i data-lucide="graduation-cap" class="w-4 h-4 {{ request()->routeIs('school.students*') ? 'text-emerald-600' : '' }}"></i>
               <span>Students</span>
             </a>
-            <a href="{{ route('school.messages.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.messages*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="send" class="w-4 h-4 {{ request()->routeIs('school.messages*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Send Message</span>
-            </a>
+          </div>
+        </div>
+
+        <!-- Group 3: Fee & Payments -->
+        <div>
+          <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Fee &amp; Payments</p>
+          <div class="space-y-0.5">
             <a href="{{ route('school.fees.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.fees*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="receipt" class="w-4 h-4 {{ request()->routeIs('school.fees*') ? 'text-emerald-600' : '' }}"></i>
               <span>Fee Management</span>
@@ -109,9 +119,24 @@
               <i data-lucide="banknote" class="w-4 h-4 {{ request()->routeIs('school.cash-collection*') ? 'text-emerald-600' : '' }}"></i>
               <span>Cash Collection</span>
             </a>
+            <a href="{{ route('school.fee-payments.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.fee-payments*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="credit-card" class="w-4 h-4 {{ request()->routeIs('school.fee-payments*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Payments</span>
+            </a>
             <a href="{{ route('school.payment-link') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.payment-link') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
               <i data-lucide="link" class="w-4 h-4 {{ request()->routeIs('school.payment-link') ? 'text-emerald-600' : '' }}"></i>
               <span>Payment Link</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Group 4: Communication -->
+        <div>
+          <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Communication</p>
+          <div class="space-y-0.5">
+            <a href="{{ route('school.messages.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.messages*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+              <i data-lucide="send" class="w-4 h-4 {{ request()->routeIs('school.messages*') ? 'text-emerald-600' : '' }}"></i>
+              <span>Send Message</span>
             </a>
           </div>
         </div>
@@ -178,9 +203,12 @@
             <i data-lucide="menu" class="w-4 h-4"></i>
           </button>
           <div class="flex items-center gap-2 text-sm">
-            <a href="{{ route('school.dashboard') }}" class="text-[#707070] hover:text-[#171717]">School</a>
+            <a href="{{ route('school.dashboard') }}" class="text-[#707070] hover:text-[#171717]">Institute</a>
             <span class="text-[#b2b2b2]">/</span>
-            <span class="font-medium text-[#171717]">@yield('breadcrumb', 'Dashboard')</span>
+            @php
+              $defaultBreadcrumb = trim(str_replace(['- Institute Panel', '— Institute Panel', '- School Panel', '— School Panel'], '', \Illuminate\Support\Facades\View::yieldContent('title', 'Dashboard')));
+            @endphp
+            <span class="font-medium text-[#171717]">@yield('breadcrumb', $defaultBreadcrumb ?: 'Dashboard')</span>
           </div>
         </div>
 
@@ -241,7 +269,7 @@
                 </div>
               @endif
               <div class="hidden sm:block text-left leading-tight">
-                <p class="text-xs font-medium text-[#171717]">{{ auth()->user()->name ?? 'School Admin' }}</p>
+                <p class="text-xs font-medium text-[#171717]">{{ auth()->user()->name ?? 'Institute Admin' }}</p>
                 <p class="text-[11px] text-[#707070]">{{ auth()->user()->email ?? '' }}</p>
               </div>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#707070] hidden sm:block"></i>
@@ -249,7 +277,7 @@
 
             <div id="userMenuDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white border border-[#dfdfdf] rounded-lg shadow-lg z-50 py-1.5 text-xs">
               <div class="px-3.5 py-2 border-b border-[#ededed] sm:hidden">
-                <p class="font-medium text-[#171717]">{{ auth()->user()->name ?? 'School Admin' }}</p>
+                <p class="font-medium text-[#171717]">{{ auth()->user()->name ?? 'Institute Admin' }}</p>
                 <p class="text-[11px] text-[#707070] truncate">{{ auth()->user()->email ?? '' }}</p>
               </div>
               <a href="{{ route('school.profile') }}" class="flex items-center gap-2.5 px-3.5 py-2 text-[#171717] hover:bg-[#fafafa] transition">

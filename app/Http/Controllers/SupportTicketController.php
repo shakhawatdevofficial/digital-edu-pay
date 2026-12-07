@@ -32,6 +32,13 @@ class SupportTicketController extends Controller
         return view('admin.tickets.index', compact('tickets'));
     }
 
+    public function adminShow(SupportTicket $ticket)
+    {
+        $ticket->load(['user', 'replies.user']);
+
+        return view('admin.tickets.show', compact('ticket'));
+    }
+
     public function adminReply(Request $request, SupportTicket $ticket)
     {
         $validated = $request->validate([
@@ -102,6 +109,16 @@ class SupportTicketController extends Controller
         return $this->createTicket($request, 'school');
     }
 
+    public function schoolShow(Request $request, SupportTicket $ticket)
+    {
+        return $this->userShow($request, $ticket, 'school', 'school.tickets.show');
+    }
+
+    public function schoolReply(Request $request, SupportTicket $ticket)
+    {
+        return $this->userReply($request, $ticket, 'school');
+    }
+
     // ========================
     // PARENT PANEL
     // ========================
@@ -118,6 +135,55 @@ class SupportTicketController extends Controller
     public function parentStore(Request $request)
     {
         return $this->createTicket($request, 'parent');
+    }
+
+    public function parentShow(Request $request, SupportTicket $ticket)
+    {
+        return $this->userShow($request, $ticket, 'parent', 'parent.tickets.show');
+    }
+
+    public function parentReply(Request $request, SupportTicket $ticket)
+    {
+        return $this->userReply($request, $ticket, 'parent');
+    }
+
+    private function userShow(Request $request, SupportTicket $ticket, string $role, string $view)
+    {
+        if ($ticket->user_id !== $request->user()->id || $ticket->role !== $role) {
+            abort(403);
+        }
+
+        $ticket->load('replies.user');
+
+        return view($view, compact('ticket'));
+    }
+
+    private function userReply(Request $request, SupportTicket $ticket, string $role)
+    {
+        if ($ticket->user_id !== $request->user()->id || $ticket->role !== $role) {
+            abort(403);
+        }
+
+        if ($ticket->status === 'closed') {
+            return back()->with('error', 'This ticket is closed and cannot receive new replies.');
+        }
+
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:5000'],
+        ]);
+
+        SupportTicketReply::create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $request->user()->id,
+            'message' => $validated['message'],
+        ]);
+
+        $ticket->update([
+            'status' => 'open',
+            'last_reply_at' => now(),
+        ]);
+
+        return back()->with('success', "Reply sent to Ticket #{$ticket->ticket_number}.");
     }
 
     private function createTicket(Request $request, string $role)

@@ -30,43 +30,55 @@
       </div>
     @endif
 
-    <div class="space-y-4">
-      @forelse ($tickets as $ticket)
-        <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono-code text-xs font-semibold text-emerald-700">#{{ $ticket->ticket_number }}</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">{{ $ticket->category }}</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium {{ $ticket->priority === 'high' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600' }}">{{ ucfirst($ticket->priority) }}</span>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium {{ $ticket->status === 'open' ? 'bg-amber-50 text-amber-700' : ($ticket->status === 'answered' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600') }}">
-              {{ ucfirst($ticket->status) }}
-            </span>
-          </div>
-
-          <h3 class="text-base font-medium text-[#171717]">{{ $ticket->subject }}</h3>
-          <p class="text-xs text-[#707070]">Created {{ $ticket->created_at->diffForHumans() }}</p>
-          <div class="p-3.5 rounded-md bg-[#fafafa] border border-[#ededed] text-sm text-[#171717] whitespace-pre-line">{{ $ticket->message }}</div>
-
-          @if ($ticket->replies->isNotEmpty())
-            <div class="space-y-2.5 pl-4 border-l-2 border-emerald-500">
-              @foreach ($ticket->replies as $reply)
-                <div class="p-3 rounded-md bg-emerald-50/70 border border-emerald-200 text-xs space-y-1">
-                  <div class="flex items-center justify-between text-[#707070]">
-                    <strong class="text-emerald-800">{{ $reply->user?->name ?? 'Admin' }} (Admin Reply)</strong>
-                    <span>{{ $reply->created_at->format('d M Y, h:i A') }}</span>
-                  </div>
-                  <p class="text-sm text-[#171717] whitespace-pre-line">{{ $reply->message }}</p>
-                </div>
-              @endforeach
-            </div>
-          @endif
-        </div>
-      @empty
-        <div class="bg-white border border-[#dfdfdf] rounded-lg p-10 text-center text-sm text-[#707070]">
+    <div class="bg-white border border-[#dfdfdf] rounded-lg overflow-hidden">
+      @if ($tickets->isEmpty())
+        <div class="p-10 text-center text-sm text-[#707070]">
           No support tickets yet. Click <strong>New Ticket</strong> if you need assistance.
         </div>
-      @endforelse
+      @else
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#ededed] bg-[#fafafa] text-[11px] font-medium uppercase tracking-wider text-[#707070]">
+                <th class="px-5 py-3">Ticket</th>
+                <th class="px-5 py-3">Subject</th>
+                <th class="px-5 py-3">Category</th>
+                <th class="px-5 py-3">Priority</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3">Replies</th>
+                <th class="px-5 py-3">Created</th>
+                <th class="px-5 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#ededed] text-sm">
+              @foreach ($tickets as $ticket)
+                <tr class="hover:bg-[#fafafa] transition">
+                  <td class="px-5 py-3.5 font-mono-code text-xs font-semibold text-emerald-700">#{{ $ticket->ticket_number }}</td>
+                  <td class="px-5 py-3.5 font-medium text-[#171717]">
+                    <a href="{{ route('school.tickets.show', $ticket) }}" class="hover:text-emerald-600 transition">{{ $ticket->subject }}</a>
+                  </td>
+                  <td class="px-5 py-3.5 text-xs text-[#707070]">{{ $ticket->category }}</td>
+                  <td class="px-5 py-3.5">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-medium {{ $ticket->priority === 'high' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600' }}">{{ ucfirst($ticket->priority) }}</span>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium {{ $ticket->status === 'open' ? 'bg-amber-50 text-amber-700' : ($ticket->status === 'answered' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600') }}">
+                      {{ ucfirst($ticket->status) }}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-xs text-[#707070]">{{ $ticket->replies->count() }}</td>
+                  <td class="px-5 py-3.5 text-xs text-[#707070]">{{ $ticket->created_at->diffForHumans() }}</td>
+                  <td class="px-5 py-3.5 text-right">
+                    <a href="{{ route('school.tickets.show', $ticket) }}" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-md transition">
+                      Details
+                    </a>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
     </div>
 
     <div>{{ $tickets->links() }}</div>

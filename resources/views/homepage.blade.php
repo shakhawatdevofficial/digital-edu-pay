@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -66,7 +66,7 @@
         </a>
 
         <!-- Desktop Nav -->
-        <nav class="hidden lg:flex items-center gap-6 text-[15px] font-semibold text-slate-800">
+        <nav class="hidden lg:flex items-center gap-6 text-base font-semibold text-slate-800">
           @foreach ($navbarItems as $nav)
             @if ($nav->is_active_pill)
               <a href="{{ $nav->url }}" class="py-1.5 text-[#005a2b] font-bold border-b-2 border-[#005a2b] transition">
@@ -80,10 +80,10 @@
 
         <!-- Actions -->
         <div class="hidden lg:flex items-center gap-3 shrink-0">
-          <a href="{{ route('register') }}" class="px-5 py-2.5 text-[15px] font-bold text-[#005a2b] bg-white border border-[#005a2b] hover:bg-emerald-50 rounded-xl transition inline-flex items-center justify-center">
+          <a href="{{ route('register') }}" class="px-5 py-2.5 text-base font-bold text-[#005a2b] bg-white border border-[#005a2b] hover:bg-emerald-50 rounded-xl transition inline-flex items-center justify-center">
             স্কুল রেজিস্ট্রেশন
           </a>
-          <a href="{{ route('login') }}" class="px-5 py-2.5 text-[15px] font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+          <a href="{{ route('login') }}" class="px-5 py-2.5 text-base font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
             লগইন
             <i data-lucide="log-in" class="w-4 h-4"></i>
           </a>
@@ -106,10 +106,10 @@
         @endif
       @endforeach
       <div class="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
-        <a href="{{ route('register') }}" class="w-full py-2.5 text-sm font-bold text-[#005a2b] bg-white border border-[#005a2b] rounded-xl inline-flex items-center justify-center">
+        <a href="{{ route('register') }}" class="w-full py-2.5 text-[15px] font-bold text-[#005a2b] bg-white border border-[#005a2b] rounded-xl inline-flex items-center justify-center">
           স্কুল রেজিস্ট্রেশন
         </a>
-        <a href="{{ route('login') }}" class="w-full py-2.5 text-sm font-bold text-center text-white bg-[#005a2b] rounded-xl inline-flex items-center justify-center gap-2">
+        <a href="{{ route('login') }}" class="w-full py-2.5 text-[15px] font-bold text-center text-white bg-[#005a2b] rounded-xl inline-flex items-center justify-center gap-2">
           লগইন <i data-lucide="log-in" class="w-4 h-4"></i>
         </a>
       </div>
@@ -124,7 +124,7 @@
       <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-md xl:max-w-[460px] space-y-3 lg:space-y-3.5">
           @if (!empty($banner?->badge_text))
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#005a2b]/25 text-[#005a2b] text-xs sm:text-sm font-semibold shadow-xs">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#005a2b]/25 text-[#005a2b] text-[15px] sm:text-[15px] font-semibold shadow-xs">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-[#005a2b] shrink-0"></i>
               <span>{{ $banner->badge_text }}</span>
             </div>
@@ -144,18 +144,18 @@
           @endif
 
           @if (!empty($banner?->description))
-            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed font-medium">
+            <p class="text-[15px] sm:text-base text-slate-700 leading-relaxed font-medium">
               {{ $banner->description }}
             </p>
           @endif
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="{{ $banner?->primary_btn_url ?? '#packages' }}" class="px-6 py-2.5 sm:py-3 text-sm sm:text-[15px] font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-full shadow-md transition inline-flex items-center gap-2">
+            <a href="{{ $banner?->primary_btn_url ?? '#packages' }}" class="px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-full shadow-md transition inline-flex items-center gap-2">
               {{ $banner?->primary_btn_text ?? 'এখনই প্রতিষ্ঠান যুক্ত করুন' }}
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
             @if (!empty($banner?->secondary_btn_text))
-              <a href="{{ $banner->secondary_btn_url ?: '#how-it-works' }}" class="px-6 py-2.5 sm:py-3 text-sm sm:text-[15px] font-bold text-[#005a2b] bg-white/85 hover:bg-white border border-[#005a2b] rounded-full transition inline-flex items-center gap-2">
+              <a href="{{ $banner->secondary_btn_url ?: '#how-it-works' }}" class="px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-bold text-[#005a2b] bg-white/85 hover:bg-white border border-[#005a2b] rounded-full transition inline-flex items-center gap-2">
                 {{ $banner->secondary_btn_text }}
                 <i data-lucide="play" class="w-4 h-4 fill-[#005a2b]"></i>
               </a>
@@ -205,7 +205,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-10">
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">কীভাবে কাজ করে</h2>
-        <p class="text-slate-700 text-sm sm:text-base mt-2">মাত্র ৫টি সহজ ধাপে আপনার প্রতিষ্ঠানকে ডিজিটাল ফি ম্যানেজমেন্ট নিয়ে আসুন</p>
+        <p class="text-slate-700 text-[15px] sm:text-base mt-2">মাত্র ৫টি সহজ ধাপে আপনার প্রতিষ্ঠানকে ডিজিটাল ফি ম্যানেজমেন্ট নিয়ে আসুন</p>
       </div>
 
       @php
@@ -215,7 +215,7 @@
       <div class="flex flex-col lg:flex-row items-stretch justify-between gap-4 lg:gap-2">
         @foreach ($howItWorks as $step)
           <div class="relative flex-1 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#007a33]/40 transition p-5 pt-6 flex flex-col justify-between">
-            <span class="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-[#007a33] text-white font-display text-xs font-bold flex items-center justify-center shadow-xs">
+            <span class="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-[#007a33] text-white font-display text-[15px] font-bold flex items-center justify-center shadow-xs">
               {{ str_pad($step->step_number, 2, '0', STR_PAD_LEFT) }}
             </span>
 
@@ -223,10 +223,10 @@
               <div class="w-9 h-9 text-[#007a33] flex items-center justify-center shrink-0">
                 <i data-lucide="{{ $step->icon ?? $stepIcons[$loop->index % count($stepIcons)] }}" class="w-8 h-8 stroke-[1.75]"></i>
               </div>
-              <h3 class="font-display font-bold text-[15px] text-slate-900 leading-snug">{{ $step->title }}</h3>
+              <h3 class="font-display font-bold text-base text-slate-900 leading-snug">{{ $step->title }}</h3>
             </div>
 
-            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed text-center">{{ $step->description }}</p>
+            <p class="text-[15px] sm:text-base text-slate-600 leading-relaxed text-center">{{ $step->description }}</p>
           </div>
 
           @if (!$loop->last)
@@ -246,7 +246,7 @@
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
           এক প্ল্যাটফর্মে সম্পূর্ণ ফি ম্যানেজমেন্ট
         </h2>
-        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+        <p class="text-slate-700 text-[15px] sm:text-base leading-relaxed">
           শিক্ষা প্রতিষ্ঠানের দৈনন্দিন ফি ব্যবস্থাপনার জন্য প্রয়োজনীয় সবকিছু—একই প্ল্যাটফর্মে।
         </p>
       </div>
@@ -258,8 +258,8 @@
               <i data-lucide="{{ $feature->icon }}" class="w-6 h-6"></i>
             </div>
             <div>
-              <h3 class="font-display font-bold text-[15px] text-slate-900 leading-snug">{{ $feature->title }}</h3>
-              <p class="text-xs sm:text-[13px] text-slate-600 mt-1.5 leading-relaxed">{{ $feature->description }}</p>
+              <h3 class="font-display font-bold text-base text-slate-900 leading-snug">{{ $feature->title }}</h3>
+              <p class="text-[15px] sm:text-base text-slate-600 mt-1.5 leading-relaxed">{{ $feature->description }}</p>
             </div>
           </div>
         @endforeach
@@ -277,12 +277,12 @@
             {{ $dashboardPreview?->title ?: 'এক নজরে আপনার প্রতিষ্ঠানের হিসাব' }}
           </h2>
           @if (!empty($dashboardPreview?->description))
-            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+            <p class="text-[15px] sm:text-base text-slate-700 leading-relaxed">
               {{ $dashboardPreview->description }}
             </p>
           @endif
           @if (!empty($dashboardPreview?->highlights))
-            <ul class="space-y-2.5 pt-2 text-sm font-semibold text-slate-800">
+            <ul class="space-y-2.5 pt-2 text-[15px] font-semibold text-slate-800">
               @foreach ($dashboardPreview->highlights as $hl)
                 <li class="flex items-center gap-2.5">
                   <i data-lucide="check" class="w-4 h-4 text-[#007a33] shrink-0"></i>
@@ -305,7 +305,7 @@
   <section class="py-14 lg:py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-xl mx-auto mb-10">
-        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-[15px] font-bold tracking-wide">
           আমাদের অর্জন
         </span>
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b] mt-3">
@@ -330,7 +330,7 @@
               <i data-lucide="{{ $stat->icon }}" class="w-6 h-6"></i>
             </div>
             <p class="font-display text-2xl sm:text-3xl font-extrabold {{ $stat->color === 'purple' ? 'text-[#005a2b]' : 'text-slate-900' }}">{{ $stat->value }}</p>
-            <p class="text-sm font-medium text-slate-600 mt-1">{{ $stat->label }}</p>
+            <p class="text-[15px] font-medium text-slate-600 mt-1">{{ $stat->label }}</p>
           </div>
         @endforeach
       </div>
@@ -344,7 +344,7 @@
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
           প্রতিষ্ঠানের জন্য তৈরি
         </h2>
-        <p class="text-sm sm:text-base text-slate-700">
+        <p class="text-[15px] sm:text-base text-slate-700">
           দেশের বিভিন্ন ধরনের শিক্ষা প্রতিষ্ঠানের জন্য উপযোগী ও নমনীয় সমাধান
         </p>
       </div>
@@ -391,7 +391,7 @@
           <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
             অভিভাবকদের জন্য আলাদা পোর্টাল
           </h2>
-          <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-2xl">
+          <p class="text-[15px] sm:text-base text-slate-700 leading-relaxed max-w-2xl">
             অভিভাবকরা তাদের লিংক করা সকল সন্তানের ফি, বকেয়া ও পেমেন্ট ইতিহাস দেখতে এবং নিরাপদভাবে অনলাইন পেমেন্ট করতে পারবেন।
           </p>
 
@@ -408,7 +408,7 @@
             @foreach ($portalItems as $pItem)
               <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-xs hover:shadow-sm hover:border-[#007a33]/40 transition flex items-center gap-2.5">
                 <i data-lucide="{{ $pItem['icon'] }}" class="w-6 h-6 text-[#007a33] shrink-0"></i>
-                <span class="text-xs font-bold text-slate-800 leading-snug">{{ $pItem['label'] }}</span>
+                <span class="text-[15px] font-bold text-slate-800 leading-snug">{{ $pItem['label'] }}</span>
               </div>
             @endforeach
           </div>
@@ -424,7 +424,7 @@
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">
           নিরাপদ পেমেন্ট, স্বচ্ছ হিসাব
         </h2>
-        <p class="text-sm sm:text-base text-slate-700 mt-2">
+        <p class="text-[15px] sm:text-base text-slate-700 mt-2">
           আপনার প্রতিষ্ঠানের অর্থ লেনদেনকে আরও নিরাপদ, স্বচ্ছ ও নিয়ন্ত্রিত করতে আমাদের রয়েছে আধুনিক ব্যবস্থা।
         </p>
       </div>
@@ -457,7 +457,7 @@
             </div>
             <div>
               <h3 class="font-display font-bold text-base text-slate-900">{{ $sItem['title'] }}</h3>
-              <p class="text-xs sm:text-[13px] text-slate-600 mt-1 leading-relaxed">{{ $sItem['desc'] }}</p>
+              <p class="text-[15px] sm:text-base text-slate-600 mt-1 leading-relaxed">{{ $sItem['desc'] }}</p>
             </div>
           </div>
         @endforeach
@@ -470,7 +470,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">আপনার প্রতিষ্ঠানের জন্য সঠিক প্যাকেজ বেছে নিন</h2>
-        <p class="text-slate-700 text-sm sm:text-base">স্বচ্ছ মাসিক ও বার্ষিক মূল্য—কোনো লুকানো চার্জ নেই</p>
+        <p class="text-slate-700 text-[15px] sm:text-base">স্বচ্ছ মাসিক ও বার্ষিক মূল্য—কোনো লুকানো চার্জ নেই</p>
       </div>
 
       <div id="pricingGrid" class="grid md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
@@ -478,12 +478,12 @@
       </div>
 
       <!-- Mandatory VAT & Add-on Notes -->
-      <div class="mt-8 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+      <div class="mt-8 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[15px] sm:text-[15px] text-slate-600">
         <div class="space-y-1">
           <p class="font-semibold text-slate-800">* সকল ফি ও চার্জের উপর {{ (float) ($generalSetting?->vat_percentage ?? 5) }}% ভ্যাট প্রযোজ্য</p>
           <p>* প্রতিটি অ্যাড-অনের জন্য আলাদা চার্জ প্রযোজ্য</p>
         </div>
-        <span class="text-xs font-semibold text-[#005a2b] bg-[#eaf7ee] px-3 py-1.5 rounded-lg self-start sm:self-center">
+        <span class="text-[15px] font-semibold text-[#005a2b] bg-[#eaf7ee] px-3 py-1.5 rounded-lg self-start sm:self-center">
           DigiPay-এর মাধ্যমে মাসিক বিলিং
         </span>
       </div>
@@ -494,9 +494,9 @@
   <section class="py-14 lg:py-16 bg-gradient-to-b from-[#f4fbf6] to-white border-t border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">গ্রাহকের মতামত</span>
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-[15px] font-bold tracking-wide">গ্রাহকের মতামত</span>
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b] mt-3">প্রতিষ্ঠান ও অভিভাবকদের মতামত</h2>
-        <p class="text-sm sm:text-base text-slate-700 mt-2">আমাদের প্ল্যাটফর্ম ব্যবহার করে দেশের বিভিন্ন শিক্ষা প্রতিষ্ঠান ও অভিভাবকদের অভিজ্ঞতা</p>
+        <p class="text-[15px] sm:text-base text-slate-700 mt-2">আমাদের প্ল্যাটফর্ম ব্যবহার করে দেশের বিভিন্ন শিক্ষা প্রতিষ্ঠান ও অভিভাবকদের অভিজ্ঞতা</p>
       </div>
 
       <div class="relative px-2 sm:px-6">
@@ -520,9 +520,9 @@
                     <i data-lucide="star" class="w-3.5 h-3.5 {{ $i <= $item->rating ? 'fill-current' : 'text-slate-300' }}"></i>
                   @endfor
                 </div>
-                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed mt-1.5">"{{ $item->message }}"</p>
-                <p class="font-bold text-sm text-slate-900 mt-2.5">{{ $item->name }}</p>
-                <p class="text-xs text-slate-500">{{ $item->designation }}</p>
+                <p class="text-[15px] sm:text-base text-slate-700 leading-relaxed mt-1.5">"{{ $item->message }}"</p>
+                <p class="font-bold text-[15px] text-slate-900 mt-2.5">{{ $item->name }}</p>
+                <p class="text-[15px] text-slate-500">{{ $item->designation }}</p>
               </div>
             </div>
           @endforeach
@@ -568,7 +568,7 @@
   <section id="faq" class="py-14 lg:py-16 bg-gradient-to-b from-white to-[#f4fbf6] border-t border-slate-200/70">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-10">
-        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">প্রশ্ন ও উত্তর</span>
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-[15px] font-bold tracking-wide">প্রশ্ন ও উত্তর</span>
         <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#005a2b] mt-3">সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)</h2>
       </div>
 
@@ -579,14 +579,14 @@
       <div class="space-y-3" id="faqList">
         @foreach ($faqs as $faq)
           <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:border-[#007a33]/40 transition">
-            <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 cursor-pointer">
+            <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[15px] sm:text-base text-slate-900 cursor-pointer">
               <span class="flex items-center gap-3">
                 <span class="text-[#005a2b] font-extrabold shrink-0">{{ strtr((string) $loop->iteration, $bnDigits) }}.</span>
                 <span>{{ $faq->question }}</span>
               </span>
               <i data-lucide="plus" class="w-5 h-5 text-[#007a33] shrink-0 transition-transform duration-200"></i>
             </button>
-            <div class="faq-body hidden px-5 pb-4 pl-11 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+            <div class="faq-body hidden px-5 pb-4 pl-11 text-[15px] text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
               {{ $faq->answer }}
             </div>
           </div>
@@ -599,47 +599,47 @@
   <section id="contact-us" class="py-14 lg:py-16 bg-white border-t border-slate-200/70">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-10 space-y-2">
-        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-xs font-bold tracking-wide">
+        <span class="inline-block px-4 py-1 rounded-full bg-[#005a2b] text-white text-[15px] font-bold tracking-wide">
           যোগাযোগ করুন
         </span>
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#005a2b]">আমাদের সাথে যোগাযোগ করুন</h2>
-        <p class="text-sm sm:text-base text-slate-700">Digital Edu Pay সম্পর্কে কোনো প্রশ্ন থাকলে আমাদের বার্তা পাঠান, আমাদের টিম দ্রুত উত্তর দেবে।</p>
+        <p class="text-[15px] sm:text-base text-slate-700">Digital Edu Pay সম্পর্কে কোনো প্রশ্ন থাকলে আমাদের বার্তা পাঠান, আমাদের টিম দ্রুত উত্তর দেবে।</p>
       </div>
 
       <div class="bg-[#f8fcf9] border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs">
-        <div id="contactAlert" class="hidden mb-5 px-4 py-3 rounded-xl text-xs font-medium"></div>
+        <div id="contactAlert" class="hidden mb-5 px-4 py-3 rounded-xl text-[15px] font-medium"></div>
 
         <form id="contactForm" class="space-y-4">
           @csrf
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label for="contactName" class="block text-xs font-bold text-slate-700 mb-1.5">আপনার নাম</label>
-              <input type="text" id="contactName" name="name" required placeholder="আপনার পুরো নাম লিখুন" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
+              <label for="contactName" class="block text-[15px] font-bold text-slate-700 mb-1.5">আপনার নাম</label>
+              <input type="text" id="contactName" name="name" required placeholder="আপনার পুরো নাম লিখুন" class="w-full px-3.5 py-2.5 text-[15px] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
             <div>
-              <label for="contactEmail" class="block text-xs font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা</label>
-              <input type="email" id="contactEmail" name="email" required placeholder="you@school.edu.bd" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
+              <label for="contactEmail" class="block text-[15px] font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা</label>
+              <input type="email" id="contactEmail" name="email" required placeholder="you@school.edu.bd" class="w-full px-3.5 py-2.5 text-[15px] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label for="contactPhone" class="block text-xs font-bold text-slate-700 mb-1.5">মোবাইল নম্বর (১১ ডিজিট)</label>
-              <input type="tel" id="contactPhone" name="phone" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
+              <label for="contactPhone" class="block text-[15px] font-bold text-slate-700 mb-1.5">মোবাইল নম্বর (১১ ডিজিট)</label>
+              <input type="tel" id="contactPhone" name="phone" maxlength="11" minlength="11" pattern="01[3-9][0-9]{8}" inputmode="numeric" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 text-[15px] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
             <div>
-              <label for="contactSubject" class="block text-xs font-bold text-slate-700 mb-1.5">বিষয়</label>
-              <input type="text" id="contactSubject" name="subject" required placeholder="যেমন: প্যাকেজ সম্পর্কে জানতে চাই" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
+              <label for="contactSubject" class="block text-[15px] font-bold text-slate-700 mb-1.5">বিষয়</label>
+              <input type="text" id="contactSubject" name="subject" required placeholder="যেমন: প্যাকেজ সম্পর্কে জানতে চাই" class="w-full px-3.5 py-2.5 text-[15px] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]" />
             </div>
           </div>
 
           <div>
-            <label for="contactMessage" class="block text-xs font-bold text-slate-700 mb-1.5">বার্তা</label>
-            <textarea id="contactMessage" name="message" rows="4" required placeholder="আপনার বার্তা লিখুন..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]"></textarea>
+            <label for="contactMessage" class="block text-[15px] font-bold text-slate-700 mb-1.5">বার্তা</label>
+            <textarea id="contactMessage" name="message" rows="4" required placeholder="আপনার বার্তা লিখুন..." class="w-full px-3.5 py-2.5 text-[15px] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a33] focus:border-[#007a33]"></textarea>
           </div>
 
           <div class="flex justify-end pt-1">
-            <button type="submit" id="contactSubmitBtn" class="px-7 py-3 text-sm font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-full shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
+            <button type="submit" id="contactSubmitBtn" class="px-7 py-3 text-[15px] font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-full shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
               <span>বার্তা পাঠান</span>
               <i data-lucide="send" class="w-4 h-4"></i>
             </button>
@@ -679,19 +679,19 @@
             const data = await res.json();
 
             if (res.ok) {
-              alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
+              alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-[15px] font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
               alertBox.textContent = data.message || 'Message sent successfully!';
               alertBox.classList.remove('hidden');
               form.reset();
               if (typeof showToast === 'function') showToast(data.message);
             } else {
               const firstErr = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Something went wrong.');
-              alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+              alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-[15px] font-medium bg-rose-50 border border-rose-200 text-rose-700';
               alertBox.textContent = firstErr;
               alertBox.classList.remove('hidden');
             }
           } catch (err) {
-            alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+            alertBox.className = 'mb-5 px-4 py-3 rounded-xl text-[15px] font-medium bg-rose-50 border border-rose-200 text-rose-700';
             alertBox.textContent = 'Network error. Please try again.';
             alertBox.classList.remove('hidden');
           } finally {
@@ -715,7 +715,7 @@
             <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
               আপনার প্রতিষ্ঠানের ফি ব্যবস্থাপনাকে ডিজিটাল করুন
             </h2>
-            <p class="text-sm sm:text-base text-emerald-100 mt-2 max-w-2xl">
+            <p class="text-[15px] sm:text-base text-emerald-100 mt-2 max-w-2xl">
               আজই Digital Edu Pay-এ আপনার শিক্ষা প্রতিষ্ঠান যুক্ত করুন এবং উপভোগ করুন সহজ, নিরাপদ ও স্মার্ট ফি ম্যানেজমেন্ট।
             </p>
           </div>
@@ -731,17 +731,17 @@
 
   <!-- Footer -->
   <footer id="contact" class="bg-white text-slate-700 pt-14 pb-8 border-t border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-[15px]">
       <div class="space-y-3 lg:col-span-1">
         <a href="#top" class="inline-block">
           <img src="{{ asset($generalSetting?->logo ?: 'assets/images/logo.png') }}" alt="{{ $generalSetting?->site_title ?: 'Digital Edu Pay' }}" class="h-14 w-auto object-contain" />
         </a>
-        <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">{{ $footerSetting?->description ?: 'স্কুল, কলেজ, মাদ্রাসা ও কোচিং সেন্টারের জন্য সমন্বিত ফি কালেকশন ও বিলিং ম্যানেজমেন্ট প্ল্যাটফর্ম।' }}</p>
+        <p class="text-[15px] sm:text-base text-slate-600 leading-relaxed">{{ $footerSetting?->description ?: 'স্কুল, কলেজ, মাদ্রাসা ও কোচিং সেন্টারের জন্য সমন্বিত ফি কালেকশন ও বিলিং ম্যানেজমেন্ট প্ল্যাটফর্ম।' }}</p>
       </div>
 
       <div>
         <h4 class="text-[#005a2b] font-bold text-base mb-3.5">দ্রুত লিংক</h4>
-        <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-600">
+        <ul class="space-y-2.5 text-[15px] sm:text-base text-slate-600">
           @foreach ($footerSetting?->quick_links ?? [] as $qLink)
             <li><a href="{{ $qLink['url'] ?? '#' }}" class="hover:text-[#005a2b] transition flex items-center gap-1.5"><span class="text-[#007a33]">&bull;</span> {{ $qLink['label'] ?? '' }}</a></li>
           @endforeach
@@ -750,7 +750,7 @@
 
       <div>
         <h4 class="text-[#005a2b] font-bold text-base mb-3.5">প্ল্যাটফর্ম</h4>
-        <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-600">
+        <ul class="space-y-2.5 text-[15px] sm:text-base text-slate-600">
           @foreach ($footerSetting?->platform_links ?? [] as $pLink)
             <li><a href="{{ $pLink['url'] ?? '#' }}" class="hover:text-[#005a2b] transition flex items-center gap-1.5"><span class="text-[#007a33]">&bull;</span> {{ $pLink['label'] ?? '' }}</a></li>
           @endforeach
@@ -759,7 +759,7 @@
 
       <div>
         <h4 class="text-[#005a2b] font-bold text-base mb-3.5">যোগাযোগ</h4>
-        <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-600">
+        <ul class="space-y-2.5 text-[15px] sm:text-base text-slate-600">
           @if (!empty($footerSetting?->phone))
             <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-[#007a33] shrink-0"></i> {{ $footerSetting->phone }}</li>
           @endif
@@ -785,7 +785,7 @@
         </div>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-200 text-xs text-center text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-200 text-[15px] text-center text-slate-500">
       {{ $footerSetting?->copyright_text ?: '© 2026 Digital Edu Pay. সর্বস্বত্ব সংরক্ষিত।' }}
     </div>
   </footer>
@@ -799,20 +799,20 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg text-[15px] font-semibold">
         <button type="button" id="loginTabParent" onclick="setLoginRole('parent')" class="py-2 rounded-md bg-white text-slate-900 shadow-xs">Parent / Student</button>
         <button type="button" id="loginTabSchool" onclick="setLoginRole('school')" class="py-2 rounded-md text-slate-600">School Admin</button>
       </div>
       <form id="loginForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email or Phone</label>
-          <input type="text" required placeholder="admin@school.edu.bd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Email or Phone</label>
+          <input type="text" required placeholder="admin@school.edu.bd" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" required placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" required placeholder="••••••••" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
-        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Sign In</button>
+        <button type="submit" class="w-full py-2.5 text-[15px] font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Sign In</button>
       </form>
     </div>
   </div>
@@ -823,7 +823,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display font-bold text-lg text-slate-900">Parent Registration</h3>
-          <p class="text-xs text-slate-500">Select your institution to create a parent account.</p>
+          <p class="text-[15px] text-slate-500">Select your institution to create a parent account.</p>
         </div>
         <button type="button" onclick="closeModal('registerModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -831,8 +831,8 @@
       </div>
       <form id="registerForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Select School</label>
-          <select required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]">
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Select School</label>
+          <select required class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]">
             <option value="">Choose a school...</option>
             <option value="abc">ABC High School</option>
             <option value="model">Dhaka Model College</option>
@@ -840,24 +840,24 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Full Name</label>
-          <input type="text" required placeholder="Enter full name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Parent Full Name</label>
+          <input type="text" required placeholder="Enter full name" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-            <input type="tel" required placeholder="017XXXXXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+            <label class="block text-[15px] font-semibold text-slate-700 mb-1">Phone Number</label>
+            <input type="tel" required placeholder="017XXXXXXXX" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-            <input type="email" required placeholder="parent@mail.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+            <label class="block text-[15px] font-semibold text-slate-700 mb-1">Email</label>
+            <input type="email" required placeholder="parent@mail.com" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" required placeholder="Create password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" required placeholder="Create password" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
-        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Create Account</button>
+        <button type="submit" class="w-full py-2.5 text-[15px] font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Create Account</button>
       </form>
     </div>
   </div>
@@ -868,7 +868,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display font-bold text-lg text-slate-900">School Onboarding</h3>
-          <p class="text-xs text-[#005a2b] font-semibold" id="orderSummaryText"></p>
+          <p class="text-[15px] text-[#005a2b] font-semibold" id="orderSummaryText"></p>
         </div>
         <button type="button" onclick="closeModal('orderModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -876,24 +876,24 @@
       </div>
       <form id="orderForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Institution Name</label>
-          <input type="text" required placeholder="e.g. Ideal School & College" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Institution Name</label>
+          <input type="text" required placeholder="e.g. Ideal School & College" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
-          <input type="email" required placeholder="principal@school.edu.bd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Admin Email</label>
+          <input type="email" required placeholder="principal@school.edu.bd" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
-          <input type="tel" required placeholder="018XXXXXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
+          <label class="block text-[15px] font-semibold text-slate-700 mb-1">Contact Phone</label>
+          <input type="tel" required placeholder="018XXXXXXXX" class="w-full px-3 py-2 text-[15px] border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007a33]" />
         </div>
-        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Proceed to DigiPay Checkout</button>
+        <button type="submit" class="w-full py-2.5 text-[15px] font-semibold text-white bg-[#005a2b] hover:bg-[#004420] rounded-lg transition">Proceed to DigiPay Checkout</button>
       </form>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-[15px] px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toastMsg">Done</span>
   </div>
@@ -964,11 +964,11 @@
       const yBtn = document.getElementById('homeTabYearly');
       if (mBtn && yBtn) {
         if (cycle === 'monthly') {
-          mBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer';
-          yBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          mBtn.className = 'px-5 py-2 text-[15px] font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer';
+          yBtn.className = 'px-5 py-2 text-[15px] font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
         } else {
-          yBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer';
-          mBtn.className = 'px-5 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          yBtn.className = 'px-5 py-2 text-[15px] font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer';
+          mBtn.className = 'px-5 py-2 text-[15px] font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
         }
       }
       renderPricing();
@@ -986,8 +986,8 @@
         tabs.className = 'flex justify-center mb-8';
         tabs.innerHTML = `
           <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
-            <button type="button" id="homeTabMonthly" onclick="setHomeBillingCycle('monthly')" class="px-5 py-2 text-xs font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer">মাসিক</button>
-            <button type="button" id="homeTabYearly" onclick="setHomeBillingCycle('yearly')" class="px-5 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">বার্ষিক</button>
+            <button type="button" id="homeTabMonthly" onclick="setHomeBillingCycle('monthly')" class="px-5 py-2 text-[15px] font-bold rounded-lg bg-[#005a2b] text-white shadow-xs transition cursor-pointer">মাসিক</button>
+            <button type="button" id="homeTabYearly" onclick="setHomeBillingCycle('yearly')" class="px-5 py-2 text-[15px] font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">বার্ষিক</button>
           </div>
         `;
         grid.parentNode.insertBefore(tabs, grid);
@@ -998,7 +998,7 @@
         const iconName = planIcons[pIdx % planIcons.length];
         return `
           <div class="flex flex-col ${plan.popular ? 'bg-[#eaf7ee] border-[#007a33] ring-2 ring-[#007a33]/20' : 'bg-white border-slate-200'} rounded-2xl border p-6 shadow-xs relative">
-            ${plan.popular ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#007a33] text-white text-xs font-bold rounded-full shadow-xs whitespace-nowrap">সর্বাধিক জনপ্রিয়</span>' : ''}
+            ${plan.popular ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#007a33] text-white text-[15px] font-bold rounded-full shadow-xs whitespace-nowrap">সর্বাধিক জনপ্রিয়</span>' : ''}
             <div class="flex items-start gap-3">
               <div class="w-10 h-10 rounded-xl ${plan.popular ? 'bg-white text-[#007a33]' : 'bg-[#eaf7ee] text-[#007a33]'} flex items-center justify-center shrink-0 mt-0.5">
                 <i data-lucide="${iconName}" class="w-5 h-5"></i>
@@ -1007,16 +1007,16 @@
                 <h3 class="font-display font-bold text-lg text-slate-900">${plan.name}</h3>
                 <div class="mt-0.5 flex items-baseline gap-1">
                   <span class="font-display font-extrabold text-2xl text-slate-900" id="price-${plan.key}">&#2547;${getHomeRangePrice(current).toLocaleString()}</span>
-                  <span class="text-xs font-semibold text-slate-600">/ ${homeBillingCycle === 'yearly' ? 'বছর' : 'মাস'}</span>
+                  <span class="text-[15px] font-semibold text-slate-600">/ ${homeBillingCycle === 'yearly' ? 'বছর' : 'মাস'}</span>
                 </div>
               </div>
             </div>
 
             <div class="mt-4 pt-4 border-t ${plan.popular ? 'border-[#007a33]/15' : 'border-slate-100'} space-y-2 flex-1">
               ${plan.ranges.length > 1 ? `
-                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">শিক্ষার্থী সংখ্যা নির্বাচন করুন</p>
+                <p class="text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">শিক্ষার্থী সংখ্যা নির্বাচন করুন</p>
                 ${plan.ranges.map((r, rIdx) => `
-                  <label class="flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs cursor-pointer transition ${rIdx === plan.selectedIdx ? 'border-[#007a33] bg-white text-[#005a2b] font-semibold' : 'border-slate-200 bg-white/70 hover:bg-white text-slate-700'}">
+                  <label class="flex items-center justify-between px-3 py-1.5 rounded-lg border text-[15px] cursor-pointer transition ${rIdx === plan.selectedIdx ? 'border-[#007a33] bg-white text-[#005a2b] font-semibold' : 'border-slate-200 bg-white/70 hover:bg-white text-slate-700'}">
                     <span class="flex items-center gap-2">
                       <input type="radio" name="range-${plan.key}" ${rIdx === plan.selectedIdx ? 'checked' : ''} onchange="selectRange(${pIdx}, ${rIdx})" class="accent-[#007a33]" />
                       ${r.label}
@@ -1026,12 +1026,12 @@
                 `).join('')}
               ` : ''}
 
-              <ul class="pt-2 space-y-2 text-xs sm:text-[13px] text-slate-700">
+              <ul class="pt-2 space-y-2 text-[15px] sm:text-base text-slate-700">
                 ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-[#007a33] font-bold">&#10003;</span> ${f}</li>`).join('')}
               </ul>
             </div>
 
-            <a href="{{ url('/school') }}" class="mt-6 w-full py-2.5 text-sm font-bold rounded-full transition bg-[#005a2b] hover:bg-[#004420] text-white inline-flex items-center justify-center gap-2 shadow-xs">
+            <a href="{{ url('/school') }}" class="mt-6 w-full py-2.5 text-[15px] font-bold rounded-full transition bg-[#005a2b] hover:bg-[#004420] text-white inline-flex items-center justify-center gap-2 shadow-xs">
               প্যাকেজটি নিন <span>&rarr;</span>
             </a>
           </div>
@@ -1050,11 +1050,11 @@
                 <p class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${cp.subtitle || 'কাস্টম মূল্য'}</p>
               </div>
             </div>
-            <ul class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs sm:text-[13px] text-slate-700">
+            <ul class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-[15px] sm:text-base text-slate-700">
               ${(cp.features || []).map(f => `<li class="flex items-center gap-2"><span class="text-[#007a33] font-bold">&#10003;</span> ${f}</li>`).join('')}
             </ul>
           </div>
-          <a href="#contact-us" class="mt-6 w-full py-2.5 text-sm font-bold rounded-full bg-[#005a2b] hover:bg-[#004420] text-white transition inline-flex items-center justify-center gap-2 shadow-xs">
+          <a href="#contact-us" class="mt-6 w-full py-2.5 text-[15px] font-bold rounded-full bg-[#005a2b] hover:bg-[#004420] text-white transition inline-flex items-center justify-center gap-2 shadow-xs">
             যোগাযোগ করুন <span>&rarr;</span>
           </a>
         </div>
