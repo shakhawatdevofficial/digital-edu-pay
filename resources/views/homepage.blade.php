@@ -81,13 +81,71 @@
 
         <!-- Actions -->
         <div class="hidden lg:flex items-center gap-3 shrink-0">
-          <a href="{{ route('register') }}" class="px-5 py-2.5 text-base font-bold text-[#005a2b] bg-white border border-[#005a2b] hover:bg-emerald-50 rounded-xl transition inline-flex items-center justify-center">
-            স্কুল রেজিস্ট্রেশন
-          </a>
-          <a href="{{ route('login') }}" class="px-5 py-2.5 text-base font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
-            লগইন
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-          </a>
+          @auth
+            @php
+              $authUser = auth()->user();
+              $rolePrefix = match ($authUser->role) {
+                  'admin' => 'admin',
+                  'school' => 'school',
+                  'parent' => 'parent',
+                  default => 'admin',
+              };
+            @endphp
+            <div class="relative" id="homeUserMenuWrap">
+              <button type="button" onclick="document.getElementById('homeUserDropdown').classList.toggle('hidden')"
+                      class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-[#005a2b] transition cursor-pointer">
+                @if ($authUser->photo)
+                  <img src="{{ asset($authUser->photo) }}" alt="{{ $authUser->name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200" />
+                @else
+                  <div class="w-9 h-9 rounded-full bg-[#e6f7ef] text-[#005a2b] flex items-center justify-center text-sm font-bold border border-[#b7ebd0]">
+                    {{ strtoupper(substr($authUser->name, 0, 1)) }}
+                  </div>
+                @endif
+                <span class="text-sm font-semibold text-slate-800 max-w-[140px] truncate">{{ $authUser->name }}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+              </button>
+
+              <div id="homeUserDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-sm">
+                <a href="{{ route($rolePrefix . '.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#005a2b] transition">
+                  <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                  <span>Dashboard</span>
+                </a>
+                <a href="{{ route($rolePrefix . '.profile') }}" class="flex items-center gap-2.5 px-4 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#005a2b] transition">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                  <span>Profile</span>
+                </a>
+                <a href="{{ route($rolePrefix . '.password') }}" class="flex items-center gap-2.5 px-4 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#005a2b] transition">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                  <span>Change Password</span>
+                </a>
+                <div class="border-t border-slate-100 my-1"></div>
+                <form method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-red-600 hover:bg-red-50 transition text-left cursor-pointer">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Logout</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+            <script>
+              document.addEventListener('click', function (e) {
+                const wrap = document.getElementById('homeUserMenuWrap');
+                const dd = document.getElementById('homeUserDropdown');
+                if (wrap && dd && !wrap.contains(e.target)) {
+                  dd.classList.add('hidden');
+                }
+              });
+            </script>
+          @else
+            <a href="{{ route('register') }}" class="px-5 py-2.5 text-base font-bold text-[#005a2b] bg-white border border-[#005a2b] hover:bg-emerald-50 rounded-xl transition inline-flex items-center justify-center">
+              স্কুল রেজিস্ট্রেশন
+            </a>
+            <a href="{{ route('login') }}" class="px-5 py-2.5 text-base font-bold text-white bg-[#005a2b] hover:bg-[#004420] rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+              লগইন
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+            </a>
+          @endauth
         </div>
 
         <!-- Mobile Menu Toggle -->
@@ -107,12 +165,30 @@
         @endif
       @endforeach
       <div class="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
-        <a href="{{ route('register') }}" class="w-full py-2.5 text-[15px] font-bold text-[#005a2b] bg-white border border-[#005a2b] rounded-xl inline-flex items-center justify-center">
-          স্কুল রেজিস্ট্রেশন
-        </a>
-        <a href="{{ route('login') }}" class="w-full py-2.5 text-[15px] font-bold text-center text-white bg-[#005a2b] rounded-xl inline-flex items-center justify-center gap-2">
-          লগইন <i data-lucide="log-in" class="w-4 h-4"></i>
-        </a>
+        @auth
+          @php
+            $rolePrefix = match (auth()->user()->role) {
+                'admin' => 'admin',
+                'school' => 'school',
+                'parent' => 'parent',
+                default => 'admin',
+            };
+          @endphp
+          <a href="{{ route($rolePrefix . '.dashboard') }}" class="w-full py-2.5 text-[15px] font-bold text-center text-white bg-[#005a2b] rounded-xl">Dashboard</a>
+          <a href="{{ route($rolePrefix . '.profile') }}" class="w-full py-2.5 text-[15px] font-bold text-center text-[#005a2b] bg-white border border-[#005a2b] rounded-xl">Profile</a>
+          <a href="{{ route($rolePrefix . '.password') }}" class="w-full py-2.5 text-[15px] font-bold text-center text-slate-700 bg-slate-50 border border-slate-200 rounded-xl">Change Password</a>
+          <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="w-full py-2.5 text-[15px] font-bold text-center text-red-600 bg-red-50 border border-red-200 rounded-xl">Logout</button>
+          </form>
+        @else
+          <a href="{{ route('register') }}" class="w-full py-2.5 text-[15px] font-bold text-[#005a2b] bg-white border border-[#005a2b] rounded-xl inline-flex items-center justify-center">
+            স্কুল রেজিস্ট্রেশন
+          </a>
+          <a href="{{ route('login') }}" class="w-full py-2.5 text-[15px] font-bold text-center text-white bg-[#005a2b] rounded-xl inline-flex items-center justify-center gap-2">
+            লগইন <i data-lucide="log-in" class="w-4 h-4"></i>
+          </a>
+        @endauth
       </div>
     </div>
   </header>

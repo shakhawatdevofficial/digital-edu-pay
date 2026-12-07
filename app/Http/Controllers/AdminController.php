@@ -53,10 +53,6 @@ class AdminController extends Controller
             $openTickets = \App\Models\SupportTicket::whereIn('status', ['open', 'in_progress'])->count();
             $totalPlans = \App\Models\Plan::count();
 
-            $recentInstitutions = \App\Models\Institution::with('category')->latest()->take(5)->get();
-            $recentSubscriptions = \App\Models\Subscription::with(['user', 'plan'])->latest()->take(5)->get();
-            $recentTickets = \App\Models\SupportTicket::with('user')->latest()->take(5)->get();
-
             // Monthly revenue for last 6 months (Chart.js)
             $monthlyLabels = [];
             $monthlyRevenue = [];
@@ -81,15 +77,20 @@ class AdminController extends Controller
                 'totalContacts',
                 'openTickets',
                 'totalPlans',
-                'recentInstitutions',
-                'recentSubscriptions',
-                'recentTickets',
                 'monthlyLabels',
                 'monthlyRevenue'
             );
         });
 
-        return view('admin.dashboard', $data);
+        $recentInstitutions = \App\Models\Institution::with('category')->latest()->take(5)->get();
+        $recentSubscriptions = \App\Models\Subscription::with(['user', 'plan'])->latest()->take(5)->get();
+        $recentTickets = \App\Models\SupportTicket::with('user')->latest()->take(5)->get();
+
+        return view('admin.dashboard', array_merge($data, compact(
+            'recentInstitutions',
+            'recentSubscriptions',
+            'recentTickets'
+        )));
     }
 
     public function reports(Request $request)
