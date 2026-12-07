@@ -74,17 +74,21 @@ class AppServiceProvider extends ServiceProvider
         }
 
         try {
-            if (Schema::hasTable('email_settings') && ($setting = Cache::rememberForever('email_settings', fn () => EmailSetting::first()))) {
-                config([
-                    'mail.default' => $setting->mail_mailer,
-                    'mail.mailers.smtp.host' => $setting->mail_host,
-                    'mail.mailers.smtp.port' => $setting->mail_port,
-                    'mail.mailers.smtp.username' => $setting->mail_username,
-                    'mail.mailers.smtp.password' => $setting->mail_password,
-                    'mail.mailers.smtp.encryption' => $setting->mail_encryption,
-                    'mail.from.address' => $setting->mail_from_address,
-                    'mail.from.name' => $setting->mail_from_name,
-                ]);
+            if (Schema::hasTable('email_settings')) {
+                $emailArr = Cache::rememberForever('email_settings', fn () => EmailSetting::first()?->toArray());
+                if ($emailArr) {
+                    $setting = (object) $emailArr;
+                    config([
+                        'mail.default' => $setting->mail_mailer,
+                        'mail.mailers.smtp.host' => $setting->mail_host,
+                        'mail.mailers.smtp.port' => $setting->mail_port,
+                        'mail.mailers.smtp.username' => $setting->mail_username,
+                        'mail.mailers.smtp.password' => $setting->mail_password,
+                        'mail.mailers.smtp.encryption' => $setting->mail_encryption,
+                        'mail.from.address' => $setting->mail_from_address,
+                        'mail.from.name' => $setting->mail_from_name,
+                    ]);
+                }
             }
         } catch (Throwable) {
             // Ignore during early boot / before migrations
@@ -92,7 +96,8 @@ class AppServiceProvider extends ServiceProvider
 
         try {
             if (Schema::hasTable('general_settings')) {
-                View::share('generalSetting', Cache::rememberForever('general_settings', fn () => GeneralSetting::first()));
+                $generalArr = Cache::rememberForever('general_settings', fn () => GeneralSetting::first()?->toArray());
+                View::share('generalSetting', $generalArr ? (object) $generalArr : null);
             }
         } catch (Throwable) {
             // Ignore during early boot / before migrations
