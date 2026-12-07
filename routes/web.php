@@ -27,7 +27,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
-Route::get('/register', [SchoolRegisterController::class, 'showRegistrationForm'])->name('register');
+Route::get('/register', [SchoolRegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [SchoolRegisterController::class, 'register'])->name('register.submit');
 
 Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function () {

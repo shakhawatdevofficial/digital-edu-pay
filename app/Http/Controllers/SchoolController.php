@@ -170,8 +170,8 @@ class SchoolController extends Controller
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
             $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $file->move(public_path('uploads/institutions'), $filename);
-            $validated['logo'] = 'uploads/institutions/'.$filename;
+            $file->storeAs('uploads/institutions', $filename, 'public');
+            $validated['logo'] = 'storage/uploads/institutions/'.$filename;
         }
 
         $institution->update($validated);
@@ -364,8 +364,8 @@ class SchoolController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $file->move(public_path('uploads/parents'), $filename);
-            $photoPath = 'uploads/parents/'.$filename;
+            $file->storeAs('uploads/parents', $filename, 'public');
+            $photoPath = 'storage/uploads/parents/'.$filename;
         }
 
         $parent = new User();
@@ -405,8 +405,8 @@ class SchoolController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $file->move(public_path('uploads/parents'), $filename);
-            $parent->photo = 'uploads/parents/'.$filename;
+            $file->storeAs('uploads/parents', $filename, 'public');
+            $parent->photo = 'storage/uploads/parents/'.$filename;
         }
 
         $parent->name = $validated['name'];
@@ -533,8 +533,8 @@ class SchoolController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $file->move(public_path('uploads/students'), $filename);
-            $photoPath = 'uploads/students/'.$filename;
+            $file->storeAs('uploads/students', $filename, 'public');
+            $photoPath = 'storage/uploads/students/'.$filename;
         }
 
         DB::transaction(function () use ($request, $validated, $photoPath) {
@@ -553,8 +553,8 @@ class SchoolController extends Controller
                 if ($request->hasFile('new_parent_photo')) {
                     $pFile = $request->file('new_parent_photo');
                     $pFilename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $pFile->getClientOriginalName());
-                    $pFile->move(public_path('uploads/parents'), $pFilename);
-                    $parentPhoto = 'uploads/parents/'.$pFilename;
+                    $pFile->storeAs('uploads/parents', $pFilename, 'public');
+                    $parentPhoto = 'storage/uploads/parents/'.$pFilename;
                 }
 
                 $newParent = new User();
@@ -625,8 +625,8 @@ class SchoolController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $file->move(public_path('uploads/students'), $filename);
-            $student->photo = 'uploads/students/'.$filename;
+            $file->storeAs('uploads/students', $filename, 'public');
+            $student->photo = 'storage/uploads/students/'.$filename;
         }
 
         DB::transaction(function () use ($request, $validated, $student) {
@@ -643,8 +643,8 @@ class SchoolController extends Controller
                 if ($request->hasFile('new_parent_photo')) {
                     $pFile = $request->file('new_parent_photo');
                     $pFilename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $pFile->getClientOriginalName());
-                    $pFile->move(public_path('uploads/parents'), $pFilename);
-                    $parentPhoto = 'uploads/parents/'.$pFilename;
+                    $pFile->storeAs('uploads/parents', $pFilename, 'public');
+                    $parentPhoto = 'storage/uploads/parents/'.$pFilename;
                 }
 
                 $newParent = new User();
@@ -2074,8 +2074,8 @@ class SchoolController extends Controller
             }
             $file = $request->file('photo');
             $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/profiles'), $filename);
-            $validated['photo'] = 'uploads/profiles/' . $filename;
+            $file->storeAs('uploads/profiles', $filename, 'public');
+            $validated['photo'] = 'storage/uploads/profiles/' . $filename;
         }
 
         $user->update($validated);

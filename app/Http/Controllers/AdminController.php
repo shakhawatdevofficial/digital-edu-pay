@@ -604,8 +604,8 @@ class AdminController extends Controller
             }
             $file = $request->file('photo');
             $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/profiles'), $filename);
-            $validated['photo'] = 'uploads/profiles/' . $filename;
+            $file->storeAs('uploads/profiles', $filename, 'public');
+            $validated['photo'] = 'storage/uploads/profiles/' . $filename;
         }
 
         $user->update($validated);
@@ -927,8 +927,8 @@ class AdminController extends Controller
             }
             $file = $request->file('logo');
             $filename = 'logo_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/settings'), $filename);
-            $data['logo'] = 'uploads/settings/' . $filename;
+            $file->storeAs('uploads/settings', $filename, 'public');
+            $data['logo'] = 'storage/uploads/settings/' . $filename;
         }
 
         if ($request->hasFile('favicon')) {
@@ -937,8 +937,8 @@ class AdminController extends Controller
             }
             $file = $request->file('favicon');
             $filename = 'favicon_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/settings'), $filename);
-            $data['favicon'] = 'uploads/settings/' . $filename;
+            $file->storeAs('uploads/settings', $filename, 'public');
+            $data['favicon'] = 'storage/uploads/settings/' . $filename;
         }
 
         GeneralSetting::updateOrCreate(['id' => 1], $data);
@@ -1066,8 +1066,8 @@ class AdminController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = 'review_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/testimonials'), $filename);
-            $validated['photo'] = 'uploads/testimonials/' . $filename;
+            $file->storeAs('uploads/testimonials', $filename, 'public');
+            $validated['photo'] = 'storage/uploads/testimonials/' . $filename;
         }
 
         Testimonial::create($validated);
@@ -1094,8 +1094,8 @@ class AdminController extends Controller
             }
             $file = $request->file('photo');
             $filename = 'review_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/testimonials'), $filename);
-            $validated['photo'] = 'uploads/testimonials/' . $filename;
+            $file->storeAs('uploads/testimonials', $filename, 'public');
+            $validated['photo'] = 'storage/uploads/testimonials/' . $filename;
         }
 
         $testimonial->update($validated);
@@ -1196,14 +1196,14 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $dir = public_path('uploads/institution-types');
+            $dir = storage_path('app/public/uploads/institution-types');
             if (!is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
             $file = $request->file('image');
             $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             $file->move($dir, $filename);
-            $validated['image'] = 'uploads/institution-types/' . $filename;
+            $validated['image'] = 'storage/uploads/institution-types/' . $filename;
         }
 
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
@@ -1227,14 +1227,14 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $dir = public_path('uploads/institution-types');
+            $dir = storage_path('app/public/uploads/institution-types');
             if (!is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
             $file = $request->file('image');
             $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             $file->move($dir, $filename);
-            $validated['image'] = 'uploads/institution-types/' . $filename;
+            $validated['image'] = 'storage/uploads/institution-types/' . $filename;
         }
 
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
@@ -1461,14 +1461,14 @@ class AdminController extends Controller
         $preview->highlights = $highlights;
 
         if ($request->hasFile('image')) {
-            $dir = public_path('uploads/dashboard-preview');
+            $dir = storage_path('app/public/uploads/dashboard-preview');
             if (!is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
             $file = $request->file('image');
             $filename = 'preview_' . time() . '.' . $file->getClientOriginalExtension();
             $file->move($dir, $filename);
-            $preview->image = 'uploads/dashboard-preview/' . $filename;
+            $preview->image = 'storage/uploads/dashboard-preview/' . $filename;
         }
 
         $preview->save();
@@ -1670,8 +1670,8 @@ class AdminController extends Controller
             }
             $file = $request->file('banner_image');
             $filename = 'banner_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/banner'), $filename);
-            $data['banner_image'] = 'uploads/banner/' . $filename;
+            $file->storeAs('uploads/banner', $filename, 'public');
+            $data['banner_image'] = 'storage/uploads/banner/' . $filename;
         }
 
         BannerSetting::updateOrCreate(['id' => 1], $data);
@@ -1847,8 +1847,8 @@ class AdminController extends Controller
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
             $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/institutions'), $filename);
-            $logoPath = 'uploads/institutions/' . $filename;
+            $file->storeAs('uploads/institutions', $filename, 'public');
+            $logoPath = 'storage/uploads/institutions/' . $filename;
         }
 
         DB::transaction(function () use ($validated, $logoPath, $request) {
@@ -1916,8 +1916,8 @@ class AdminController extends Controller
             }
             $file = $request->file('logo');
             $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/institutions'), $filename);
-            $data['logo'] = 'uploads/institutions/' . $filename;
+            $file->storeAs('uploads/institutions', $filename, 'public');
+            $data['logo'] = 'storage/uploads/institutions/' . $filename;
         }
 
         DB::transaction(function () use ($institution, $data, $validated) {

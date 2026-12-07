@@ -54,16 +54,16 @@ class SchoolRegisterController extends Controller
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
             $filename = 'inst_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/institutions'), $filename);
-            $logoPath = 'uploads/institutions/' . $filename;
+            $file->storeAs('uploads/institutions', $filename, 'public');
+            $logoPath = 'storage/uploads/institutions/' . $filename;
         }
 
         $adminPhotoPath = null;
         if ($request->hasFile('admin_photo')) {
             $file = $request->file('admin_photo');
             $filename = 'admin_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/profiles'), $filename);
-            $adminPhotoPath = 'uploads/profiles/' . $filename;
+            $file->storeAs('uploads/profiles', $filename, 'public');
+            $adminPhotoPath = 'storage/uploads/profiles/' . $filename;
         }
 
         $institution = DB::transaction(function () use ($validated, $logoPath, $adminPhotoPath) {

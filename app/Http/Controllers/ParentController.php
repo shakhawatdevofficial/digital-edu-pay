@@ -294,8 +294,8 @@ class ParentController extends Controller
             }
             $file = $request->file('photo');
             $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/profiles'), $filename);
-            $validated['photo'] = 'uploads/profiles/' . $filename;
+            $file->storeAs('uploads/profiles', $filename, 'public');
+            $validated['photo'] = 'storage/uploads/profiles/' . $filename;
         }
 
         $user->update($validated);
