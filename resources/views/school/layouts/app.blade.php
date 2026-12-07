@@ -47,6 +47,7 @@
       scrollbar-color: #dfdfdf transparent;
     }
   </style>
+  @include('partials.custom-scrollbar')
 </head>
 <body class="antialiased">
   <div class="min-h-screen flex">
@@ -64,6 +65,12 @@
       </div>
 
       <!-- Navigation -->
+      @php
+        $hasActiveSub = \App\Models\Subscription::where('user_id', auth()->id())
+            ->where('status', 'active')
+            ->where('ends_at', '>', now())
+            ->exists();
+      @endphp
       <nav class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-6 text-sm">
         <!-- Group 1: Overview -->
         <div>
@@ -73,10 +80,18 @@
               <i data-lucide="layout-dashboard" class="w-4 h-4 {{ request()->routeIs('school.dashboard') ? 'text-emerald-600' : '' }}"></i>
               <span>Dashboard</span>
             </a>
-            <a href="{{ route('school.reports.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.reports*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="bar-chart-3" class="w-4 h-4 {{ request()->routeIs('school.reports*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Reports</span>
-            </a>
+            @if($hasActiveSub)
+              <a href="{{ route('school.reports.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.reports*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 {{ request()->routeIs('school.reports*') ? 'text-emerald-600' : '' }}"></i>
+                <span>Reports</span>
+              </a>
+            @else
+              <div title="Please buy any package to activate" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#9a9a9a] opacity-60 cursor-not-allowed select-none">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <span>Reports</span>
+                <i data-lucide="lock" class="w-3.5 h-3.5 ml-auto"></i>
+              </div>
+            @endif
           </div>
         </div>
 
@@ -84,26 +99,26 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Academic &amp; People</p>
           <div class="space-y-0.5">
-            <a href="{{ route('school.institution') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.institution*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="building-2" class="w-4 h-4 {{ request()->routeIs('school.institution*') ? 'text-emerald-600' : '' }}"></i>
-              <span>My Institution</span>
-            </a>
-            <a href="{{ route('school.classes.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.classes*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="book-open" class="w-4 h-4 {{ request()->routeIs('school.classes*') ? 'text-emerald-600' : '' }}"></i>
-              <span>My Classes</span>
-            </a>
-            <a href="{{ route('school.student-groups.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.student-groups*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="users" class="w-4 h-4 {{ request()->routeIs('school.student-groups*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Student Group</span>
-            </a>
-            <a href="{{ route('school.parents.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.parents*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('school.parents*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Parents</span>
-            </a>
-            <a href="{{ route('school.students.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.students*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="graduation-cap" class="w-4 h-4 {{ request()->routeIs('school.students*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Students</span>
-            </a>
+            @foreach([
+              ['route' => 'school.institution', 'pattern' => 'school.institution*', 'icon' => 'building-2', 'label' => 'My Institution'],
+              ['route' => 'school.classes.index', 'pattern' => 'school.classes*', 'icon' => 'book-open', 'label' => 'My Classes'],
+              ['route' => 'school.student-groups.index', 'pattern' => 'school.student-groups*', 'icon' => 'users', 'label' => 'Student Group'],
+              ['route' => 'school.parents.index', 'pattern' => 'school.parents*', 'icon' => 'user-check', 'label' => 'Parents'],
+              ['route' => 'school.students.index', 'pattern' => 'school.students*', 'icon' => 'graduation-cap', 'label' => 'Students'],
+            ] as $item)
+              @if($hasActiveSub)
+                <a href="{{ route($item['route']) }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs($item['pattern']) ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+                  <i data-lucide="{{ $item['icon'] }}" class="w-4 h-4 {{ request()->routeIs($item['pattern']) ? 'text-emerald-600' : '' }}"></i>
+                  <span>{{ $item['label'] }}</span>
+                </a>
+              @else
+                <div title="Please buy any package to activate" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#9a9a9a] opacity-60 cursor-not-allowed select-none">
+                  <i data-lucide="{{ $item['icon'] }}" class="w-4 h-4"></i>
+                  <span>{{ $item['label'] }}</span>
+                  <i data-lucide="lock" class="w-3.5 h-3.5 ml-auto"></i>
+                </div>
+              @endif
+            @endforeach
           </div>
         </div>
 
@@ -111,22 +126,25 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Fee &amp; Payments</p>
           <div class="space-y-0.5">
-            <a href="{{ route('school.fees.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.fees*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="receipt" class="w-4 h-4 {{ request()->routeIs('school.fees*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Fee Management</span>
-            </a>
-            <a href="{{ route('school.cash-collection.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.cash-collection*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="banknote" class="w-4 h-4 {{ request()->routeIs('school.cash-collection*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Cash Collection</span>
-            </a>
-            <a href="{{ route('school.fee-payments.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.fee-payments*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="credit-card" class="w-4 h-4 {{ request()->routeIs('school.fee-payments*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Payments</span>
-            </a>
-            <a href="{{ route('school.payment-link') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.payment-link') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="link" class="w-4 h-4 {{ request()->routeIs('school.payment-link') ? 'text-emerald-600' : '' }}"></i>
-              <span>Payment Link</span>
-            </a>
+            @foreach([
+              ['route' => 'school.fees.index', 'pattern' => 'school.fees*', 'icon' => 'receipt', 'label' => 'Fee Management'],
+              ['route' => 'school.cash-collection.index', 'pattern' => 'school.cash-collection*', 'icon' => 'banknote', 'label' => 'Cash Collection'],
+              ['route' => 'school.fee-payments.index', 'pattern' => 'school.fee-payments*', 'icon' => 'credit-card', 'label' => 'Payments'],
+              ['route' => 'school.payment-link', 'pattern' => 'school.payment-link', 'icon' => 'link', 'label' => 'Payment Link'],
+            ] as $item)
+              @if($hasActiveSub)
+                <a href="{{ route($item['route']) }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs($item['pattern']) ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+                  <i data-lucide="{{ $item['icon'] }}" class="w-4 h-4 {{ request()->routeIs($item['pattern']) ? 'text-emerald-600' : '' }}"></i>
+                  <span>{{ $item['label'] }}</span>
+                </a>
+              @else
+                <div title="Please buy any package to activate" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#9a9a9a] opacity-60 cursor-not-allowed select-none">
+                  <i data-lucide="{{ $item['icon'] }}" class="w-4 h-4"></i>
+                  <span>{{ $item['label'] }}</span>
+                  <i data-lucide="lock" class="w-3.5 h-3.5 ml-auto"></i>
+                </div>
+              @endif
+            @endforeach
           </div>
         </div>
 
@@ -134,10 +152,18 @@
         <div>
           <p class="px-2.5 mb-2 text-[11px] font-medium uppercase tracking-wider text-[#9a9a9a]">Communication</p>
           <div class="space-y-0.5">
-            <a href="{{ route('school.messages.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.messages*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
-              <i data-lucide="send" class="w-4 h-4 {{ request()->routeIs('school.messages*') ? 'text-emerald-600' : '' }}"></i>
-              <span>Send Message</span>
-            </a>
+            @if($hasActiveSub)
+              <a href="{{ route('school.messages.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.messages*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
+                <i data-lucide="send" class="w-4 h-4 {{ request()->routeIs('school.messages*') ? 'text-emerald-600' : '' }}"></i>
+                <span>Send Message</span>
+              </a>
+            @else
+              <div title="Please buy any package to activate" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[#9a9a9a] opacity-60 cursor-not-allowed select-none">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Send Message</span>
+                <i data-lucide="lock" class="w-3.5 h-3.5 ml-auto"></i>
+              </div>
+            @endif
           </div>
         </div>
 
@@ -149,12 +175,6 @@
               <i data-lucide="badge-check" class="w-4 h-4 {{ request()->routeIs('school.subscriptions') ? 'text-emerald-600' : '' }}"></i>
               <span>Subscription</span>
             </a>
-            @php
-              $hasActiveSub = \App\Models\Subscription::where('user_id', auth()->id())
-                  ->where('status', 'active')
-                  ->where('ends_at', '>', now())
-                  ->exists();
-            @endphp
             @unless($hasActiveSub)
               <a href="{{ route('school.pricing-plans') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md {{ request()->routeIs('school.pricing-plans') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-[#707070] hover:text-[#171717] hover:bg-[#fafafa]' }} transition">
                 <i data-lucide="layers" class="w-4 h-4 {{ request()->routeIs('school.pricing-plans') ? 'text-emerald-600' : '' }}"></i>
@@ -426,5 +446,6 @@
       });
     })();
   </script>
+  @include('partials.image-hover-popover')
 </body>
 </html>

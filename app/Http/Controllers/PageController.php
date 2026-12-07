@@ -12,7 +12,7 @@ class PageController extends Controller
 {
     public function index()
     {
-        $pages = Page::latest()->paginate(15);
+        $pages = Page::latest()->paginate(20);
 
         return view('admin.pages.index', compact('pages'));
     }

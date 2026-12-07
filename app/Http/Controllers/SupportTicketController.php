@@ -27,7 +27,7 @@ class SupportTicketController extends Controller
             $query->where('role', $request->role);
         }
 
-        $tickets = $query->paginate(15)->withQueryString();
+        $tickets = $query->paginate(20)->withQueryString();
 
         return view('admin.tickets.index', compact('tickets'));
     }
@@ -99,7 +99,7 @@ class SupportTicketController extends Controller
         $tickets = SupportTicket::with('replies.user')
             ->where('user_id', $request->user()->id)
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         return view('school.tickets.index', compact('tickets'));
     }
@@ -127,7 +127,7 @@ class SupportTicketController extends Controller
         $tickets = SupportTicket::with('replies.user')
             ->where('user_id', $request->user()->id)
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         return view('parent.tickets.index', compact('tickets'));
     }

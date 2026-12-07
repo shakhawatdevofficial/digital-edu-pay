@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => RoleCheck::class,
+            'school.subscribed' => \App\Http\Middleware\EnsureInstituteHasSubscription::class,
         ]);
 
         $middleware->redirectUsersTo(function (Request $request) {

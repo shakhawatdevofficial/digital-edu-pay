@@ -3,8 +3,29 @@
 namespace App\Providers;
 
 use App\Models\AdminNotification;
+use App\Models\BannerSetting;
+use App\Models\Contact;
+use App\Models\DashboardPreview;
 use App\Models\EmailSetting;
+use App\Models\Faq;
+use App\Models\Feature;
+use App\Models\FooterSetting;
 use App\Models\GeneralSetting;
+use App\Models\HowItWork;
+use App\Models\ImpactStat;
+use App\Models\Institution;
+use App\Models\InstitutionType;
+use App\Models\NavbarItem;
+use App\Models\Payment;
+use App\Models\Plan;
+use App\Models\Student;
+use App\Models\Subscription;
+use App\Models\SupportTicket;
+use App\Models\Testimonial;
+use App\Models\User;
+use App\Observers\CacheInvalidationObserver;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -25,8 +46,35 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::defaultView('vendor.pagination.tailwind');
+
+        foreach ([
+            BannerSetting::class,
+            Contact::class,
+            DashboardPreview::class,
+            EmailSetting::class,
+            Faq::class,
+            Feature::class,
+            FooterSetting::class,
+            GeneralSetting::class,
+            HowItWork::class,
+            ImpactStat::class,
+            Institution::class,
+            InstitutionType::class,
+            NavbarItem::class,
+            Payment::class,
+            Plan::class,
+            Student::class,
+            Subscription::class,
+            SupportTicket::class,
+            Testimonial::class,
+            User::class,
+        ] as $modelClass) {
+            $modelClass::observe(CacheInvalidationObserver::class);
+        }
+
         try {
-            if (Schema::hasTable('email_settings') && ($setting = EmailSetting::first())) {
+            if (Schema::hasTable('email_settings') && ($setting = Cache::rememberForever('email_settings', fn () => EmailSetting::first()))) {
                 config([
                     'mail.default' => $setting->mail_mailer,
                     'mail.mailers.smtp.host' => $setting->mail_host,
@@ -44,7 +92,7 @@ class AppServiceProvider extends ServiceProvider
 
         try {
             if (Schema::hasTable('general_settings')) {
-                View::share('generalSetting', GeneralSetting::first());
+                View::share('generalSetting', Cache::rememberForever('general_settings', fn () => GeneralSetting::first()));
             }
         } catch (Throwable) {
             // Ignore during early boot / before migrations

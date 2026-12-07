@@ -47,6 +47,7 @@
       scrollbar-color: #dfdfdf transparent;
     }
   </style>
+  @include('partials.custom-scrollbar')
 </head>
 <body class="antialiased">
   <div class="min-h-screen flex">
@@ -363,5 +364,6 @@
       });
     })();
   </script>
+  @include('partials.image-hover-popover')
 </body>
 </html>

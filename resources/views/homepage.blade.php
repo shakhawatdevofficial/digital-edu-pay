@@ -53,6 +53,7 @@
       border-color: #7c3aed;
     }
   </style>
+  @include('partials.custom-scrollbar')
 </head>
 <body class="antialiased selection:bg-[#005a2b] selection:text-white">
 

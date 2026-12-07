@@ -121,8 +121,7 @@ class InstituteStudentSeeder extends Seeder
             // Ensure ~35% of existing single-parent students also get a 2nd parent
             if ($parentCount > 1) {
                 $singleParentStudents = Student::where('institution_id', $institution->id)
-                    ->withCount('parents')
-                    ->having('parents_count', '=', 1)
+                    ->has('parents', '=', 1)
                     ->with('parents:id')
                     ->get();
 

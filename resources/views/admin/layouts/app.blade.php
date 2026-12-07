@@ -47,8 +47,9 @@
       scrollbar-color: #dfdfdf transparent;
     }
   </style>
+  @include('partials.custom-scrollbar')
 </head>
-<body class="antialiased">
+<body class="antialiased overflow-x-hidden">
   <div class="min-h-screen flex">
 
     <!-- Mobile Sidebar Backdrop -->
@@ -262,13 +263,13 @@
 
       <!-- Top Navbar -->
       <header class="h-14 bg-white border-b border-[#dfdfdf] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
-        <div class="flex items-center gap-3">
-          <button type="button" id="sidebarToggle" class="lg:hidden p-1.5 rounded-md border border-[#dfdfdf] text-[#171717] hover:bg-[#fafafa]" aria-label="Toggle Sidebar">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" id="sidebarToggle" class="lg:hidden shrink-0 p-1.5 rounded-md border border-[#dfdfdf] text-[#171717] hover:bg-[#fafafa]" aria-label="Toggle Sidebar">
             <i data-lucide="menu" class="w-4 h-4"></i>
           </button>
-          <div class="flex items-center gap-2 text-sm">
-            <a href="{{ route('admin.dashboard') }}" class="text-[#707070] hover:text-[#171717]">Admin</a>
-            <span class="text-[#b2b2b2]">/</span>
+          <div class="flex items-center gap-1.5 sm:gap-2 text-sm min-w-0 truncate">
+            <a href="{{ route('admin.dashboard') }}" class="text-[#707070] hover:text-[#171717] shrink-0">Admin</a>
+            <span class="text-[#b2b2b2] shrink-0">/</span>
             <span class="font-medium text-[#171717]">@yield('breadcrumb', 'Dashboard')</span>
           </div>
         </div>
@@ -622,5 +623,6 @@
       confirmModal.classList.add('hidden');
     });
   </script>
+  @include('partials.image-hover-popover')
 </body>
 </html>

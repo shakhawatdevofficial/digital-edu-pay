@@ -150,6 +150,10 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                                <a href="{{ route('school.students.show', $student) }}"
+                                   class="inline-flex items-center px-2 py-1 text-[11px] font-medium rounded border border-[#dfdfdf] text-[#171717] hover:bg-[#fafafa] transition">
+                                    View
+                                </a>
                                 <button type="button"
                                         onclick='openStudentModal(@json($student))'
                                         class="inline-flex items-center px-2 py-1 text-[11px] font-medium rounded border border-[#dfdfdf] text-[#171717] hover:bg-[#fafafa] transition cursor-pointer">

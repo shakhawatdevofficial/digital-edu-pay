@@ -72,7 +72,7 @@ class ParentController extends Controller
         $fees = StudentFee::with(['student', 'schoolClass', 'school'])
             ->whereIn('student_id', $studentIds)
             ->latest()
-            ->paginate(15);
+            ->paginate(20);
 
         return view('parent.fees.index', compact('fees'));
     }
@@ -201,7 +201,7 @@ class ParentController extends Controller
                     ->orWhereIn('student_id', $studentIds);
             })
             ->latest('paid_at')
-            ->paginate(15);
+            ->paginate(20);
 
         return view('parent.payments.history', compact('payments'));
     }
@@ -213,7 +213,7 @@ class ParentController extends Controller
     {
         $notifications = ParentNotification::where('user_id', auth()->id())
             ->latest()
-            ->paginate(15);
+            ->paginate(20);
 
         return view('parent.notifications.index', compact('notifications'));
     }

@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             HowItWorkSeeder::class,
             NavbarItemSeeder::class,
             BannerSettingSeeder::class,
+            DashboardPreviewSeeder::class,
             DgePaySettingSeeder::class,
             FooterSettingSeeder::class,
 

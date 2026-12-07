@@ -186,7 +186,7 @@ class SchoolController extends Controller
     {
         $classes = SchoolClass::where('user_id', auth()->id())
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         return view('school.classes.index', compact('classes'));
     }
@@ -261,7 +261,7 @@ class SchoolController extends Controller
     {
         $groups = StudentGroup::where('user_id', auth()->id())
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         return view('school.student-groups.index', compact('groups'));
     }
@@ -317,6 +317,15 @@ class SchoolController extends Controller
     /**
      * Display all parents for the authenticated school.
      */
+    public function showParent(User $parent)
+    {
+        abort_if($parent->role !== 'parent' || (int) $parent->school_id !== (int) auth()->id(), 403);
+
+        $parent->load(['students.schoolClass', 'students.studentGroup']);
+
+        return view('school.parents.show', compact('parent'));
+    }
+
     public function parents(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
@@ -332,7 +341,7 @@ class SchoolController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate(20)
             ->withQueryString();
 
         return view('school.parents.index', compact('parents', 'search'));
@@ -426,6 +435,27 @@ class SchoolController extends Controller
     /**
      * Display all students for the authenticated school.
      */
+    public function showStudent(Student $student)
+    {
+        abort_if((int) $student->user_id !== (int) auth()->id(), 403);
+
+        $student->load(['schoolClass', 'studentGroup', 'parents']);
+
+        $feesQuery = StudentFee::where('student_id', $student->id);
+        $summary = [
+            'total_invoices' => (clone $feesQuery)->count(),
+            'total_paid' => (clone $feesQuery)->where('status', 'paid')->sum('total_amount'),
+            'total_due' => (clone $feesQuery)->where('status', '!=', 'paid')->sum('total_amount'),
+        ];
+
+        $fees = $feesQuery->with(['schoolClass', 'paidByParent'])
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('school.students.show', compact('student', 'fees', 'summary'));
+    }
+
     public function students(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
@@ -445,7 +475,7 @@ class SchoolController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate(20)
             ->withQueryString();
 
         $classes = SchoolClass::where('user_id', auth()->id())->where('status', true)->orderBy('name')->get();
@@ -460,6 +490,24 @@ class SchoolController extends Controller
      */
     public function storeStudent(Request $request)
     {
+        $activeSub = Subscription::where('user_id', auth()->id())
+            ->where('status', 'active')
+            ->where('ends_at', '>', now())
+            ->latest()
+            ->first();
+
+        if ($activeSub && ! empty($activeSub->student_range) && ! str_contains($activeSub->student_range, '+')) {
+            if (preg_match_all('/\d+/', $activeSub->student_range, $matches) && ! empty($matches[0])) {
+                $maxStudents = max(array_map('intval', $matches[0]));
+                $currentCount = Student::where('user_id', auth()->id())->count();
+                if ($currentCount >= $maxStudents) {
+                    return back()
+                        ->withInput()
+                        ->with('error', "Student limit reached ({$currentCount}/{$maxStudents}). Please upgrade your subscription plan to add more students.");
+                }
+            }
+        }
+
         $rules = [
             'name' => 'required|string|max:255',
             'school_class_id' => 'required|integer|exists:school_classes,id',
@@ -956,7 +1004,7 @@ class SchoolController extends Controller
             ->with(['student', 'schoolClass', 'paidByParent'])
             ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
-            ->paginate(15)
+            ->paginate(20)
             ->withQueryString();
 
         $classes = SchoolClass::where('user_id', auth()->id())->orderBy('name')->get();
@@ -1078,6 +1126,33 @@ class SchoolController extends Controller
         return back()->with('success', "Generated {$createdCount} monthly fee invoice(s) successfully.");
     }
 
+    public function receivePartialPayment(Request $request, StudentFee $studentFee)
+    {
+        abort_if((int) $studentFee->user_id !== (int) auth()->id(), 403);
+
+        $due = max(0, round((float) $studentFee->total_amount - (float) $studentFee->paid_amount, 2));
+        if ($due <= 0) {
+            return back()->with('error', 'This fee is already fully paid.');
+        }
+
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:' . $due],
+            'payment_method' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $newPaid = round((float) $studentFee->paid_amount + (float) $validated['amount'], 2);
+        $isFullyPaid = $newPaid >= round((float) $studentFee->total_amount, 2);
+
+        $studentFee->update([
+            'paid_amount' => $isFullyPaid ? $studentFee->total_amount : $newPaid,
+            'status' => $isFullyPaid ? 'paid' : 'partial',
+            'payment_method' => $validated['payment_method'] ?: 'Cash / Partial',
+            'paid_at' => now(),
+        ]);
+
+        return back()->with('success', $isFullyPaid ? 'Full payment received.' : 'Partial payment received.');
+    }
+
     /**
      * Manually mark a student fee as paid (cash/offline).
      */
@@ -1113,7 +1188,7 @@ class SchoolController extends Controller
     {
         $notifications = \App\Models\SchoolNotification::where('user_id', auth()->id())
             ->latest()
-            ->paginate(15);
+            ->paginate(20);
 
         return view('school.notifications.index', compact('notifications'));
     }
@@ -1172,7 +1247,7 @@ class SchoolController extends Controller
             $query->whereDate('paid_at', '<=', $request->to);
         }
 
-        $payments = $query->paginate(15)->withQueryString();
+        $payments = $query->paginate(20)->withQueryString();
         $classes = SchoolClass::where('user_id', auth()->id())->orderBy('name')->get();
 
         return view('school.payments.index', compact('payments', 'classes'));
@@ -1925,7 +2000,7 @@ class SchoolController extends Controller
         $payments = Payment::with(['plan', 'coupon'])
             ->where('user_id', auth()->id())
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         return view('school.subscriptions', compact('subscription', 'payments'));
     }
@@ -1938,7 +2013,7 @@ class SchoolController extends Controller
         $payments = Payment::with(['plan', 'coupon'])
             ->where('user_id', auth()->id())
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         return view('school.payments', compact('payments'));
     }

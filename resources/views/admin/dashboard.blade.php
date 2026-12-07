@@ -25,9 +25,9 @@
 
     <!-- KPI Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
+      <a href="{{ route('admin.institutions.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[#707070]">Total Institutions</span>
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Total Institutions</span>
           <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
             <i data-lucide="building-2" class="w-4 h-4"></i>
           </span>
@@ -37,40 +37,84 @@
           <span class="text-[#24b47e] font-medium">{{ $activeInstitutions }} Active</span> &middot;
           <span class="text-amber-600 font-medium">{{ $pendingInstitutions }} Pending</span>
         </p>
-      </div>
+      </a>
 
-      <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
+      <a href="{{ route('admin.students.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[#707070]">Total Students</span>
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Total Students</span>
           <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
             <i data-lucide="users" class="w-4 h-4"></i>
           </span>
         </div>
         <p class="text-2xl font-semibold text-[#171717]">{{ number_format($totalStudents) }}</p>
-        <p class="text-xs text-[#707070]">Across all registered institutions</p>
-      </div>
+        <p class="text-xs text-[#707070]">View all students &rarr;</p>
+      </a>
 
-      <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
+      <a href="{{ route('admin.parents.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[#707070]">Active Subscriptions</span>
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Total Parents</span>
+          <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p class="text-2xl font-semibold text-[#171717]">{{ number_format($totalParents) }}</p>
+        <p class="text-xs text-[#707070]">View all parents &rarr;</p>
+      </a>
+
+      <a href="{{ route('admin.subscriptions.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Active Subscriptions</span>
           <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
             <i data-lucide="credit-card" class="w-4 h-4"></i>
           </span>
         </div>
         <p class="text-2xl font-semibold text-[#171717]">{{ number_format($activeSubscriptions) }}</p>
         <p class="text-xs text-[#707070]">Revenue: <span class="font-medium text-[#171717]">&#2547;{{ number_format($subscriptionRevenue, 2) }}</span></p>
-      </div>
+      </a>
 
-      <div class="bg-white border border-[#dfdfdf] rounded-lg p-5 space-y-2">
+      <a href="{{ route('admin.payments.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[#707070]">Total Fee Collected</span>
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Total Fee Collected</span>
           <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
             <i data-lucide="banknote" class="w-4 h-4"></i>
           </span>
         </div>
         <p class="text-2xl font-semibold text-[#171717]">&#2547;{{ number_format($totalFeeCollected, 2) }}</p>
-        <p class="text-xs text-[#707070]">{{ number_format($totalContacts) }} Contact Messages</p>
-      </div>
+        <p class="text-xs text-[#707070]">View all payments &rarr;</p>
+      </a>
+
+      <a href="{{ route('admin.tickets.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Open Support Tickets</span>
+          <span class="w-8 h-8 rounded-md bg-amber-500/15 text-amber-600 flex items-center justify-center">
+            <i data-lucide="life-buoy" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p class="text-2xl font-semibold text-[#171717]">{{ number_format($openTickets) }}</p>
+        <p class="text-xs text-[#707070]">Manage support tickets &rarr;</p>
+      </a>
+
+      <a href="{{ route('admin.plans.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Pricing Plans</span>
+          <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p class="text-2xl font-semibold text-[#171717]">{{ number_format($totalPlans) }}</p>
+        <p class="text-xs text-[#707070]">Configure plans &rarr;</p>
+      </a>
+
+      <a href="{{ route('admin.contacts.index') }}" class="block bg-white border border-[#dfdfdf] hover:border-[#3ecf8e] hover:shadow-sm rounded-lg p-5 space-y-2 transition group">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[#707070] group-hover:text-[#171717]">Contact Messages</span>
+          <span class="w-8 h-8 rounded-md bg-[#3ecf8e]/15 text-[#24b47e] flex items-center justify-center">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p class="text-2xl font-semibold text-[#171717]">{{ number_format($totalContacts) }}</p>
+        <p class="text-xs text-[#707070]">View messages &rarr;</p>
+      </a>
     </div>
 
     <!-- Charts Section -->

@@ -78,11 +78,7 @@
                   </div>
                   <div>
                     @php
-                      $activeSub = \App\Models\Subscription::with('plan')
-                          ->where('user_id', $inst->user_id)
-                          ->where('status', 'active')
-                          ->latest()
-                          ->first();
+                      $activeSub = $activeSubscriptions->get($inst->user_id);
                       $displayPlanName = $activeSub?->plan?->name ?? $inst->plan?->name;
                       $displayRange = $activeSub?->student_range ?? $inst->student_range;
                     @endphp

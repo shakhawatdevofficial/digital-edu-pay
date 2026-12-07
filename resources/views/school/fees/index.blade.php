@@ -119,13 +119,11 @@
                             </td>
                             <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
                                 @if($fee->status !== 'paid')
-                                    <form action="{{ route('school.fees.mark-paid', $fee) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="px-2 py-1 text-[11px] font-medium rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 cursor-pointer">
-                                            Mark Paid
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            onclick="openPartialPayModal('{{ route('school.fees.partial-payment', $fee) }}', '{{ addslashes($fee->student?->name ?? 'Student') }}', {{ (float) $fee->total_amount }}, {{ (float) ($fee->paid_amount ?? 0) }})"
+                                            class="px-2.5 py-1 text-[11px] font-medium rounded border border-emerald-200 bg-emerald-50/60 text-emerald-700 hover:bg-emerald-100 cursor-pointer">
+                                        Receive Payment
+                                    </button>
                                 @endif
                                 <form action="{{ route('school.fees.destroy', $fee) }}" method="POST" class="inline"
                                       data-confirm="Delete this fee invoice?">
@@ -154,4 +152,78 @@
         @endif
     </div>
 </div>
+<!-- Partial Payment Modal -->
+<div id="partialPayModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg border border-[#dfdfdf] w-full max-w-md p-6 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold text-[#171717]">Receive Fee Payment</h3>
+      <button type="button" onclick="closePartialPayModal()" class="text-[#707070] hover:text-[#171717] text-lg leading-none">&times;</button>
+    </div>
+
+    <div class="bg-[#fafafa] border border-[#ededed] rounded-md p-3 text-xs space-y-1">
+      <div class="flex justify-between">
+        <span class="text-[#707070]">Student:</span>
+        <span id="ppStudentName" class="font-medium text-[#171717]"></span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[#707070]">Total Fee:</span>
+        <span id="ppTotalFee" class="font-medium text-[#171717]"></span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[#707070]">Already Paid:</span>
+        <span id="ppPaidFee" class="font-medium text-emerald-700"></span>
+      </div>
+      <div class="flex justify-between border-t border-[#ededed] pt-1">
+        <span class="text-[#707070] font-medium">Remaining Due:</span>
+        <span id="ppDueFee" class="font-semibold text-red-600"></span>
+      </div>
+    </div>
+
+    <form id="partialPayForm" method="POST" action="" class="space-y-4">
+      @csrf
+      <div>
+        <label class="block text-xs font-medium text-[#171717] mb-1">Payment Amount (৳)</label>
+        <input type="number" step="0.01" min="0.01" name="amount" id="ppAmountInput" required
+               class="w-full px-3 py-2 text-sm border border-[#dfdfdf] rounded-md focus:outline-none focus:border-[#3ecf8e]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-[#171717] mb-1">Payment Method</label>
+        <select name="payment_method" class="w-full px-3 py-2 text-sm border border-[#dfdfdf] rounded-md focus:outline-none focus:border-[#3ecf8e]">
+          <option value="Cash">Cash</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="bKash / Mobile Banking">bKash / Mobile Banking</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closePartialPayModal()" class="px-3.5 py-2 text-xs font-medium rounded-md border border-[#dfdfdf] text-[#525252] hover:bg-[#fafafa]">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2 text-xs font-medium rounded-md bg-[#15803d] hover:bg-[#166534] text-white">
+          Confirm Payment
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openPartialPayModal(actionUrl, studentName, total, paid) {
+    const due = Math.max(0, total - paid).toFixed(2);
+    document.getElementById('partialPayForm').action = actionUrl;
+    document.getElementById('ppStudentName').textContent = studentName;
+    document.getElementById('ppTotalFee').textContent = '৳' + total.toFixed(2);
+    document.getElementById('ppPaidFee').textContent = '৳' + paid.toFixed(2);
+    document.getElementById('ppDueFee').textContent = '৳' + due;
+    const input = document.getElementById('ppAmountInput');
+    input.max = due;
+    input.value = due;
+    document.getElementById('partialPayModal').classList.remove('hidden');
+  }
+
+  function closePartialPayModal() {
+    document.getElementById('partialPayModal').classList.add('hidden');
+  }
+</script>
 @endsection

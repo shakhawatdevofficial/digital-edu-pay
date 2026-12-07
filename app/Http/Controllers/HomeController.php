@@ -16,25 +16,37 @@ use App\Models\NavbarItem;
 use App\Models\Plan;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
     public function index()
     {
+        $getHomepageData = function () {
+            return [
+                'plans' => Plan::orderBy('sort_order')->orderBy('id')->get(),
+                'testimonials' => Testimonial::latest()->get(),
+                'faqs' => Faq::orderBy('sort_order')->orderBy('id')->get(),
+                'institutionTypes' => InstitutionType::orderBy('sort_order')->orderBy('id')->get(),
+                'impactStats' => ImpactStat::orderBy('sort_order')->orderBy('id')->get(),
+                'features' => Feature::orderBy('sort_order')->orderBy('id')->get(),
+                'howItWorks' => HowItWork::orderBy('sort_order')->orderBy('id')->get(),
+                'navbarItems' => NavbarItem::orderBy('sort_order')->orderBy('id')->get(),
+                'banner' => BannerSetting::first(),
+                'dashboardPreview' => DashboardPreview::first(),
+                'footerSetting' => FooterSetting::first(),
+            ];
+        };
 
-        $plans = Plan::orderBy('sort_order')->orderBy('id')->get();
-        $testimonials = Testimonial::latest()->get();
-        $faqs = Faq::orderBy('sort_order')->orderBy('id')->get();
-        $institutionTypes = InstitutionType::orderBy('sort_order')->orderBy('id')->get();
-        $impactStats = ImpactStat::orderBy('sort_order')->orderBy('id')->get();
-        $features = Feature::orderBy('sort_order')->orderBy('id')->get();
-        $howItWorks = HowItWork::orderBy('sort_order')->orderBy('id')->get();
-        $navbarItems = NavbarItem::orderBy('sort_order')->orderBy('id')->get();
-        $banner = BannerSetting::first();
-        $dashboardPreview = DashboardPreview::first();
-        $footerSetting = FooterSetting::first();
+        if (!auth()->check()) {
+            $html = Cache::rememberForever('homepage_html', function () use ($getHomepageData) {
+                return view('homepage', $getHomepageData())->render();
+            });
 
-        return view('homepage', compact('plans', 'testimonials', 'faqs', 'institutionTypes', 'impactStats', 'features', 'howItWorks', 'navbarItems', 'banner', 'dashboardPreview', 'footerSetting'));
+            return response($html);
+        }
+
+        return view('homepage', $getHomepageData());
     }
 
     /**

@@ -40,44 +40,56 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        $totalInstitutions = \App\Models\Institution::count();
-        $activeInstitutions = \App\Models\Institution::where('status', 'active')->count();
-        $pendingInstitutions = \App\Models\Institution::where('status', 'pending')->count();
-        $totalStudents = \App\Models\Student::count();
-        $activeSubscriptions = \App\Models\Subscription::where('status', 'active')->count();
-        $subscriptionRevenue = \App\Models\Subscription::where('status', 'active')->sum('monthly_fee');
-        $totalFeeCollected = \App\Models\Payment::where('status', 'paid')->sum('total_amount');
-        $totalContacts = \App\Models\Contact::count();
+        $data = \Illuminate\Support\Facades\Cache::remember('admin_dashboard_stats', now()->addMinutes(5), function () {
+            $totalInstitutions = \App\Models\Institution::count();
+            $activeInstitutions = \App\Models\Institution::where('status', 'active')->count();
+            $pendingInstitutions = \App\Models\Institution::where('status', 'pending')->count();
+            $totalStudents = \App\Models\Student::count();
+            $totalParents = \App\Models\User::where('role', 'parent')->count();
+            $activeSubscriptions = \App\Models\Subscription::where('status', 'active')->count();
+            $subscriptionRevenue = \App\Models\Subscription::where('status', 'active')->sum('monthly_fee');
+            $totalFeeCollected = \App\Models\Payment::where('status', 'paid')->sum('total_amount');
+            $totalContacts = \App\Models\Contact::count();
+            $openTickets = \App\Models\SupportTicket::whereIn('status', ['open', 'in_progress'])->count();
+            $totalPlans = \App\Models\Plan::count();
 
-        $recentInstitutions = \App\Models\Institution::latest()->take(5)->get();
-        $recentSubscriptions = \App\Models\Subscription::with(['user', 'plan'])->latest()->take(5)->get();
+            $recentInstitutions = \App\Models\Institution::with('category')->latest()->take(5)->get();
+            $recentSubscriptions = \App\Models\Subscription::with(['user', 'plan'])->latest()->take(5)->get();
+            $recentTickets = \App\Models\SupportTicket::with('user')->latest()->take(5)->get();
 
-        // Monthly revenue for last 6 months (Chart.js)
-        $monthlyLabels = [];
-        $monthlyRevenue = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = now()->subMonths($i);
-            $monthlyLabels[] = $month->format('M Y');
-            $monthlyRevenue[] = (float) \App\Models\Payment::where('status', 'paid')
-                ->whereYear('paid_at', $month->year)
-                ->whereMonth('paid_at', $month->month)
-                ->sum('total_amount');
-        }
+            // Monthly revenue for last 6 months (Chart.js)
+            $monthlyLabels = [];
+            $monthlyRevenue = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $month = now()->subMonths($i);
+                $monthlyLabels[] = $month->format('M Y');
+                $monthlyRevenue[] = (float) \App\Models\Payment::where('status', 'paid')
+                    ->whereYear('paid_at', $month->year)
+                    ->whereMonth('paid_at', $month->month)
+                    ->sum('total_amount');
+            }
 
-        return view('admin.dashboard', compact(
-            'totalInstitutions',
-            'activeInstitutions',
-            'pendingInstitutions',
-            'totalStudents',
-            'activeSubscriptions',
-            'subscriptionRevenue',
-            'totalFeeCollected',
-            'totalContacts',
-            'recentInstitutions',
-            'recentSubscriptions',
-            'monthlyLabels',
-            'monthlyRevenue'
-        ));
+            return compact(
+                'totalInstitutions',
+                'activeInstitutions',
+                'pendingInstitutions',
+                'totalStudents',
+                'totalParents',
+                'activeSubscriptions',
+                'subscriptionRevenue',
+                'totalFeeCollected',
+                'totalContacts',
+                'openTickets',
+                'totalPlans',
+                'recentInstitutions',
+                'recentSubscriptions',
+                'recentTickets',
+                'monthlyLabels',
+                'monthlyRevenue'
+            );
+        });
+
+        return view('admin.dashboard', $data);
     }
 
     public function reports(Request $request)
@@ -156,6 +168,25 @@ class AdminController extends Controller
     /**
      * List all students across all institutions with their parents.
      */
+    public function showStudent(\App\Models\Student $student)
+    {
+        $student->load(['school.institution', 'schoolClass', 'studentGroup', 'parents']);
+
+        $feesQuery = \App\Models\StudentFee::where('student_id', $student->id);
+        $summary = [
+            'total_invoices' => (clone $feesQuery)->count(),
+            'total_paid' => (clone $feesQuery)->where('status', 'paid')->sum('total_amount'),
+            'total_due' => (clone $feesQuery)->where('status', '!=', 'paid')->sum('total_amount'),
+        ];
+
+        $fees = $feesQuery->with(['schoolClass', 'paidByParent'])
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.students.show', compact('student', 'fees', 'summary'));
+    }
+
     public function students(Request $request)
     {
         $query = \App\Models\Student::with(['school.institution', 'schoolClass', 'studentGroup', 'parents'])->latest();
@@ -307,6 +338,15 @@ class AdminController extends Controller
     /**
      * List all parents with their connected students.
      */
+    public function showParent(\App\Models\User $parent)
+    {
+        abort_if($parent->role !== 'parent', 404);
+
+        $parent->load(['students.school.institution', 'students.schoolClass', 'students.studentGroup']);
+
+        return view('admin.parents.show', compact('parent'));
+    }
+
     public function parents(Request $request)
     {
         $query = \App\Models\User::where('role', 'parent')->with('students')->latest();
@@ -1004,7 +1044,7 @@ class AdminController extends Controller
      */
     public function testimonials()
     {
-        $testimonials = Testimonial::latest()->paginate(9);
+        $testimonials = Testimonial::latest()->paginate(20);
 
         return view('admin.testimonials.index', compact('testimonials'));
     }
@@ -1081,7 +1121,7 @@ class AdminController extends Controller
      */
     public function faqs()
     {
-        $faqs = Faq::orderBy('sort_order')->orderBy('id')->paginate(10);
+        $faqs = Faq::orderBy('sort_order')->orderBy('id')->paginate(20);
 
         return view('admin.faqs.index', compact('faqs'));
     }
@@ -1518,7 +1558,7 @@ class AdminController extends Controller
      */
     public function navbar()
     {
-        $items = NavbarItem::orderBy('sort_order')->orderBy('id')->paginate(10);
+        $items = NavbarItem::orderBy('sort_order')->orderBy('id')->paginate(20);
 
         return view('admin.navbar.index', compact('items'));
     }
@@ -1643,7 +1683,7 @@ class AdminController extends Controller
      */
     public function contacts()
     {
-        $contacts = Contact::latest()->paginate(10);
+        $contacts = Contact::latest()->paginate(20);
 
         return view('admin.contacts.index', compact('contacts'));
     }
@@ -1673,7 +1713,7 @@ class AdminController extends Controller
      */
     public function institutionCategories()
     {
-        $categories = InstitutionCategory::latest()->paginate(10);
+        $categories = InstitutionCategory::latest()->paginate(20);
 
         return view('admin.institution-categories.index', compact('categories'));
     }
@@ -1766,10 +1806,18 @@ class AdminController extends Controller
      */
     public function institutions()
     {
-        $institutions = Institution::with(['user', 'category', 'plan'])->latest()->paginate(10);
+        $institutions = Institution::with(['user', 'category', 'plan'])->latest()->paginate(20);
+        $userIds = $institutions->pluck('user_id')->filter()->unique()->all();
+        $activeSubscriptions = \App\Models\Subscription::with('plan')
+            ->whereIn('user_id', $userIds)
+            ->where('status', 'active')
+            ->latest()
+            ->get()
+            ->unique('user_id')
+            ->keyBy('user_id');
         $categories = InstitutionCategory::where('status', true)->orderBy('name')->get();
 
-        return view('admin.institutions.index', compact('institutions', 'categories'));
+        return view('admin.institutions.index', compact('institutions', 'categories', 'activeSubscriptions'));
     }
 
     /**
@@ -1936,7 +1984,7 @@ class AdminController extends Controller
      */
     public function notifications()
     {
-        $notifications = AdminNotification::latest()->paginate(15);
+        $notifications = AdminNotification::latest()->paginate(20);
 
         return view('admin.notifications.index', compact('notifications'));
     }
@@ -1983,7 +2031,7 @@ class AdminController extends Controller
      */
     public function coupons()
     {
-        $coupons = Coupon::with('plan')->latest()->paginate(10);
+        $coupons = Coupon::with('plan')->latest()->paginate(20);
         $plans = Plan::where('is_custom', false)->orderBy('sort_order')->get();
 
         return view('admin.coupons.index', compact('coupons', 'plans'));
@@ -2091,7 +2139,7 @@ class AdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        $payments = $query->paginate(15)->withQueryString();
+        $payments = $query->paginate(20)->withQueryString();
 
         return view('admin.payments.index', compact('payments'));
     }
@@ -2110,7 +2158,7 @@ class AdminController extends Controller
     {
         $subscriptions = Subscription::with(['user', 'plan'])
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
         $plans = Plan::orderBy('sort_order')->orderBy('id')->get();
         $schools = \App\Models\User::where('role', 'school')->orderBy('name')->get();
 
@@ -2209,7 +2257,7 @@ class AdminController extends Controller
             ->whereNotNull('user_id')
             ->whereHas('user', fn ($q) => $q->where('role', '!=', 'admin'))
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         $schools = User::with('institution')
             ->where('role', 'school')
@@ -2311,7 +2359,7 @@ class AdminController extends Controller
             ->whereNotNull('user_id')
             ->whereHas('user', fn ($q) => $q->where('role', '!=', 'admin'))
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
         $schools = User::with('institution')
             ->where('role', 'school')

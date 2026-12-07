@@ -134,6 +134,13 @@
                 </td>
                 <td class="px-4 py-3 text-right">
                   <div class="inline-flex items-center gap-1.5">
+                    <a
+                      href="{{ route('admin.students.show', $student) }}"
+                      class="p-1.5 rounded border border-[#dfdfdf] bg-white hover:bg-[#fafafa] text-[#171717]"
+                      title="View Student"
+                    >
+                      <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    </a>
                     <button
                       type="button"
                       onclick='openStudentModal(@json($student))'
